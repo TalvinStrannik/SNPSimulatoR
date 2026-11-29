@@ -1,0 +1,15 @@
+^SNPSimulatoR\.Rproj$
+^\.Rproj\.user$
+^src/.*\.dll$
+^src/Makevars$
+^src/.*\.o$
+^src/.*\.so$
+^LICENSE\.md$
+^vignettes/figure
+^vignettes/.*_files
+^vignettes/.*\.knit\.md$
+^vignettes/.*\.html$
+^figure/
+^\.Rhistory$
+^[^/]+\.rds$
+^[^/]+\.csv$

@@ -1,0 +1,316 @@
+#include <Rcpp.h>
+#include <RcppParallel.h>
+#include <boost/math/distributions/gamma.hpp>
+#include <boost/math/distributions/negative_binomial.hpp>
+#include <boost/math/distributions/poisson.hpp>
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <random>
+#include <vector>
+
+// [[Rcpp::depends(RcppParallel, BH)]]
+
+using namespace Rcpp;
+using namespace RcppParallel;
+
+namespace {
+
+// Peter J Acklam's rational approximation, public domain
+double qnorm_acklam(double p) {
+    static const double a1 = -3.969683028665376e+01;
+    static const double a2 = 2.209460984245205e+02;
+    static const double a3 = -2.759285104469687e+02;
+    static const double a4 = 1.383577518672690e+02;
+    static const double a5 = -3.066479806614716e+01;
+    static const double a6 = 2.506628277459239e+00;
+    static const double b1 = -5.447609879822406e+01;
+    static const double b2 = 1.615858368580409e+02;
+    static const double b3 = -1.556989798598866e+02;
+    static const double b4 = 6.680131188771972e+01;
+    static const double b5 = -1.328068155288572e+01;
+    static const double c1 = -7.784894002430293e-03;
+    static const double c2 = -3.223964580411365e-01;
+    static const double c3 = -2.400758277161838e+00;
+    static const double c4 = -2.549732539343734e+00;
+    static const double c5 = 4.374664141464968e+00;
+    static const double c6 = 2.938163982698783e+00;
+    static const double d1 = 7.784695709041462e-03;
+    static const double d2 = 3.224671290700398e-01;
+    static const double d3 = 2.445134137142996e+00;
+    static const double d4 = 3.754408661907416e+00;
+    const double plow = 0.02425;
+    const double phigh = 1.0 - plow;
+    if (p < plow) {
+        double q = std::sqrt(-2.0 * std::log(p));
+        return (((((c1 * q + c2) * q + c3) * q + c4) * q + c5) * q + c6) /
+            ((((d1 * q + d2) * q + d3) * q + d4) * q + 1.0);
+    }
+    if (p > phigh) {
+        double q = std::sqrt(-2.0 * std::log(1.0 - p));
+        return -(((((c1 * q + c2) * q + c3) * q + c4) * q + c5) * q + c6) /
+            ((((d1 * q + d2) * q + d3) * q + d4) * q + 1.0);
+    }
+    double q = p - 0.5;
+    double r = q * q;
+    return (((((a1 * r + a2) * r + a3) * r + a4) * r + a5) * r + a6) * q /
+        (((((b1 * r + b2) * r + b3) * r + b4) * r + b5) * r + 1.0);
+}
+
+double pnorm_std(double x) {
+    return 0.5 * std::erfc(-x / std::sqrt(2.0));
+}
+
+double clamp_prob(double p) {
+    if (p < 1e-12) {
+        return 1e-12;
+    }
+    if (p > 1.0 - 1e-12) {
+        return 1.0 - 1e-12;
+    }
+    return p;
+}
+
+double round_positive(double x) {
+    if (!std::isfinite(x) || x <= 0) {
+        return 1.0;
+    }
+    if (x > 2147483646.0) {
+        x = 2147483646.0;
+    }
+    double rounded = std::round(x);
+    if (rounded < 1.0) {
+        rounded = 1.0;
+    }
+    return rounded;
+}
+
+}  // namespace
+
+struct CountWorker : public Worker {
+    const int nCholesky;
+    std::vector<double> chol;
+    std::vector<double> zeroProb;
+    std::vector<int> family;
+    std::vector<double> param1;
+    std::vector<double> param2;
+    std::vector<double> lower;
+    std::vector<std::vector<double>> empValues;
+    std::vector<std::vector<double>> empCdf;
+    const uint64_t seed;
+    RMatrix<double> out;
+
+    CountWorker(const NumericMatrix& cholesky, const NumericVector& zeroProb,
+                const IntegerVector& family, const NumericVector& param1,
+                const NumericVector& param2, const NumericVector& lower,
+                const List& empValues, const List& empCdf, double seed,
+                NumericMatrix& out)
+        : nCholesky(cholesky.nrow()),
+          chol(cholesky.begin(), cholesky.end()),
+          zeroProb(zeroProb.begin(), zeroProb.end()),
+          family(family.begin(), family.end()),
+          param1(param1.begin(), param1.end()),
+          param2(param2.begin(), param2.end()),
+          lower(lower.begin(), lower.end()),
+          empValues(4),
+          empCdf(4),
+          seed(static_cast<uint64_t>(seed)),
+          out(out) {
+        for (int j = 0; j < 4; ++j) {
+            NumericVector values = empValues[j];
+            NumericVector cdf = empCdf[j];
+            this->empValues[j].assign(values.begin(), values.end());
+            this->empCdf[j].assign(cdf.begin(), cdf.end());
+        }
+    }
+
+    double cholAt(int row, int col) const {
+        // NumericMatrix iterators are column-major
+        return chol[row + nCholesky * col];
+    }
+
+    // Fold p into the conditional law given a count at or above the floor
+    double mix_lower(double p, double cdf_at_cut) const {
+        if (!std::isfinite(cdf_at_cut) || cdf_at_cut <= 0.0) {
+            return p;
+        }
+        if (cdf_at_cut >= 1.0) {
+            return p;
+        }
+        return clamp_prob(cdf_at_cut + p * (1.0 - cdf_at_cut));
+    }
+
+    double invert(int j, double u) const {
+        double zmass = zeroProb[j];
+        if (family[j] == 0 || zmass >= 1.0) {
+            return 0.0;
+        }
+        if (u < zmass) {
+            return 0.0;
+        }
+        double p = clamp_prob((u - zmass) / (1.0 - zmass));
+        double lo = (j < static_cast<int>(lower.size())) ? lower[j] : 0.0;
+        if (family[j] == 4) {
+            const std::vector<double>& values = empValues[j];
+            const std::vector<double>& cdf = empCdf[j];
+            if (values.empty()) {
+                return 0.0;
+            }
+            std::vector<double>::const_iterator it =
+                std::lower_bound(cdf.begin(), cdf.end(), p);
+            if (it == cdf.end()) {
+                return values.back();
+            }
+            return values[it - cdf.begin()];
+        }
+        double x = 0.0;
+        if (family[j] == 1) {
+            double scale = 1.0 / param2[j];
+            boost::math::gamma_distribution<double> dist(param1[j], scale);
+            double p_use = p;
+            if (lo > 0.0) {
+                double cut = lo - 0.5;
+                if (cut > 0.0) {
+                    p_use = mix_lower(p, boost::math::cdf(dist, cut));
+                }
+            }
+            x = boost::math::quantile(dist, p_use);
+        } else if (family[j] == 2) {
+            double p_use = p;
+            if (lo > 0.0) {
+                double cut = lo - 0.5;
+                if (cut > 0.0) {
+                    double f = 1.0 - std::exp(
+                        -std::pow(cut / param2[j], param1[j])
+                    );
+                    p_use = mix_lower(p, f);
+                }
+            }
+            x = param2[j] * std::pow(-std::log(1.0 - p_use), 1.0 / param1[j]);
+        } else if (family[j] == 3) {
+            double cut = lo > 0.0 ? lo - 0.5 : 0.0;
+            double alpha = pnorm_std((cut - param1[j]) / param2[j]);
+            double uu = mix_lower(p, alpha);
+            x = param1[j] + param2[j] * qnorm_acklam(uu);
+        } else if (family[j] == 5) {
+            double p_use = p;
+            if (lo > 0.0) {
+                double cut = lo - 0.5;
+                if (cut > 0.0) {
+                    double z = (std::log(cut) - param1[j]) / param2[j];
+                    p_use = mix_lower(p, pnorm_std(z));
+                }
+            }
+            x = std::exp(param1[j] + param2[j] * qnorm_acklam(p_use));
+        } else if (family[j] == 6) {
+            double p_use = p;
+            if (lo > 0.0) {
+                double cut = lo - 0.5;
+                if (cut > 0.0) {
+                    double f = 1.0 - std::exp(-param1[j] * cut);
+                    p_use = mix_lower(p, f);
+                }
+            }
+            x = -std::log(1.0 - p_use) / param1[j];
+        } else if (family[j] == 7) {
+            double lambda = param1[j];
+            boost::math::poisson_distribution<double> dist(lambda);
+            double f_below = std::exp(-lambda);
+            if (lo > 1.0) {
+                f_below = boost::math::cdf(dist, std::floor(lo) - 1.0);
+            }
+            if (!std::isfinite(f_below) || f_below < 0.0) {
+                f_below = 0.0;
+            }
+            x = boost::math::quantile(dist, mix_lower(p, f_below));
+        } else if (family[j] == 8) {
+            double size = param1[j];
+            double prob = param2[j];
+            boost::math::negative_binomial_distribution<double> dist(size, prob);
+            double f_below = std::exp(size * std::log(prob));
+            if (lo > 1.0) {
+                f_below = boost::math::cdf(dist, std::floor(lo) - 1.0);
+            }
+            if (!std::isfinite(f_below) || f_below < 0.0) {
+                f_below = 0.0;
+            }
+            x = boost::math::quantile(dist, mix_lower(p, f_below));
+        }
+        x = round_positive(x);
+        if (lo > 0.0 && x < lo) {
+            x = lo;
+        }
+        return x;
+    }
+
+    void operator()(std::size_t begin, std::size_t end) {
+        std::mt19937_64 rng(
+            seed + static_cast<uint64_t>(begin) * 0x9E3779B97F4A7C15ULL
+        );
+        std::normal_distribution<double> normal(0.0, 1.0);
+        for (std::size_t i = begin; i < end; ++i) {
+            double z[4];
+            for (int j = 0; j < 4; ++j) {
+                z[j] = normal(rng);
+            }
+            for (int j = 0; j < 4; ++j) {
+                double latent = 0.0;
+                for (int k = 0; k <= j; ++k) {
+                    latent += z[k] * cholAt(k, j);
+                }
+                double u = clamp_prob(pnorm_std(latent));
+                out(i, j) = invert(j, u);
+            }
+        }
+    }
+};
+
+// [[Rcpp::export]]
+NumericMatrix simulate_counts_cpp(int n, NumericMatrix cholesky,
+                                  NumericVector zeroProb, IntegerVector family,
+                                  NumericVector param1, NumericVector param2,
+                                  NumericVector lower, List empValues,
+                                  List empCdf, double seed) {
+    NumericMatrix out(n, 4);
+    if (n > 0) {
+        CountWorker worker(
+            cholesky, zeroProb, family, param1, param2, lower,
+            empValues, empCdf, seed, out
+        );
+        parallelFor(0, n, worker);
+    }
+    colnames(out) = CharacterVector::create("x1", "x2", "x3", "x4");
+    return out;
+}
+
+// [[Rcpp::export]]
+DataFrame channels_to_bases_cpp(NumericMatrix counts,
+                                CharacterVector reference) {
+    int n = counts.nrow();
+    IntegerVector A(n), C(n), G(n), T(n);
+    for (int i = 0; i < n; ++i) {
+        std::string ref = Rcpp::as<std::string>(reference[i]);
+        int dest[4] = {0, 0, 0, 0};
+        int nonref = 0;
+        const char* bases = "ACGT";
+        for (int b = 0; b < 4; ++b) {
+            if (ref.size() == 1 && ref[0] == bases[b]) {
+                dest[b] = static_cast<int>(counts(i, 0));
+            } else {
+                dest[b] = static_cast<int>(counts(i, 1 + nonref));
+                ++nonref;
+            }
+        }
+        A[i] = dest[0];
+        C[i] = dest[1];
+        G[i] = dest[2];
+        T[i] = dest[3];
+    }
+    return DataFrame::create(
+        _["reference"] = reference,
+        _["A"] = A,
+        _["C"] = C,
+        _["G"] = G,
+        _["T"] = T
+    );
+}

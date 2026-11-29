@@ -1,0 +1,13 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+*.rds
+*.csv
+
+src/*.o
+src/*.so
+src/*.dll
+src/Makevars
+figure/

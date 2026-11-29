@@ -1,0 +1,661 @@
+---
+title: "The SNPSimulatoR package: User's manual"
+author: Dzianis D. Sarnatski, Mikalai M. Yatskou, Vasiliy V. Grinev
+date: "`r Sys.Date()`"
+output: BiocStyle::html_document
+package: SNPSimulatoR
+abstract: |
+  SNPSimulatoR is a package for generative modelling and intelligent
+  identification of single nucleotide polymorphisms (SNPs) in the human
+  genome. It counts bases from a BAM file, simulates SNP and non-SNP read
+  counts, trains classifiers on coverage and the alternative-allele
+  fraction, and writes the calls to a VCF file.
+vignette: |
+  %\VignetteEncoding{UTF-8}
+  %\VignetteIndexEntry{The SNPSimulatoR package: User's manual}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>"
+)
+knitr::knit_hooks$delete("crop")
+```
+
+<font size="2">This document describes the usage of the functions integrated in
+the package and is meant to be a reference document for the end user. </font>
+
+<font size="2">The SNPSimulatoR package is version 0.99.0, and its interface
+may still change. Please report potential bugs and incompatibilities to
+[denisiussarnatski\@gmail.com](mailto:denisiussarnatski@gmail.com){.email}.
+</font>
+
+SNPSimulatoR is a package for generative modelling and intelligent
+identification of single nucleotide polymorphisms (SNPs) in the human genome.
+It can count A, C, G and T from a BAM file, draw new SNP and non-SNP sites from
+a fitted generator, train several classifiers, and write the calls to a VCF
+file.
+
+The pipeline is shown in two parts. A tiny BAM file shipped with Rsamtools is
+counted with `collectBasesPileup()`, using a stand-in reference made of A
+bases, so the call can be run without a genome package. The rest of the manual
+uses a 20,000-site window of an NA12878 GRCh37 pile-up on chromosome 22,
+together with the HG001 SNP labels that fall in that window. A third file holds
+2,000 further labelled SNP sites from the same chromosome, so the SNP margins
+can be checked on more than the few dozen labels inside the window. The files
+are in `inst/extdata/` and are reached with `system.file()`. Output files are
+written under `tempdir()`.
+
+# Installing and loading the package
+
+Load the package with the following command:
+
+```{r install, eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("SNPSimulatoR")
+```
+
+```{r load, echo=TRUE, results='hide'}
+library("SNPSimulatoR")
+```
+
+The reference for a real BAM file is any BSgenome package, a BSgenome object,
+or a named set of sequences. The default name is `BSgenome.Hsapiens.UCSC.hg38`.
+Install the genome that matches the alignments before counting a full
+experiment:
+
+```{r genome, eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("BSgenome.Hsapiens.UCSC.hg38")
+```
+
+# Counting bases from a BAM file
+
+`collectBasesPileup()` is the start of the pipeline. It piles alignments over
+every contig in the BAM header, or over intervals from a tab-separated file
+with columns `seqnames`, `start` and `end`. Each kept position is one row:
+`position`, `reference`, `A`, `C`, `G` and `T`. The CSV is written next to the
+BAM file and the path is returned.
+
+In the call below, `bamFile` is the file name inside `workDir`. `gr =
+"SeqInfo"` means "use every contig in the BAM header"; any other string is a
+region file. `canChr = TRUE` would keep only chromosomes 1-22, X, Y, M and MT,
+but this example BAM uses the contig names `seq1` and `seq2`, so filtering is
+switched off. `baseq` and `mapq` are the minimum base quality and mapping
+quality; both are 0 here because the example has no useful quality scale, while
+a real experiment usually leaves the defaults of 20. `genome` is the reference
+used to fill the reference base: a BSgenome package name, a BSgenome object, or
+any named set of sequences. `threads = 1` stays in the current R process; a
+larger value starts a PSOCK cluster and needs the package to be installed.
+`postfix` is the text inserted before `.csv`. `coverage` is omitted, so every
+piled position is kept; a positive number would drop sites whose A+C+G+T sum is
+below that number.
+
+```{r bam}
+bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
+workDir <- tempfile("pileup")
+dir.create(workDir)
+file.copy(
+    c(bam, paste0(bam, ".bai")),
+    file.path(workDir, c("ex1.bam", "ex1.bam.bai"))
+)
+info <- Rsamtools::seqinfo(Rsamtools::BamFile(file.path(workDir, "ex1.bam")))
+reference <- Biostrings::DNAStringSet(vapply(
+    Seqinfo::seqlengths(info),
+    function(n) paste(rep("A", n), collapse = ""),
+    character(1)
+))
+names(reference) <- as.character(Seqinfo::seqnames(info))
+counted <- collectBasesPileup(
+    bamFile = "ex1.bam",
+    gr = "SeqInfo",
+    canChr = FALSE,
+    baseq = 0,
+    mapq = 0,
+    genome = reference,
+    threads = 1,
+    postfix = "example",
+    workDir = workDir
+)
+counted
+summarisePileup(counted)
+```
+
+On a real experiment the same call points `genome` at the BSgenome package and
+leaves the quality filters at their defaults. A region file replaces
+`"SeqInfo"` when only part of the genome is needed:
+
+```{r bam-real, eval = FALSE}
+collectBasesPileup(
+    bamFile = "sample.bam",
+    gr = "SeqInfo",
+    canChr = TRUE,
+    baseq = 20,
+    mapq = 20,
+    coverage = 8,
+    genome = "BSgenome.Hsapiens.UCSC.hg38",
+    threads = 1,
+    workDir = workDir
+)
+```
+
+Every later function accepts either this CSV path or a data.frame with the same
+six columns. Passing a BAM path to those functions is an error: the count table
+has to be built first.
+
+# Frequency table
+
+The chromosome 22 window is already a frequency table. SNP labels are a second
+table with a `position` column.
+
+```{r files}
+pileupFile <- system.file(
+    "extdata", "chr22_pileup.txt",
+    package = "SNPSimulatoR"
+)
+snpFile <- system.file(
+    "extdata", "chr22_snp.txt",
+    package = "SNPSimulatoR"
+)
+summarisePileup(pileupFile, snpFile)
+```
+
+`plotSnpDensity()` draws mean depth and SNP labels in bins, so a long
+chromosome does not become one point per site. `maxBins = 400` is the upper
+bound on the number of bins along this window. The default is 2000. Without
+`target` the SNP track is zero.
+
+```{r density, fig.width=7, fig.height=5}
+plotSnpDensity(pileupFile, snpFile, maxBins = 400)
+```
+
+`dropUnsupportedSnps()` removes labelled SNP positions that have no
+non-reference read, because those sites cannot support an ALT allele. The
+frequency table itself is unchanged. The returned table keeps every column of
+the label file. `attr(kept, "n_dropped")` is how many labels were removed.
+
+```{r labels}
+kept <- dropUnsupportedSnps(pileupFile, snpFile)
+attr(kept, "n_dropped")
+nrow(kept)
+```
+
+# Simulation
+
+Three generators are fitted separately on SNP and non-SNP rows. The names are
+in `SUPPORTED_SIM_METHODS`.
+
+```{r methods}
+SUPPORTED_SIM_METHODS
+SUPPORTED_SIM_LAWS
+```
+
+`fitSimulation()` fits SNP rows and non-SNP rows separately. `method` chooses
+the generator. `laws` is used only by `method = "parametric"`: the default
+`"gamma"` fits a gamma law, a vector of names asks for the lowest AIC inside
+that list, and `"all"` uses every name in `SUPPORTED_SIM_LAWS`. The candidates
+are gamma, Weibull, a normal truncated at zero, log-normal, exponential,
+zero-truncated Poisson and zero-truncated negative binomial. `minPositive` is
+left at its default of 30: a channel with fewer than 30 non-zero counts stays a
+point mass at zero. `lower = NULL` watches for a coverage filter. When at least
+five percent of a class has total coverage equal to the minimum, positive laws
+for channels that sit on that floor are left-truncated there, so the simulated
+counts do not refill the gap the filter removed. `lower = 0` turns this off,
+and a positive number forces the floor. `verbose = FALSE` skips printing the
+fit; the objects are printed explicitly afterwards.
+
+The parametric generator stores each channel as a point mass at zero plus one
+positive law. The empirical generator stores the quantile function of the
+positive counts. Both link the four channels with a Gaussian copula. Bootstrap
+resamples the observed rows and ignores `laws`. The four channels are the
+reference count and the three other bases sorted from largest to smallest.
+
+```{r fit}
+parametric <- fitSimulation(
+    pileupFile, kept,
+    method = "parametric", laws = "gamma", verbose = FALSE
+)
+compared <- fitSimulation(
+    pileupFile, kept,
+    method = "parametric",
+    laws = c("gamma", "weibull", "lognormal", "poisson"),
+    verbose = FALSE
+)
+empirical <- fitSimulation(
+    pileupFile, kept,
+    method = "empirical", verbose = FALSE
+)
+bootstrap <- fitSimulation(
+    pileupFile, kept,
+    method = "bootstrap", verbose = FALSE
+)
+parametric
+compared
+```
+
+`plotChannelFit()` checks a fit by eye. `group` selects SNP or non-SNP rows.
+`n` is the number of rows drawn from the fit, not a cap on the observed class:
+the observed bars always use every site of that class. The vertical axis is the
+fraction of sites inside each series, so 2,000 simulated rows can be laid over
+about 20,000 observed rows without the observed bars hiding the sample. `seed`
+fixes that draw. A channel that is only zero, which is the usual case for the
+third and fourth alleles, is one bar at zero. `xmax` limits the read-count
+axis. The default `NULL` stops each panel at the 99th percentile of that
+channel, so a few very deep sites do not stretch the axis. `Inf` draws every
+count.
+
+Read the panels as follows. This window keeps sites with total coverage of at
+least 10, so the observed reference counts (`x1`) start at that floor and are
+tallest there. The fit reports that floor as `lower` and draws `x1` from a
+left-truncated law, and the simulated bars should start at the same count and
+follow the observed tail. `x2` is the largest non-reference count. At a non-SNP
+site that count is usually zero, so almost all of the mass is one bar at zero,
+with a short tail at 1 or 2. `x3` and `x4` are the third and fourth alleles.
+They are zero at nearly every site, so the panel is only that bar at zero. A
+histogram of a single value has nothing else to draw. The observed and
+simulated bars of a zero channel lie on top of each other.
+
+The two non-SNP figures can look the same when AIC keeps gamma, which is the
+default law. `compareLaws()` returns the AIC of every requested law instead of
+only the winner. `delta` is that AIC minus the best finite AIC on the same
+channel, so the stored law has `delta` 0 and `selected = TRUE`. A channel with
+fewer than `minPositive` positive counts has `status = "point"` and no AIC. A
+channel whose positive counts are all equal has `status = "constant"`: a narrow
+gamma stands in for a point mass at that count, because the sampler needs a
+quantile and there is no variance to estimate.
+
+`plotLawFit()` draws the observed fraction of sites as bars and the probability
+each law assigns to that integer as a line. The line is the law after
+truncation and rounding, the same probability the sampler uses. It is not a
+second random sample. `comparison` reuses the table above, so the laws are not
+fitted again. `xmax` is omitted, so the axis stops at the 99th percentile.
+
+```{r aic-window}
+lawComparison <- compareLaws(
+    pileupFile, kept,
+    laws = "all", group = "non_snp"
+)
+lawComparison[
+    lawComparison$channel == "x1",
+    c("law", "status", "delta", "selected", "lower")
+]
+```
+
+```{r laws-x1, fig.width=7, fig.height=4.5}
+plotLawFit(
+    pileupFile, kept,
+    comparison = lawComparison,
+    laws = c("nbinom", "gamma", "weibull"),
+    group = "non_snp", channels = "x1"
+)
+```
+
+On this window the reference channel is left-truncated at 10, which is why the
+curves and the bars start there. The negative binomial has the lowest AIC.
+Gamma and Weibull are the next two. On the histogram the three lines lie on top
+of each other: a gap of a few tens of AIC is real, and it is still too small to
+see after the continuous law has been rounded to an integer.
+
+```{r channels-gamma, fig.width=7, fig.height=6}
+plotChannelFit(
+    pileupFile, kept, parametric,
+    group = "non_snp", n = 2000, seed = 4
+)
+```
+
+```{r channels-compared, fig.width=7, fig.height=6}
+plotChannelFit(
+    pileupFile, kept, compared,
+    group = "non_snp", n = 2000, seed = 4
+)
+```
+
+The window itself keeps only a few dozen SNP labels, which is too few for a
+histogram. `chr22_snp_sample.txt` holds 2,000 other chromosome 22 sites from
+the same NA12878 pile-up. Each one is an HG001 single-nucleotide variant with
+at least one non-reference read, and none of them falls inside the window. The
+fit below keeps every non-SNP row of the window and adds these sites, together
+with the labels kept above, to the SNP class. `n = 2000` draws a simulated SNP
+sample of about that size. The observed bars still use every labelled site.
+
+On the SNP panels, `x1` is the reference count. About a quarter of the labelled
+sites have no reference read. That share is printed on the panel, and the bars
+are the positive counts, so the tail is not flattened by the bar at zero. `x2`
+is the largest non-reference count. Every labelled site has one, and the
+simulated bars should follow that tail. `x3` is mostly zero, with a short
+positive tail. `x4` has fewer than `minPositive` positive counts, so it is
+stored as a point mass at zero. A few observed non-zeros can sit beside that
+bar.
+
+```{r snp-sample}
+snpSample <- system.file(
+    "extdata", "chr22_snp_sample.txt",
+    package = "SNPSimulatoR"
+)
+windowCounts <- data.table::fread(pileupFile, data.table = FALSE)
+sampleCounts <- data.table::fread(snpSample, data.table = FALSE)
+countCols <- c("position", "reference", "A", "C", "G", "T")
+snpCounts <- rbind(windowCounts[, countCols], sampleCounts[, countCols])
+snpLabels <- data.frame(
+    position = c(kept$position, sampleCounts$position),
+    stringsAsFactors = FALSE
+)
+snpFit <- fitSimulation(
+    snpCounts, snpLabels,
+    method = "parametric", laws = "gamma",
+    verbose = FALSE
+)
+snpFit
+```
+
+```{r channels-snp, fig.width=7, fig.height=6}
+plotChannelFit(
+    snpCounts, snpLabels, snpFit,
+    group = "snp", n = 2000, seed = 4
+)
+```
+
+The same AIC table for the SNP class uses the 2,053 labelled sites, not the 53
+labels inside the window. `x2` is the largest non-reference count. Every
+labelled site has one, so there is no bar at zero.
+
+```{r aic-snp}
+snpLaws <- compareLaws(
+    snpCounts, snpLabels,
+    laws = "all", group = "snp"
+)
+snpLaws[
+    snpLaws$channel == "x2",
+    c("law", "status", "delta", "selected")
+]
+```
+
+```{r laws-x2, fig.width=7, fig.height=4.5}
+plotLawFit(
+    snpCounts, snpLabels,
+    comparison = snpLaws,
+    laws = c("nbinom", "lognormal", "gamma"),
+    group = "snp", channels = "x2"
+)
+```
+
+Negative binomial is the lowest AIC. Gamma stays close to it on the histogram.
+The log-normal curve is taller and shorter than the observed bars, which is the
+gap of about 20 AIC units in the table.
+
+`simulateSites()` draws new rows from any of the three fits. `nSnp` and
+`nNonSnp` are the class sizes. `seqname` and `start` are omitted, so positions
+are `chr22:1`, `chr22:2` and so on. `seed` fixes the shuffle and the bootstrap
+or copula draws. The summary of the simulated table should sit near the summary
+of the window the generator was fitted on.
+
+```{r simulate}
+simulated <- simulateSites(
+    parametric,
+    nSnp = 400, nNonSnp = 800, seed = 11
+)
+summarisePileup(simulated$data, simulated$target)
+```
+
+# Noise
+
+`addNoise()` applies one model from `SUPPORTED_NOISE`. `type = "lognormal"` is
+the default: each positive count is multiplied by `exp(sigma * Z)`, a zero
+stays zero, and no count becomes negative. `normal_right` adds a draw from the
+right shoulder of a normal distribution, `poisson` adds a Poisson draw,
+`gaussian` adds a normal draw and clamps at zero, and `exponential` adds an
+exponential draw. `sigma` may be one number or four numbers in A, C, G, T
+order. Its meaning depends on `type`: the log-scale standard deviation, the
+shoulder standard deviation, the Poisson mean, the Gaussian standard deviation,
+or the exponential mean. The same number is therefore not a matched intensity.
+`seed` restarts the generator before the draw. A `sigma` of 0 leaves the table
+unchanged.
+
+`plotNoise()` draws one base column, here `column = "A"`, for the original
+table and for each name in `types`. `n` would cap the number of rows; it is
+omitted, so the whole simulated table is used. The panels below use a small
+log-normal sigma and, separately, an additive sigma of 2.
+
+```{r noise-names}
+SUPPORTED_NOISE
+noisy <- addNoise(simulated$data, sigma = 0.05, type = "lognormal", seed = 11)
+range(as.matrix(noisy[, c("A", "C", "G", "T")]))
+summarisePileup(noisy, simulated$target)
+```
+
+```{r noise-log, fig.width=7, fig.height=3.5}
+plotNoise(
+    simulated$data,
+    sigma = 0.2, types = "lognormal",
+    column = "A", seed = 5
+)
+```
+
+```{r noise-additive, fig.width=7, fig.height=6}
+plotNoise(
+    simulated$data,
+    sigma = 2,
+    types = c("normal_right", "poisson", "gaussian", "exponential"),
+    column = "A", seed = 5
+)
+```
+
+Right-tailed noise can lift a zero. Log-normal noise cannot. That difference is
+the reason the models are exposed separately: the same sites can be studied
+under each of them.
+
+# Training
+
+The callers see two features only. `extractFeatures()` returns `total`, the sum
+of the four base counts, and `x_sum_norm`, the fraction of those counts that do
+not match the reference. On the simulated table the SNP rows carry a larger
+alternative fraction than the non-SNP rows, which is the contrast the
+classifiers are asked to learn.
+
+```{r features, fig.width=7, fig.height=4}
+features <- extractFeatures(noisy)
+features$position <- noisy$position
+features$class <- ifelse(
+    features$position %in% simulated$target$position, "SNP", "non-SNP"
+)
+head(features)
+ggplot2::ggplot(features, ggplot2::aes(x = x_sum_norm, fill = class)) +
+    ggplot2::geom_histogram(position = "identity", alpha = 0.55, bins = 30) +
+    ggplot2::theme_bw() +
+    ggplot2::labs(x = "Alternative-allele fraction", y = "Sites", fill = NULL)
+```
+
+`SUPPORTED_ML_MODELS` lists the six callers: one `rpart` tree, a linear SVM
+(`LiblineaR` type 0), logistic regression, `randomForest`, `xgboost` and a
+network with one hidden layer. `trainCallers()` splits each class before any
+fitting. The arguments used below are:
+
+- `noisy` is the frequency table, and `simulated$target` is the table of SNP
+    positions in that table.
+- `models` is omitted, so all six callers are trained. Pass a subset, for
+    example `models = "log_reg"`, to train one.
+- `tune = TRUE` searches a short grid of hyperparameters. `tune = FALSE` keeps
+    one fixed parameter set and is the faster choice for a smoke test.
+- `folds = 3` is the number of stratified cross-validation folds inside the
+    training part. The default is 5. The fold count is reduced automatically
+    when a class is smaller than `folds`. The selection criterion on those
+    folds is the Matthews correlation coefficient. The folds are not the
+    numbers reported afterwards.
+- `testFraction` is omitted, so it stays at 0.2: 20 percent of each class is
+    held out and is never used to choose parameters. `evaluateCallers()`,
+    `plotRoc()` and `plotScores()` use only that held-out slice.
+- `seed = 11` fixes the split and the search. `verbose = FALSE` does not print
+    each model as it is fitted.
+
+`evaluateCallers()` returns Accuracy, Precision, Recall, F1 and MCC on the
+held-out slice. `plotRoc()` draws one ROC curve per caller. `plotScores()`
+draws the histogram of SNP probabilities for the caller named in its second
+argument. That histogram is a classifier score, not a hypothesis-test p-value.
+
+```{r train}
+SUPPORTED_ML_MODELS
+trained <- trainCallers(
+    noisy, simulated$target,
+    tune = TRUE, folds = 3, seed = 11, verbose = FALSE
+)
+evaluateCallers(trained)
+```
+
+```{r roc, fig.width=7, fig.height=5}
+plotRoc(trained)
+```
+
+```{r scores, fig.width=7, fig.height=4}
+plotScores(trained, "log_reg")
+```
+
+On this simulated contrast the two classes separate cleanly, so the
+logistic-regression scores sit near 0 and 1. A real pile-up is less clean. The
+same pile-up at the ends appears for the other five callers.
+
+# Calling and VCF
+
+`callSites()` scores a frequency table with one stored model. `probability =
+FALSE`, the default, returns the class 0 or 1. `probability = TRUE` returns the
+SNP probability instead. `threshold` is omitted, so the cut stored in the model
+is used, which is 0.5. Here the real chromosome 22 window is scored with the
+logistic regression trained on the simulated table. The first number below is
+the size of the call set at probability 0.5. The next two are how many of those
+calls were among the cleaned labels, and how many cleaned labels there were.
+
+`writeVcf()` emits one VCFv4.0 record for each called site that has an
+alternative allele. The first argument is the call table. `outputVCF` is the
+file name, and `.vcf` is added when it is missing. `vcfDir` is the output
+directory. An absolute path, such as `tempdir()`, is used as given. A relative
+`vcfDir` is resolved inside `workDir`, and both default to the current
+directory when they are omitted. `score` is omitted, so the `ML_Prediction`
+column is copied into `QUAL`. `phred = FALSE`, the default, leaves that score
+unchanged, so the column stays a probability. `phred = TRUE` writes the Phred
+quality of the call, `-10 * log10(1 - p)`. A probability of 1 is written as
+100. `INFO` carries depth (`DP`), the total alternative support (`MMsum`) and
+the per-allele support (`MM`).
+
+```{r call}
+scores <- callSites(pileupFile, trained$models$log_reg, probability = TRUE)
+called <- scores[scores$ML_Prediction >= 0.5, ]
+nrow(called)
+sum(called$position %in% kept$position)
+nrow(kept)
+vcf <- writeVcf(called, "chr22_log_reg", vcfDir = tempdir())
+vcf
+readLines(vcf, n = 8)
+```
+
+`saveModel()` writes one caller, including the feature order and the threshold,
+as one RDS file. `loadModel()` reads that file back into an `SNPModel`.
+`exportModels()` does the same for every caller that was trained: `rpart.rds`,
+`SVM.rds`, `log_reg.rds`, `rand_forest.rds`, `xgboost.rds` and `nnet.rds`. The
+six files are the same kind of object. Any of them can be passed to
+`loadModel()` and then to `callSites()`.
+
+```{r export}
+modelFile <- saveModel(
+    trained$models$log_reg, tempfile(fileext = ".rds")
+)
+restored <- loadModel(modelFile)
+exportDir <- tempfile("models")
+dir.create(exportDir)
+written <- exportModels(trained, exportDir)
+nnetFile <- file.path(exportDir, "nnet.rds")
+# an older installed build did not write nnet, so store it here
+if (!file.exists(nnetFile)) {
+    nnetFile <- saveModel(trained$models$nnet, nnetFile)
+}
+list.files(exportDir)
+loaded <- loadModel(nnetFile)
+loaded
+```
+
+# Citation
+
+If you use the SNPSimulatoR package for a scientific work, then please cite:
+
+Yatskou N. N., Sarnatski D. D., Skakun V. V., Grinev V. V. Программный комплекс
+для имитационного моделирования сайтов однонуклеотидного генетического
+полиморфизма. Информатика. 2025. Vol. 22, No. 2. P. 81–94.
+doi:10.37661/1816-0301-2025-22-2-81-94.
+
+Yatskou N. N., Smolyakova E. V., Skakun V. V., Grinev V. V. Программный пакет
+SNPSimulatoR для моделирования сайтов однонуклеотидного генетического
+полиморфизма. In: Quantum Electronics: Proceedings of the XIV International
+Scientific and Technical Conference, 21–23 November 2023, Minsk. Minsk:
+Belarusian State University, 2023. P. 510–515.
+
+Yatskou M. M., Sarnatski D. D., Skakun V. V., Grinev V. V. SNPSimulatoR: the
+computational pipeline for modelling and identification of single-nucleotide
+genetic polymorphism sites in human DNA molecules with generative simulation
+modelling method. [Electronic resource]. 2025. Available at:
+https://dsa-cm.shinyapps.io/SNPSimulatoR (accessed 01.02.2025).
+
+# References
+
+Yatskou N. N., Apanasovich V. V., Grinev V. V. Имитационное моделирование
+однонуклеотидных генетических полиморфизмов. Journal of the Belarusian State
+University. Mathematics and Informatics. 2024. No. 2. P. 104–112.
+
+Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V. Simulation
+modelling for machine learning identification of single nucleotide
+polymorphisms in human genomes. In: Pattern Recognition and Information
+Processing (PRIP'2023). Artificial Universe: New Horisont. Proceedings of the
+16th International Conference, 17–19 October 2023, Minsk. Minsk: Belarusian
+State University, 2023. P. 49–53.
+
+Yatskou N. N., Sarnatski D. D., Skakun V. V., Grinev V. V. Программный комплекс
+для имитационного моделирования сайтов однонуклеотидного генетического
+полиморфизма. Информатика. 2025. Vol. 22, No. 2. P. 81–94.
+doi:10.37661/1816-0301-2025-22-2-81-94.
+
+Yatskou N. N., Smolyakova E. V., Skakun V. V., Grinev V. V. Программный пакет
+SNPSimulatoR для моделирования сайтов однонуклеотидного генетического
+полиморфизма. In: Quantum Electronics: Proceedings of the XIV International
+Scientific and Technical Conference, 21–23 November 2023, Minsk. Minsk:
+Belarusian State University, 2023. P. 510–515.
+
+Sarnatski D. D., Yatskou N. N., Grinev V. V. Имитационная модель генерации
+сайтов однонуклеотидного полиморфизма в молекулах ДНК человека. In: Computer
+Technologies and Data Analysis (CTDA'2024): Proceedings of the IV International
+Scientific and Practical Conference, 25–26 April 2024, Minsk. Minsk: Belarusian
+State University, 2024. P. 265–268.
+
+Yatskou N. N., Sarnatski D. D., Skakun V. V., Grinev V. V. Веб-приложение для
+генеративного моделирования и интеллектуальной идентификации однонуклеотидных
+полиморфизмов в геноме человека. In: Applied Problems of Optics, Informatics,
+Radiophysics, Aerospace Technologies and Condensed Matter Physics: Proceedings
+of the VIII International Scientific and Practical Conference, 22–23 May 2025,
+Minsk. Minsk: StroyMediaProekt, 2025. P. 169–171.
+
+Sarnatski D. D., Yatskou N. N., Grinev V. V. Имитационное моделирование сайтов
+однонуклеотидных генетических полиморфизмов в молекулах ДНК. In: Quantum
+Electronics: Proceedings of the XV International Scientific and Technical
+Conference, 18–20 November 2025, Minsk. Minsk: Belarusian State University,
+2025. P. 448–453.
+
+Sarnatski D. D. Разработка и программная реализация алгоритмов моделирования и
+интеллектуального анализа сайтов однонуклеотидного генетического полиморфизма.
+In: 82nd Scientific Conference of Students and Postgraduates of Belarusian
+State University. Part 1, 12–24 May 2025, Minsk. Minsk: Belarusian State
+University, 2025. P. 467–470.
+
+Yatskou M. M., Sarnatski D. D., Skakun V. V., Grinev V. V. SNPSimulatoR: the
+computational pipeline for modelling and identification of single-nucleotide
+genetic polymorphism sites in human DNA molecules with generative simulation
+modelling method. [Electronic resource]. 2025. Available at:
+https://dsa-cm.shinyapps.io/SNPSimulatoR (accessed 28.11.2026).
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```
+

@@ -1,0 +1,25 @@
+Changes in version 0.99.0 (2026-11-29)
++ Initial release
++ collectBasesPileup counts bases from a BAM file. Training uses coverage
+  and the alternative-allele fraction, and writeVcf writes the calls to a
+  VCF file
++ Parametric simulation defaults to a gamma law and can also fit Weibull,
+  truncated normal, log-normal, exponential, Poisson and negative binomial
+  margins. A coverage filter is fitted as a left-truncated law, so simulated
+  counts stay above the same floor as the observed sites
++ Noise can be log-normal, right-shoulder normal, Poisson, Gaussian or
+  exponential. Log-normal is the default
++ exportModels writes every caller, including nnet and xgboost, as an RDS
+  SNPModel that loadModel can read
++ A 20,000-site chromosome 22 window and a sample of 2,000 labelled SNP
+  sites are included
++ plotChannelFit stops each panel at the 99th percentile by default, and a
+  minority bar at zero is printed as a share so it does not flatten the tail
++ callSites returns a class label. probability = TRUE returns the SNP
+  probability
++ writeVcf stores the classifier score in QUAL. phred = TRUE writes that
+  score on the Phred scale, and the default copies the score unchanged
++ compareLaws returns the AIC of every requested positive law, and plotLawFit
+  draws those probabilities on the observed channel histogram
++ A seed passed to addNoise, simulateSites or trainCallers is restored
+  afterwards

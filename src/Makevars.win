@@ -1,1 +1,0 @@
-PKG_LIBS = -L"$(R_HOME)/library/RcppParallel/libs$(R_ARCH)" -lRcppParallel -L"$(R_HOME)/library/RcppParallel/lib$(R_ARCH)" -ltbb -ltbbmalloc

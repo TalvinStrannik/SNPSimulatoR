@@ -1,7 +1,0 @@
-#!/bin/sh
-RSCRIPT="${R_HOME}/bin${R_ARCH_BIN}/Rscript.exe"
-if [ ! -f "${RSCRIPT}" ]; then
-    RSCRIPT="${R_HOME}/bin/Rscript.exe"
-fi
-flags=`"${RSCRIPT}" --vanilla -e "RcppParallel::RcppParallelLibs()"`
-printf 'PKG_LIBS = %s\n' "${flags}" > src/Makevars.win

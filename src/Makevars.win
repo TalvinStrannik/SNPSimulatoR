@@ -1,0 +1,6 @@
+empty =
+space = $(empty) $(empty)
+RCPP_PAR_FLAT = $(subst $(space),?,$(subst ' -I',|,$(CLINK_CPPFLAGS)))
+RCPP_PAR_WORD = $(filter %RcppParallel/include,$(subst ',,$(subst |,$(space),$(RCPP_PAR_FLAT))))
+RCPP_PAR_HOME = $(subst ?,$(space),$(subst /include,,$(subst -I,,$(RCPP_PAR_WORD))))
+PKG_LIBS = -L"$(RCPP_PAR_HOME)/libs$(R_ARCH)" -lRcppParallel -L"$(RCPP_PAR_HOME)/lib$(R_ARCH)" -ltbb -ltbbmalloc

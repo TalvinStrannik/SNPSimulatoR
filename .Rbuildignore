@@ -2,7 +2,6 @@
 ^\.Rproj\.user$
 ^src/.*\.dll$
 ^src/Makevars$
-^src/Makevars\.win$
 ^src/.*\.o$
 ^src/.*\.so$
 ^LICENSE\.md$

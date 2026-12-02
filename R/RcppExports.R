@@ -9,13 +9,8 @@ extract_channels_cpp <- function(A, C, G, countT, refIndex) {
     .Call(`_SNPSimulatoR_extract_channels_cpp`, A, C, G, countT, refIndex)
 }
 
-simulate_counts_cpp <- function(n, cholesky, zeroProb, family, param1,
-    param2, lower, empValues, empCdf, seed) {
-    .Call(
-        `_SNPSimulatoR_simulate_counts_cpp`,
-        n, cholesky, zeroProb, family, param1, param2, lower, empValues,
-        empCdf, seed
-    )
+simulate_counts_cpp <- function(n, cholesky, zeroProb, family, param1, param2, lower, empValues, empCdf, seed) {
+    .Call(`_SNPSimulatoR_simulate_counts_cpp`, n, cholesky, zeroProb, family, param1, param2, lower, empValues, empCdf, seed)
 }
 
 channels_to_bases_cpp <- function(counts, reference) {

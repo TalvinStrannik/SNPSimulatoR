@@ -1,3 +1,0 @@
-#!/bin/sh
-flags=`"${R_HOME}/bin/Rscript" -e "RcppParallel::RcppParallelLibs()"`
-printf 'PKG_LIBS = %s\n' "${flags}" > src/Makevars

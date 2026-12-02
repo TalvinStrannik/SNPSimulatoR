@@ -1030,31 +1030,33 @@ print.SNPSimFit <- function(x, ...) {
 #'
 #' Three generators are available. \code{parametric} fits each channel as a
 #' point mass at zero plus one positive law. The default law is gamma. Pass
-#' several names in \code{laws}, or \code{"all"}, and the lowest AIC among
-#' those candidates is kept. The candidates are gamma, Weibull, a normal
-#' truncated at zero, log-normal, exponential, zero-truncated Poisson and
-#' zero-truncated negative binomial. \code{empirical} stores the quantile
-#' function of the positive counts. Both link the four channels with a
-#' Gaussian copula, so the dependence is estimated from normal scores rather
-#' than from a fixed pattern of zeros. The total coverage is the sum of the
-#' four channels. \code{bootstrap} resamples observed rows inside each class
+#' several names in \code{laws}, or \code{"all"}, and the lowest Akaike
+#' information criterion (AIC) among those candidates is kept. The candidates
+#' are gamma, Weibull, a normal truncated at zero, log-normal, exponential,
+#' zero-truncated Poisson and zero-truncated negative binomial.
+#' \code{empirical} stores the quantile function of the positive counts.
+#' Both link the four nucleotide channels with a Gaussian copula. Dependence
+#' is estimated by transforming ranks to standard normal values, not from a
+#' fixed pattern of zeros.
+#' The total coverage is the sum of the four channels.
+#' \code{bootstrap} resamples the observed sites inside each class.
 #'
 #' Channels are the reference count and the three other base counts sorted
 #' from largest to smallest. A channel with fewer than \code{minPositive}
 #' non-zero observations stays at zero. A channel that takes only one
 #' positive value is stored as a narrow gamma around that value
 #'
-#' \code{lower} is the smallest total coverage the positive laws may draw
-#' \code{NULL} detects a floor when at least five percent of a class sits on
-#' the minimum total, which is the shape left by a coverage filter
-#' \code{0} leaves every law untruncated
+#' \code{lower} is the smallest total coverage that a sampled positive count
+#' may take. \code{NULL} detects a floor when at least five percent of a
+#' class has total coverage equal to the minimum. That shape is left by a
+#' coverage filter. \code{0} leaves every law untruncated.
 #' A channel is truncated only when the median of its positive counts is at
 #' or above that floor, so a rare alternate allele that starts at one is
-#' unchanged
+#' unchanged.
 #'
-#' @param data A frequency table, or a path to one
-#' @param target SNP labels, a data.frame or a path, with a \code{position}
-#'     column
+#' @param data A frequency table, or a file path to one
+#' @param target SNP labels as a data.frame, or a file path to a table, with
+#'     a \code{position} column
 #' @param method \code{parametric}, \code{empirical} or \code{bootstrap}
 #' @param laws Positive-count laws the parametric generator may use. Default
 #'     is \code{"gamma"}. \code{"all"} uses \code{SUPPORTED_SIM_LAWS}. Ignored
@@ -1297,27 +1299,29 @@ fitSimulation <- function(data, target,
     as.integer(minPositive)
 }
 
-#' Compare positive-count laws by AIC
+#' Compare positive-count laws by the Akaike information criterion
 #'
-#' Each channel of each requested class is scored with every name in
-#' \code{laws}. \code{delta} is the AIC minus the best finite AIC on that
-#' channel, so the law \code{fitSimulation} would keep has \code{delta} 0 and
-#' \code{selected} \code{TRUE}. A tie keeps the name that appears first in
-#' \code{laws}
+#' Each channel of each requested class is fitted with every law named in
+#' \code{laws}. The Akaike information criterion (AIC) is computed for each
+#' fit. \code{delta} is that AIC minus the smallest finite AIC on the same
+#' channel. The law that \code{fitSimulation} keeps has \code{delta} 0 and
+#' \code{selected} equal to \code{TRUE}. A tie keeps the name that appears
+#' first in \code{laws}.
 #'
-#' A channel with fewer than \code{minPositive} positive counts is
-#' \code{status = "point"} and is not scored. A channel whose positive counts
-#' are all equal is \code{status = "constant"}: a narrow gamma is stored so
-#' the sampler has a quantile, and AIC is not used. \code{status = "failed"}
-#' means that law did not converge. \code{status = "moments"} means every
-#' requested fit failed and gamma moments were used instead
+#' A channel with fewer than \code{minPositive} positive counts has
+#' \code{status = "point"} and is not fitted. A channel whose positive counts
+#' are all equal has \code{status = "constant"}: a narrow gamma is stored so
+#' that sampling has a quantile function, and AIC is not used.
+#' \code{status = "failed"} means that law did not converge.
+#' \code{status = "moments"} means every requested fit failed and gamma
+#' moments were used instead.
 #'
 #' The zero probability is the observed share of zeros. It is the same for
-#' every law of a channel and is not part of the AIC
+#' every law of a channel, and it is not part of the AIC.
 #'
-#' @param data A frequency table, or a path to one
-#' @param target SNP labels, a data.frame or a path, with a \code{position}
-#'     column
+#' @param data A frequency table, or a file path to one
+#' @param target SNP labels as a data.frame, or a file path to a table, with
+#'     a \code{position} column
 #' @param laws Positive-count laws to compare. Default is \code{"all"}
 #' @param group \code{both}, \code{snp} or \code{non_snp}. Default is
 #'     \code{both}
@@ -1500,7 +1504,7 @@ compareLaws <- function(data, target, laws = "all",
 #' Resample observed rows
 #'
 #' @param block Observed frequency rows of one class
-#' @param n Number of rows to draw
+#' @param n Number of sites to sample
 #' @return A data.frame with reference and base counts
 #' @keywords internal
 #' @noRd
@@ -1518,17 +1522,18 @@ compareLaws <- function(data, target, laws = "all",
 
 #' Simulate a frequency table from a fitted generator
 #'
-#' SNP and non-SNP rows are drawn separately and then shuffled. Positions
-#' are written as \code{seqname:coordinate} starting at \code{start}. The
-#' returned target table lists the simulated SNP positions
+#' SNP sites and non-SNP sites are sampled separately and then shuffled.
+#' Positions are written as \code{seqname:coordinate} starting at
+#' \code{start}. The returned target table lists the simulated SNP positions.
 #'
 #' @param fit An \code{SNPSimFit} object from \code{fitSimulation}
-#' @param nSnp Number of SNP rows to simulate
-#' @param nNonSnp Number of non-SNP rows to simulate
+#' @param nSnp Number of SNP sites to sample
+#' @param nNonSnp Number of non-SNP sites to sample
 #' @param seqname Chromosome name used in \code{position}. Default is
 #'     \code{chr22}
 #' @param start First genomic coordinate. Default is 1
-#' @param seed Optional seed. \code{NULL} leaves the random generator as it is
+#' @param seed An optional seed for the random number generator. \code{NULL}
+#'     does not reset the generator
 #' @return A list with \code{data}, the frequency table, and \code{target},
 #'     the SNP positions
 #' @examples

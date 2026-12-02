@@ -7,7 +7,7 @@
 extractFeatures(data)
 }
 \arguments{
-\item{data}{A frequency table, or a path to one}
+\item{data}{A frequency table, or a file path to one}
 }
 \value{
 A data.frame with columns \code{x_sum_norm} and \code{total}, in
@@ -15,15 +15,15 @@ that order, and one row per input site
 }
 \description{
 These are the two features used for training and calling. \code{total} is
-the sum of A, C, G and T reads. \code{x_sum_norm} is the share of those
-reads that do not match the reference base. A site with no reads receives
-\code{NA} for the fraction
+the sum of the A, C, G and T nucleotide counts. \code{x_sum_norm} is the
+share of those counts that do not match the reference base. A site with
+no reads has \code{NA} for the fraction.
 }
 \details{
-Computation runs in parallel through RcppParallel
+Computation runs in parallel through RcppParallel.
 
-A BAM path is not accepted here. Build the table with
-\code{collectBasesPileup}
+A BAM file path is not accepted here. Build the table with
+\code{collectBasesPileup}.
 }
 \examples{
 sites <- data.frame(

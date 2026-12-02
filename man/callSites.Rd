@@ -2,31 +2,41 @@
 % Please edit documentation in R/calling.R
 \name{callSites}
 \alias{callSites}
-\title{Score sites with a trained caller}
+\title{Compute a classifier score for each site}
 \usage{
 callSites(data, model, probability = FALSE, threshold = NULL)
 }
 \arguments{
-\item{data}{A frequency table, or a path to one}
+\item{data}{A frequency table, or a file path to one}
 
 \item{model}{An \code{SNPModel} from \code{trainCallers}}
 
-\item{probability}{If \code{TRUE}, return the SNP probability. If
-\code{FALSE}, return a class label. Default is \code{FALSE}}
+\item{probability}{If \code{TRUE}, \code{ML_Prediction} is the SNP
+probability. If \code{FALSE}, \code{ML_Prediction} is the class label
+0 or 1. Default is \code{FALSE}}
 
 \item{threshold}{Decision threshold used when \code{probability} is
-\code{FALSE}. \code{NULL} uses the threshold stored in \code{model},
-which is 0.5}
+\code{FALSE}. \code{NULL} uses the threshold stored in \code{model}.
+\code{trainCallers} stores 0.5}
 }
 \value{
-The frequency table for scored sites, with a column
-\code{ML_Prediction}
+The frequency table of the sites that were scored. The column
+\code{ML_Prediction} holds the probability or the class label
 }
 \description{
-Sites with no reads are omitted, because the allele fraction is undefined
-\code{probability = FALSE} returns the class at \code{threshold}: 1 when the
-SNP probability is at least the threshold, otherwise 0
-\code{probability = TRUE} returns that probability
+\code{callSites} does not compute a hypothesis-test p-value, and it does
+not write a file. It returns a frequency table. The score is stored in
+the column \code{ML_Prediction} of that table.
+}
+\details{
+Sites with no reads are omitted. Their allele fraction is undefined.
+
+\code{probability = FALSE} stores a class label in \code{ML_Prediction}.
+The label is 1 when the SNP probability is at least \code{threshold}.
+Otherwise the label is 0.
+
+\code{probability = TRUE} stores the SNP probability in
+\code{ML_Prediction}. The probability is a number from 0 to 1.
 }
 \examples{
 set.seed(1)

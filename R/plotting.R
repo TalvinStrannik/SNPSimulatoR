@@ -21,13 +21,14 @@ utils::globalVariables(c(
 
 #' Plot binned coverage and SNP density
 #'
-#' Whole-chromosome tracks are drawn from fixed-width bins rather than from
+#' Whole-chromosome tracks are plotted from fixed-width bins rather than from
 #' one point per site, so a long contig stays readable. SNP density is the
 #' number of labelled SNP positions per kilobase. Without \code{target} that
 #' track is zero
 #'
-#' @param data A frequency table, or a path to one
-#' @param target Optional SNP labels, a data.frame or a path
+#' @param data A frequency table, or a file path to one
+#' @param target Optional SNP labels as a data.frame, or a file path to a
+#'     table
 #' @param maxBins Maximum number of bins on one chromosome. Default is 2000
 #' @return A ggplot object with one column per chromosome and two rows,
 #'     mean depth and SNP density
@@ -97,7 +98,7 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
 #' @param counts Aggregated bars with the fraction already filled in
 #' @param long Site-level counts used for the default cap
 #' @param xmax \code{NULL}, \code{Inf} or one upper bound
-#' Upper count drawn in each channel panel
+#' Upper count shown in each channel panel
 #'
 #' @param long Stacked channel counts
 #' @param xmax NULL, Inf or a number
@@ -160,7 +161,7 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
     notes
 }
 
-#' @return A list with the bars to draw and the zero-share notes
+#' @return A list with the bars to plot and the zero-share notes
 #' @keywords internal
 #' @noRd
 .displayChannelCounts <- function(counts, long, xmax) {
@@ -268,31 +269,36 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
     )
 }
 
-#' Compare observed channels with draws from a fitted generator
+#' Compare observed channels with a sample from a fitted generator
 #'
 #' Channels are the reference count (\code{x1}) and the other three bases
 #' sorted from largest to smallest (\code{x2}, \code{x3}, \code{x4}). Each
-#' bar is the fraction of sites inside its own series, so a simulated sample
-#' of size \code{n} can be compared with a much larger observed class. A
-#' channel that is a point mass at zero is one bar at zero
+#' bar is the fraction of sites inside its own series, so a sample of size
+#' \code{n} can be compared with a much larger observed class. A channel
+#' that is a point mass at zero is one bar at zero.
 #'
-#' \code{xmax} limits the read-count axis. \code{NULL} uses the 99th
-#' percentile of each channel, so a few very deep sites do not set the axis
-#' \code{Inf} draws every count
+#' \code{n} is the number of sites sampled from the fit. It does not limit
+#' the observed sites. The observed bars use every site of the selected class.
+#'
+#' \code{xmax} is the upper limit of the read-count axis. \code{NULL} uses
+#' the 99th percentile of each channel, so a few very deep sites do not set
+#' the axis. \code{Inf} shows every count.
 #' When most counts are positive but a bar at zero is much taller than the
 #' rest, that share is printed on the panel and the bar is left off, so the
-#' positive counts keep their height
+#' positive counts keep their height.
 #'
-#' @param data A frequency table, or a path to one
-#' @param target SNP labels, a data.frame or a path, with a \code{position}
-#'     column
+#' @param data A frequency table, or a file path to one
+#' @param target SNP labels as a data.frame, or a file path to a table, with
+#'     a \code{position} column
 #' @param fit An \code{SNPSimFit} from \code{fitSimulation}
 #' @param group \code{snp} or \code{non_snp}. Default is \code{snp}
-#' @param n Number of simulated rows. \code{NULL} uses the observed class
-#'     size
-#' @param seed Optional seed. \code{NULL} leaves the random generator as it is
-#' @param xmax Largest read count drawn in a panel. \code{NULL} uses the 99th
-#'     percentile of each channel, and \code{Inf} draws every count
+#' @param n Number of sites sampled from the fit. \code{NULL} uses the
+#'     number of observed sites in the selected class
+#' @param seed An optional seed for the random number generator. \code{NULL}
+#'     does not reset the generator. The seed fixes the sample, so the same
+#'     figure can be produced again
+#' @param xmax Upper limit of the read-count axis. \code{NULL} uses the 99th
+#'     percentile of each channel. \code{Inf} shows every count
 #' @return A ggplot object, one panel per channel. The vertical axis is the
 #'     fraction of sites in that series
 #' @examples
@@ -389,7 +395,7 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
 #' @param x Observed counts
 #' @param part AIC rows for this channel
 #' @param channel Channel name
-#' @param laws Laws to draw
+#' @param laws Laws to plot
 #' @param xmax Axis cap
 #' @return A list with bars, curves and note
 #' @keywords internal
@@ -435,8 +441,8 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
 #' @param counts Channel matrix
 #' @param comparison LawComparison table
 #' @param group snp or non_snp
-#' @param channels Channels to draw
-#' @param laws Laws to draw
+#' @param channels Channels to plot
+#' @param laws Laws to plot
 #' @param xmax Axis cap
 #' @return A list with bars, curves and notes
 #' @keywords internal
@@ -587,23 +593,25 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
     observed
 }
 
-#' Draw positive-count laws on an observed channel histogram
+#' Plot positive-count laws on an observed channel histogram
 #'
-#' Bars are the fraction of sites in the selected class. Lines are the
-#' probability each law gives to that integer, after the same truncation and
-#' rounding the sampler uses. This is not a second random sample
+#' Bars are the fraction of observed sites in the selected class.
+#' Lines are the probability each fitted law assigns to that integer.
+#' The probability is computed after the same truncation and rounding that
+#' the generator uses when it samples a count.
+#' The line is not a second sample of sites.
 #'
 #' \code{comparison} reuses a table from \code{compareLaws}. \code{NULL} fits
 #' \code{laws} for the requested channels. \code{xmax = NULL} stops each
 #' panel at the 99th percentile. A minority bar at zero is printed as a share
 #' and left off the panel, because every law of a channel has that same zero
-#' mass and it is not what AIC compares
+#' mass and it is not what the Akaike information criterion (AIC) compares.
 #'
-#' @param data A frequency table, or a path to one
-#' @param target SNP labels, a data.frame or a path, with a \code{position}
-#'     column
-#' @param laws Positive-count laws to draw. Default is \code{"all"}. Ignored
-#'     names that are absent from \code{comparison} are skipped
+#' @param data A frequency table, or a file path to one
+#' @param target SNP labels as a data.frame, or a file path to a table, with
+#'     a \code{position} column
+#' @param laws Positive-count laws to plot. Default is \code{"all"}. Names
+#'     that are absent from \code{comparison} are skipped
 #' @param group \code{snp} or \code{non_snp}. Default is \code{non_snp}
 #' @param channels Channel names. Default is \code{x1}, \code{x2}, \code{x3}
 #'     and \code{x4}
@@ -613,8 +621,8 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
 #'     \code{comparison} is \code{NULL}. Default is 30
 #' @param lower Coverage floor used when \code{comparison} is \code{NULL}.
 #'     \code{NULL} detects a floor
-#' @param xmax Largest read count drawn in a panel. \code{NULL} uses the 99th
-#'     percentile of each channel, and \code{Inf} draws every count
+#' @param xmax Upper limit of the read-count axis. \code{NULL} uses the 99th
+#'     percentile of each channel. \code{Inf} shows every count
 #' @return A ggplot object. The vertical axis is the fraction of sites
 #' @examples
 #' set.seed(1)
@@ -679,16 +687,17 @@ plotLawFit <- function(data, target, laws = "all",
 
 #' Compare one base column under several noise models
 #'
-#' The original counts are drawn next to each noisy copy. \code{sigma} does
-#' not have the same meaning in every model, so the panels show the shape
-#' of each noise rather than a matched intensity
+#' The original counts are plotted next to each noisy copy. \code{sigma} is
+#' the noise parameter, and its meaning depends on the model, so the panels
+#' show the shape of each noise model rather than a matched intensity.
 #'
-#' @param data A frequency table, or a path to one
-#' @param sigma A non-negative noise level of length 1 or 4. Default is 0.1
-#' @param types Noise models to draw. Default is every name in
+#' @param data A frequency table, or a file path to one
+#' @param sigma A numeric vector of length 1 or 4. It sets the non-negative
+#'     noise level. Default is 0.1
+#' @param types Noise models to plot. Default is every name in
 #'     \code{SUPPORTED_NOISE}
-#' @param column Base column to plot. Default is \code{A}
-#' @param n Maximum number of rows. \code{NULL} uses the whole table
+#' @param column Nucleotide column to plot. Default is \code{A}
+#' @param n Maximum number of sites. \code{NULL} uses the whole table
 #' @param seed Optional seed, reused for every model so the comparison does
 #'     not depend on the order of the random stream
 #' @return A ggplot object, one panel per model

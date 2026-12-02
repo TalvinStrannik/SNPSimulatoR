@@ -2,7 +2,7 @@
 % Please edit documentation in R/simulation.R
 \name{compareLaws}
 \alias{compareLaws}
-\title{Compare positive-count laws by AIC}
+\title{Compare positive-count laws by the Akaike information criterion}
 \usage{
 compareLaws(
   data,
@@ -14,10 +14,10 @@ compareLaws(
 )
 }
 \arguments{
-\item{data}{A frequency table, or a path to one}
+\item{data}{A frequency table, or a file path to one}
 
-\item{target}{SNP labels, a data.frame or a path, with a \code{position}
-column}
+\item{target}{SNP labels as a data.frame, or a file path to a table, with
+a \code{position} column}
 
 \item{laws}{Positive-count laws to compare. Default is \code{"all"}}
 
@@ -35,22 +35,24 @@ A data.frame of class \code{LawComparison}, one row per class,
 channel and law
 }
 \description{
-Each channel of each requested class is scored with every name in
-\code{laws}. \code{delta} is the AIC minus the best finite AIC on that
-channel, so the law \code{fitSimulation} would keep has \code{delta} 0 and
-\code{selected} \code{TRUE}. A tie keeps the name that appears first in
-\code{laws}
+Each channel of each requested class is fitted with every law named in
+\code{laws}. The Akaike information criterion (AIC) is computed for each
+fit. \code{delta} is that AIC minus the smallest finite AIC on the same
+channel. The law that \code{fitSimulation} keeps has \code{delta} 0 and
+\code{selected} equal to \code{TRUE}. A tie keeps the name that appears
+first in \code{laws}.
 }
 \details{
-A channel with fewer than \code{minPositive} positive counts is
-\code{status = "point"} and is not scored. A channel whose positive counts
-are all equal is \code{status = "constant"}: a narrow gamma is stored so
-the sampler has a quantile, and AIC is not used. \code{status = "failed"}
-means that law did not converge. \code{status = "moments"} means every
-requested fit failed and gamma moments were used instead
+A channel with fewer than \code{minPositive} positive counts has
+\code{status = "point"} and is not fitted. A channel whose positive counts
+are all equal has \code{status = "constant"}: a narrow gamma is stored so
+that sampling has a quantile function, and AIC is not used.
+\code{status = "failed"} means that law did not converge.
+\code{status = "moments"} means every requested fit failed and gamma
+moments were used instead.
 
 The zero probability is the observed share of zeros. It is the same for
-every law of a channel and is not part of the AIC
+every law of a channel, and it is not part of the AIC.
 }
 \examples{
 set.seed(1)

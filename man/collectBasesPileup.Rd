@@ -2,7 +2,7 @@
 % Please edit documentation in R/collect.R
 \name{collectBasesPileup}
 \alias{collectBasesPileup}
-\title{Count A, C, G and T reads from a BAM file}
+\title{Count the coverage of the A, C, G and T nucleotides in reads from a BAM file}
 \usage{
 collectBasesPileup(
   bamDir = NULL,
@@ -21,15 +21,20 @@ collectBasesPileup(
 )
 }
 \arguments{
-\item{bamDir}{Directory of the BAM file, relative to \code{workDir}
-\code{NULL} uses \code{workDir}. Ignored when \code{bamFile} is an
-absolute path}
+\item{bamDir}{Directory of the BAM file, relative to \code{workDir}.
+The file is read from \code{file.path(workDir, bamDir, bamFile)}.
+\code{NULL} reads the file from \code{workDir}.
+This argument is not used when \code{bamFile} is an absolute path}
 
-\item{bamFile}{BAM file name, or an absolute path}
+\item{bamFile}{File name of the BAM file.
+A file name is resolved from \code{workDir} and \code{bamDir}.
+An absolute path names the file directly, and then \code{workDir} and
+\code{bamDir} are not used to find it}
 
-\item{gr}{\code{"SeqInfo"} reads every contig in the BAM header. Any other
-string is a region file, resolved against \code{workDir} when it is
-not already a path}
+\item{gr}{\code{"SeqInfo"} uses every contig in the BAM header.
+Any other string is the file path of a region file.
+A relative path is resolved from \code{workDir}.
+An absolute path is used as given}
 
 \item{canChr}{Drop contigs outside the canonical chromosome set when
 \code{TRUE}. Default is \code{TRUE}}
@@ -41,8 +46,8 @@ not already a path}
 
 \item{mapq}{Minimum mapping quality. Default is 20}
 
-\item{coverage}{Minimum total of A, C, G and T. \code{NULL} keeps every
-piled position}
+\item{coverage}{Minimum sum of the A, C, G and T nucleotide counts.
+\code{NULL} keeps every piled position}
 
 \item{genome}{BSgenome package name, a BSgenome object, or named reference
 sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg38}}
@@ -56,26 +61,37 @@ uses \code{PileupResults}}
 current process. A larger value uses a PSOCK cluster and needs this
 package to be installed}
 
-\item{workDir}{Directory used for a relative BAM name and a relative
-region file. \code{NULL} uses the current directory}
+\item{workDir}{Directory used to resolve a relative BAM file name and a
+relative region file. \code{NULL} uses the current directory}
 }
 \value{
-The CSV path, invisibly
+The file path of the written CSV. The value is invisible, so R
+does not print it unless it is assigned or printed
 }
 \description{
-This is the start of the pipeline. Alignments in \code{bamFile} are piled
-up over the whole header (\code{gr = "SeqInfo"}) or over the intervals in
-a tab-separated file with columns \code{seqnames}, \code{start} and
-\code{end}. Each position that passes the quality and coverage filters
-becomes one row with the reference base and the four counts. The table is
-written beside the BAM file and its path is returned, so it can be passed
-to \code{summarisePileup}, \code{fitSimulation} or \code{callSites}
+Alignments in \code{bamFile} are piled up.
+\code{gr = "SeqInfo"} uses every contig in the BAM header.
+Any other value of \code{gr} is a tab-separated region file with columns
+\code{seqnames}, \code{start} and \code{end}.
 }
 \details{
+A position is kept when it passes the base-quality, mapping-quality and
+coverage filters. Each kept position is one row of the table.
+The columns are \code{position}, \code{reference}, \code{A}, \code{C},
+\code{G} and \code{T}. The last four columns are nucleotide counts.
+
+The table is written as a CSV file in the same directory as the BAM file.
+The function returns the file path of that CSV.
+The return value is invisible, so R does not print it unless it is
+assigned or printed.
+Pass the returned path to \code{summarisePileup}, \code{fitSimulation} or
+\code{callSites}.
+
 \code{genome} is the name of a BSgenome package, a BSgenome object, or any
-named set of sequences whose names match the BAM contigs. Canonical
-chromosomes are 1-22, X, Y, M and MT, with or without a \code{chr} prefix
-Set \code{canChr = FALSE} to keep every contig in the header
+named set of sequences whose names match the BAM contigs.
+Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
+\code{chr} prefix.
+Set \code{canChr = FALSE} to keep every contig in the header.
 }
 \examples{
 bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")

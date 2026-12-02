@@ -14,16 +14,17 @@ plotNoise(
 )
 }
 \arguments{
-\item{data}{A frequency table, or a path to one}
+\item{data}{A frequency table, or a file path to one}
 
-\item{sigma}{A non-negative noise level of length 1 or 4. Default is 0.1}
+\item{sigma}{A numeric vector of length 1 or 4. It sets the non-negative
+noise level. Default is 0.1}
 
-\item{types}{Noise models to draw. Default is every name in
+\item{types}{Noise models to plot. Default is every name in
 \code{SUPPORTED_NOISE}}
 
-\item{column}{Base column to plot. Default is \code{A}}
+\item{column}{Nucleotide column to plot. Default is \code{A}}
 
-\item{n}{Maximum number of rows. \code{NULL} uses the whole table}
+\item{n}{Maximum number of sites. \code{NULL} uses the whole table}
 
 \item{seed}{Optional seed, reused for every model so the comparison does
 not depend on the order of the random stream}
@@ -32,9 +33,9 @@ not depend on the order of the random stream}
 A ggplot object, one panel per model
 }
 \description{
-The original counts are drawn next to each noisy copy. \code{sigma} does
-not have the same meaning in every model, so the panels show the shape
-of each noise rather than a matched intensity
+The original counts are plotted next to each noisy copy. \code{sigma} is
+the noise parameter, and its meaning depends on the model, so the panels
+show the shape of each noise model rather than a matched intensity.
 }
 \examples{
 sites <- data.frame(

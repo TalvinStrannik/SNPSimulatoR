@@ -4,8 +4,9 @@
 #' feature order \code{x_sum_norm}, \code{total} and the decision threshold
 #'
 #' @param model An \code{SNPModel} or an \code{SNPTrainResult}
-#' @param file Path of the RDS file
-#' @return \code{file}, invisibly
+#' @param file File path of the RDS file
+#' @return The file path of the written RDS file. The value is invisible, so
+#'     R does not print it unless it is assigned or printed
 #' @examples
 #' set.seed(1)
 #' sites <- data.frame(
@@ -41,7 +42,7 @@ saveModel <- function(model, file) {
 
 #' Load a caller saved by \code{saveModel}
 #'
-#' @param file Path of an RDS file written by \code{saveModel}
+#' @param file File path of an RDS file written by \code{saveModel}
 #' @return The stored \code{SNPModel} or \code{SNPTrainResult}
 #' @examples
 #' set.seed(1)
@@ -88,7 +89,8 @@ loadModel <- function(file) {
 #'     list of \code{SNPModel} objects
 #' @param dir Directory that receives the files. It is created when missing
 #'     Default is the current directory
-#' @return The paths that were written, invisibly
+#' @return The file paths of the RDS files that were written. The value is
+#'     invisible, so R does not print it unless it is assigned or printed
 #' @examples
 #' set.seed(1)
 #' sites <- data.frame(

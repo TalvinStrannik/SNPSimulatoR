@@ -502,14 +502,14 @@ print.SNPTrainResult <- function(x, ...) {
 #' linear SVM (\code{LiblineaR} type 0, so a probability is available),
 #' logistic regression, \code{randomForest}, \code{xgboost} and a
 #' one-hidden-layer
-#' \code{nnet}. When \code{tune} is \code{TRUE}, a short grid is scored by
-#' stratified cross-validation on the training rows. The selection criterion
+#' \code{nnet}. When \code{tune} is \code{TRUE}, a short grid is compared by
+#' stratified cross-validation on the training sites. The selection criterion
 #' is the Matthews correlation coefficient. Reported accuracy is not this
-#' cross-validation score: \code{evaluateCallers} uses the rows held out in
-#' \code{testFraction}
+#' cross-validation result: \code{evaluateCallers} uses the sites held out by
+#' \code{testFraction}.
 #'
-#' @param data A frequency table, or a path to one
-#' @param target SNP labels, a data.frame or a path
+#' @param data A frequency table, or a file path to one
+#' @param target SNP labels as a data.frame, or a file path to a table
 #' @param models Character vector of model names. Default is every supported
 #'     model
 #' @param tune If \code{TRUE}, select parameters on the grid. If \code{FALSE},
@@ -518,10 +518,10 @@ print.SNPTrainResult <- function(x, ...) {
 #'     Default is 0.2
 #' @param folds Number of cross-validation folds used while tuning
 #'     Default is 5. It is reduced when a class is smaller than that
-#' @param seed Seed for the split and the search. \code{NULL} does not reset
-#'     the generator. Default is 1
+#' @param seed Seed for the split and the parameter search. \code{NULL} does
+#'     not reset the random number generator. Default is 1
 #' @param verbose If \code{TRUE}, print the model being trained and the
-#'     cross-validated score
+#'     cross-validated Matthews correlation
 #' @return An object of class \code{SNPTrainResult}. \code{models} is a named
 #'     list of \code{SNPModel} objects. \code{test} holds the held-out labels
 #'     and predicted probabilities

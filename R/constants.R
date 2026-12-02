@@ -18,11 +18,13 @@ SUPPORTED_SIM_METHODS <- c("parametric", "empirical", "bootstrap")
 
 #' Noise models applied by \code{addNoise}
 #'
-#' \code{lognormal} is the default. \code{sigma} is the log-scale standard
-#' deviation for that model, the standard deviation of the right shoulder
-#' for \code{normal_right}, the Poisson mean for \code{poisson}, the
-#' standard deviation for \code{gaussian}, and the exponential mean for
-#' \code{exponential}
+#' \code{sigma} is the noise parameter. For \code{lognormal} it is the
+#' standard deviation of the normal distribution on the log scale.
+#' For \code{normal_right} it is the standard deviation of the right half of
+#' a normal distribution. For \code{poisson} it is the Poisson mean. For
+#' \code{gaussian} it is the normal standard deviation. For
+#' \code{exponential} it is the exponential mean. \code{lognormal} is the
+#' default.
 #'
 #' @return Character vector of noise-model names
 #' @examples
@@ -35,7 +37,8 @@ SUPPORTED_NOISE <- c(
 #' Positive-count laws available to the parametric generator
 #'
 #' \code{gamma} is the default. Pass several names to
-#' \code{fitSimulation} to let AIC choose among them
+#' \code{fitSimulation} to let the Akaike information criterion (AIC) choose
+#' among them
 #'
 #' @return Character vector of positive-count law names
 #' @examples

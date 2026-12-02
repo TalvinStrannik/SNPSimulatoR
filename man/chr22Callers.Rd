@@ -21,7 +21,8 @@ the NA12878 GRCh37 pile-up of chromosome 22. That table keeps sites with
 total coverage of at least 10, from \code{chr22:16050343} to
 \code{chr22:51243203}. Labels are the 44,767 HG001 expert
 single-nucleotide variants that have at least one non-reference read.
-The same number of non-SNP sites is drawn from the other rows. The
+The same number of non-SNP sites is sampled from the other sites of that
+table. The
 features are \code{total} and \code{x_sum_norm}
 }
 \details{

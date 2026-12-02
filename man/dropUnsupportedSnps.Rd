@@ -7,10 +7,10 @@
 dropUnsupportedSnps(data, target)
 }
 \arguments{
-\item{data}{A frequency table, or a path to one}
+\item{data}{A frequency table, or a file path to one}
 
-\item{target}{SNP labels, a data.frame or a path, with a \code{position}
-column}
+\item{target}{SNP labels as a data.frame, or a file path to a table, with
+a \code{position} column}
 }
 \value{
 The target table without unsupported SNP positions. The attribute

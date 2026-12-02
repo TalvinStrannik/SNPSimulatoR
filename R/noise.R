@@ -31,24 +31,42 @@
     )
 }
 
-#' Add noise to base counts
+#' Add noise to nucleotide counts
 #'
-#' Five models are available, and \code{sigma} means something different in
-#' each of them. \code{lognormal}, the default, multiplies each positive
-#' count by \code{exp(sigma * Z)} with \code{Z} standard normal, then rounds
-#' Zeros stay zero. \code{normal_right} adds a draw from the right shoulder
-#' of a normal distribution, \code{abs(Z) * sigma}. \code{poisson} adds a
-#' Poisson draw with mean \code{sigma}. \code{gaussian} adds \code{sigma * Z}
-#' and clamps the result at zero. \code{exponential} adds an exponential
-#' draw with mean \code{sigma}. The last four models can turn a zero into a
-#' positive count. \code{sigma} may be one shared value or one value for
-#' A, C, G and T. A zero \code{sigma} leaves that column unchanged
+#' \code{sigma} is the noise parameter. Its meaning depends on the model.
 #'
-#' @param data A frequency table, or a path to one
-#' @param sigma A non-negative noise level of length 1 or 4. Default is 0.1
-#' @param type One of \code{SUPPORTED_NOISE}. Default is \code{lognormal}
-#' @param seed Optional seed. \code{NULL} leaves the random generator as it is
-#' @return The frequency table with noisy base counts
+#' \code{lognormal} is the default. Each positive count is multiplied by
+#' \code{exp(sigma * Z)} and then rounded. \code{Z} is a random number from
+#' the standard normal distribution. A count of zero stays zero.
+#'
+#' \code{normal_right} adds one random number from the right half of a
+#' normal distribution. The number is \code{abs(Z) * sigma}, where \code{Z}
+#' is a standard normal random number. The count cannot decrease.
+#'
+#' \code{poisson} adds a random number from the Poisson distribution with
+#' mean \code{sigma}.
+#'
+#' \code{gaussian} adds a random number from the normal distribution with
+#' mean 0 and standard deviation \code{sigma}. After rounding, a negative
+#' result is set to 0. A positive result is kept.
+#'
+#' \code{exponential} adds a random number from the exponential distribution
+#' with mean \code{sigma}.
+#'
+#' The last four models can turn a zero into a positive count.
+#' A \code{sigma} of length 1 is used for every nucleotide column.
+#' A \code{sigma} of length 4 gives one value for the A, C, G and T
+#' nucleotides, in that order. A \code{sigma} of 0 leaves that column
+#' unchanged.
+#'
+#' @param data A frequency table, or a file path to one
+#' @param sigma A numeric vector of length 1 or 4. It sets the non-negative
+#'     noise level. Default is 0.1
+#' @param type The noise model. One name from \code{SUPPORTED_NOISE}.
+#'     Default is \code{lognormal}
+#' @param seed An optional seed for the random number generator. \code{NULL}
+#'     does not reset the generator
+#' @return The same frequency table, with noisy nucleotide counts added
 #' @examples
 #' sites <- data.frame(
 #'     position = c("chr1:1", "chr1:2"),

@@ -439,36 +439,51 @@
     as.integer(threads)
 }
 
-#' Count A, C, G and T reads from a BAM file
+#' Count the coverage of the A, C, G and T nucleotides in reads from a BAM file
 #'
-#' This is the start of the pipeline. Alignments in \code{bamFile} are piled
-#' up over the whole header (\code{gr = "SeqInfo"}) or over the intervals in
-#' a tab-separated file with columns \code{seqnames}, \code{start} and
-#' \code{end}. Each position that passes the quality and coverage filters
-#' becomes one row with the reference base and the four counts. The table is
-#' written beside the BAM file and its path is returned, so it can be passed
-#' to \code{summarisePileup}, \code{fitSimulation} or \code{callSites}
+#' Alignments in \code{bamFile} are piled up.
+#' \code{gr = "SeqInfo"} uses every contig in the BAM header.
+#' Any other value of \code{gr} is a tab-separated region file with columns
+#' \code{seqnames}, \code{start} and \code{end}.
+#'
+#' A position is kept when it passes the base-quality, mapping-quality and
+#' coverage filters. Each kept position is one row of the table.
+#' The columns are \code{position}, \code{reference}, \code{A}, \code{C},
+#' \code{G} and \code{T}. The last four columns are nucleotide counts.
+#'
+#' The table is written as a CSV file in the same directory as the BAM file.
+#' The function returns the file path of that CSV.
+#' The return value is invisible, so R does not print it unless it is
+#' assigned or printed.
+#' Pass the returned path to \code{summarisePileup}, \code{fitSimulation} or
+#' \code{callSites}.
 #'
 #' \code{genome} is the name of a BSgenome package, a BSgenome object, or any
-#' named set of sequences whose names match the BAM contigs. Canonical
-#' chromosomes are 1-22, X, Y, M and MT, with or without a \code{chr} prefix
-#' Set \code{canChr = FALSE} to keep every contig in the header
+#' named set of sequences whose names match the BAM contigs.
+#' Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
+#' \code{chr} prefix.
+#' Set \code{canChr = FALSE} to keep every contig in the header.
 #'
-#' @param bamDir Directory of the BAM file, relative to \code{workDir}
-#'     \code{NULL} uses \code{workDir}. Ignored when \code{bamFile} is an
-#'     absolute path
-#' @param bamFile BAM file name, or an absolute path
-#' @param gr \code{"SeqInfo"} reads every contig in the BAM header. Any other
-#'     string is a region file, resolved against \code{workDir} when it is
-#'     not already a path
+#' @param bamDir Directory of the BAM file, relative to \code{workDir}.
+#'     The file is read from \code{file.path(workDir, bamDir, bamFile)}.
+#'     \code{NULL} reads the file from \code{workDir}.
+#'     This argument is not used when \code{bamFile} is an absolute path
+#' @param bamFile File name of the BAM file.
+#'     A file name is resolved from \code{workDir} and \code{bamDir}.
+#'     An absolute path names the file directly, and then \code{workDir} and
+#'     \code{bamDir} are not used to find it
+#' @param gr \code{"SeqInfo"} uses every contig in the BAM header.
+#'     Any other string is the file path of a region file.
+#'     A relative path is resolved from \code{workDir}.
+#'     An absolute path is used as given
 #' @param canChr Drop contigs outside the canonical chromosome set when
 #'     \code{TRUE}. Default is \code{TRUE}
 #' @param depth Maximum overlapping alignments at one position. Default is
 #'     \code{1e6}
 #' @param baseq Minimum base quality. Default is 20
 #' @param mapq Minimum mapping quality. Default is 20
-#' @param coverage Minimum total of A, C, G and T. \code{NULL} keeps every
-#'     piled position
+#' @param coverage Minimum sum of the A, C, G and T nucleotide counts.
+#'     \code{NULL} keeps every piled position
 #' @param genome BSgenome package name, a BSgenome object, or named reference
 #'     sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg38}
 #' @param tmpDir Directory for chunk files. Default is \code{tempdir}
@@ -477,9 +492,10 @@
 #' @param threads Workers for the pileup. Default is 1, which stays in the
 #'     current process. A larger value uses a PSOCK cluster and needs this
 #'     package to be installed
-#' @param workDir Directory used for a relative BAM name and a relative
-#'     region file. \code{NULL} uses the current directory
-#' @return The CSV path, invisibly
+#' @param workDir Directory used to resolve a relative BAM file name and a
+#'     relative region file. \code{NULL} uses the current directory
+#' @return The file path of the written CSV. The value is invisible, so R
+#'     does not print it unless it is assigned or printed
 #' @examples
 #' bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
 #' if (nzchar(bam)) {

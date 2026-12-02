@@ -9,25 +9,26 @@ simulateSites(fit, nSnp, nNonSnp, seqname = "chr22", start = 1L, seed = NULL)
 \arguments{
 \item{fit}{An \code{SNPSimFit} object from \code{fitSimulation}}
 
-\item{nSnp}{Number of SNP rows to simulate}
+\item{nSnp}{Number of SNP sites to sample}
 
-\item{nNonSnp}{Number of non-SNP rows to simulate}
+\item{nNonSnp}{Number of non-SNP sites to sample}
 
 \item{seqname}{Chromosome name used in \code{position}. Default is
 \code{chr22}}
 
 \item{start}{First genomic coordinate. Default is 1}
 
-\item{seed}{Optional seed. \code{NULL} leaves the random generator as it is}
+\item{seed}{An optional seed for the random number generator. \code{NULL}
+does not reset the generator}
 }
 \value{
 A list with \code{data}, the frequency table, and \code{target},
 the SNP positions
 }
 \description{
-SNP and non-SNP rows are drawn separately and then shuffled. Positions
-are written as \code{seqname:coordinate} starting at \code{start}. The
-returned target table lists the simulated SNP positions
+SNP sites and non-SNP sites are sampled separately and then shuffled.
+Positions are written as \code{seqname:coordinate} starting at
+\code{start}. The returned target table lists the simulated SNP positions.
 }
 \examples{
 set.seed(1)

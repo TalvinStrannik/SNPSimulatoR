@@ -14,7 +14,8 @@ list of \code{SNPModel} objects}
 Default is the current directory}
 }
 \value{
-The paths that were written, invisibly
+The file paths of the RDS files that were written. The value is
+invisible, so R does not print it unless it is assigned or printed
 }
 \description{
 Every caller, including \code{nnet} and \code{xgboost}, is written with

@@ -143,14 +143,14 @@
 #' fraction of sites that carry at least one non-reference read. Pass
 #' \code{target} to also count labelled SNP positions
 #'
-#' A BAM path is not accepted here. Build the table with
-#' \code{collectBasesPileup}
+#' A BAM file path is not accepted here. Build the table with
+#' \code{collectBasesPileup}.
 #'
-#' @param data A frequency table, or a path to one. Columns are
+#' @param data A frequency table, or a file path to one. Columns are
 #'     \code{position}, \code{reference}, \code{A}, \code{C}, \code{G} and
 #'     \code{T}. \code{position} has the form \code{chrZ:coordinate}
-#' @param target Optional SNP labels, a data.frame or a path, with a
-#'     \code{position} column. \code{NULL} skips the SNP count
+#' @param target Optional SNP labels as a data.frame, or a file path to a
+#'     table, with a \code{position} column. \code{NULL} skips the SNP count
 #' @return A data.frame with one row per chromosome
 #' @examples
 #' sites <- data.frame(
@@ -210,9 +210,9 @@ summarisePileup <- function(data, target = NULL) {
 #' alternative allele. Those labels are removed. The frequency table itself
 #' is not changed
 #'
-#' @param data A frequency table, or a path to one
-#' @param target SNP labels, a data.frame or a path, with a \code{position}
-#'     column
+#' @param data A frequency table, or a file path to one
+#' @param target SNP labels as a data.frame, or a file path to a table, with
+#'     a \code{position} column
 #' @return The target table without unsupported SNP positions. The attribute
 #'     \code{n_dropped} is the number of removed labels
 #' @examples

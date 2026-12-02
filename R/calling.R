@@ -196,22 +196,31 @@ utils::globalVariables(c(
     )
 }
 
-#' Score sites with a trained caller
+#' Compute a classifier score for each site
 #'
-#' Sites with no reads are omitted, because the allele fraction is undefined
-#' \code{probability = FALSE} returns the class at \code{threshold}: 1 when the
-#' SNP probability is at least the threshold, otherwise 0
-#' \code{probability = TRUE} returns that probability
+#' \code{callSites} does not compute a hypothesis-test p-value, and it does
+#' not write a file. It returns a frequency table. The score is stored in
+#' the column \code{ML_Prediction} of that table.
 #'
-#' @param data A frequency table, or a path to one
+#' Sites with no reads are omitted. Their allele fraction is undefined.
+#'
+#' \code{probability = FALSE} stores a class label in \code{ML_Prediction}.
+#' The label is 1 when the SNP probability is at least \code{threshold}.
+#' Otherwise the label is 0.
+#'
+#' \code{probability = TRUE} stores the SNP probability in
+#' \code{ML_Prediction}. The probability is a number from 0 to 1.
+#'
+#' @param data A frequency table, or a file path to one
 #' @param model An \code{SNPModel} from \code{trainCallers}
-#' @param probability If \code{TRUE}, return the SNP probability. If
-#'     \code{FALSE}, return a class label. Default is \code{FALSE}
+#' @param probability If \code{TRUE}, \code{ML_Prediction} is the SNP
+#'     probability. If \code{FALSE}, \code{ML_Prediction} is the class label
+#'     0 or 1. Default is \code{FALSE}
 #' @param threshold Decision threshold used when \code{probability} is
-#'     \code{FALSE}. \code{NULL} uses the threshold stored in \code{model},
-#'     which is 0.5
-#' @return The frequency table for scored sites, with a column
-#'     \code{ML_Prediction}
+#'     \code{FALSE}. \code{NULL} uses the threshold stored in \code{model}.
+#'     \code{trainCallers} stores 0.5
+#' @return The frequency table of the sites that were scored. The column
+#'     \code{ML_Prediction} holds the probability or the class label
 #' @examples
 #' set.seed(1)
 #' sites <- data.frame(
@@ -279,7 +288,7 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL) {
 #' \code{MMsum} and \code{MM}. Sites with no alternative reads are skipped,
 #' because a VCF record needs an ALT allele
 #'
-#' @param calls A call table from \code{callSites}, or a path to one
+#' @param calls A call table from \code{callSites}, or a file path to one
 #' @param outputVCF File name. \code{.vcf} is added when it is missing
 #' @param vcfDir Directory for the file. \code{NULL} uses \code{workDir}
 #' @param workDir Working directory. \code{NULL} uses the current directory
@@ -288,7 +297,8 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL) {
 #'     \code{ML_Prediction}
 #' @param phred If \code{TRUE}, convert \code{score} to a Phred quality.
 #'     If \code{FALSE}, copy the score as it is. Default is \code{FALSE}
-#' @return The VCF path, invisibly
+#' @return The file path of the written VCF file. The value is invisible, so
+#'     R does not print it unless it is assigned or printed
 #' @examples
 #' calls <- data.frame(
 #'     position = c("chr1:100", "chr1:200"),

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plotting.R
 \name{plotChannelFit}
 \alias{plotChannelFit}
-\title{Compare observed channels with draws from a fitted generator}
+\title{Compare observed channels with a sample from a fitted generator}
 \usage{
 plotChannelFit(
   data,
@@ -15,22 +15,24 @@ plotChannelFit(
 )
 }
 \arguments{
-\item{data}{A frequency table, or a path to one}
+\item{data}{A frequency table, or a file path to one}
 
-\item{target}{SNP labels, a data.frame or a path, with a \code{position}
-column}
+\item{target}{SNP labels as a data.frame, or a file path to a table, with
+a \code{position} column}
 
 \item{fit}{An \code{SNPSimFit} from \code{fitSimulation}}
 
 \item{group}{\code{snp} or \code{non_snp}. Default is \code{snp}}
 
-\item{n}{Number of simulated rows. \code{NULL} uses the observed class
-size}
+\item{n}{Number of sites sampled from the fit. \code{NULL} uses the
+number of observed sites in the selected class}
 
-\item{seed}{Optional seed. \code{NULL} leaves the random generator as it is}
+\item{seed}{An optional seed for the random number generator. \code{NULL}
+does not reset the generator. The seed fixes the sample, so the same
+figure can be produced again}
 
-\item{xmax}{Largest read count drawn in a panel. \code{NULL} uses the 99th
-percentile of each channel, and \code{Inf} draws every count}
+\item{xmax}{Upper limit of the read-count axis. \code{NULL} uses the 99th
+percentile of each channel. \code{Inf} shows every count}
 }
 \value{
 A ggplot object, one panel per channel. The vertical axis is the
@@ -39,17 +41,20 @@ fraction of sites in that series
 \description{
 Channels are the reference count (\code{x1}) and the other three bases
 sorted from largest to smallest (\code{x2}, \code{x3}, \code{x4}). Each
-bar is the fraction of sites inside its own series, so a simulated sample
-of size \code{n} can be compared with a much larger observed class. A
-channel that is a point mass at zero is one bar at zero
+bar is the fraction of sites inside its own series, so a sample of size
+\code{n} can be compared with a much larger observed class. A channel
+that is a point mass at zero is one bar at zero.
 }
 \details{
-\code{xmax} limits the read-count axis. \code{NULL} uses the 99th
-percentile of each channel, so a few very deep sites do not set the axis
-\code{Inf} draws every count
+\code{n} is the number of sites sampled from the fit. It does not limit
+the observed sites. The observed bars use every site of the selected class.
+
+\code{xmax} is the upper limit of the read-count axis. \code{NULL} uses
+the 99th percentile of each channel, so a few very deep sites do not set
+the axis. \code{Inf} shows every count.
 When most counts are positive but a bar at zero is much taller than the
 rest, that share is printed on the panel and the bar is left off, so the
-positive counts keep their height
+positive counts keep their height.
 }
 \examples{
 set.seed(1)

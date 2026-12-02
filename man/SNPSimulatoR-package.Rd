@@ -8,9 +8,9 @@
 \description{
 A package for generative modelling and intelligent identification of
 single nucleotide polymorphisms (SNPs) in the human genome. It counts
-bases from a BAM file, simulates SNP and non-SNP read counts, trains
-classifiers on coverage and the alternative-allele fraction, and writes
-the calls to a VCF file
+the coverage of the nucleotides A, C, G and T from a BAM file, simulates
+SNP and non-SNP read counts, trains classifiers on coverage and the
+alternative-allele fraction, and saves the calls to a VCF file.
 }
 \seealso{
 Useful links:

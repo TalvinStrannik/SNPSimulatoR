@@ -10,11 +10,13 @@ SUPPORTED_NOISE
 Character vector of noise-model names
 }
 \description{
-\code{lognormal} is the default. \code{sigma} is the log-scale standard
-deviation for that model, the standard deviation of the right shoulder
-for \code{normal_right}, the Poisson mean for \code{poisson}, the
-standard deviation for \code{gaussian}, and the exponential mean for
-\code{exponential}
+\code{sigma} is the noise parameter. For \code{lognormal} it is the
+standard deviation of the normal distribution on the log scale.
+For \code{normal_right} it is the standard deviation of the right half of
+a normal distribution. For \code{poisson} it is the Poisson mean. For
+\code{gaussian} it is the normal standard deviation. For
+\code{exponential} it is the exponential mean. \code{lognormal} is the
+default.
 }
 \examples{
 stopifnot("lognormal" \%in\% SUPPORTED_NOISE)

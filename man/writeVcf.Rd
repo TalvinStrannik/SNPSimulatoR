@@ -14,7 +14,7 @@ writeVcf(
 )
 }
 \arguments{
-\item{calls}{A call table from \code{callSites}, or a path to one}
+\item{calls}{A call table from \code{callSites}, or a file path to one}
 
 \item{outputVCF}{File name. \code{.vcf} is added when it is missing}
 
@@ -30,7 +30,8 @@ A relative \code{vcfDir} is resolved inside it}
 If \code{FALSE}, copy the score as it is. Default is \code{FALSE}}
 }
 \value{
-The VCF path, invisibly
+The file path of the written VCF file. The value is invisible, so
+R does not print it unless it is assigned or printed
 }
 \description{
 The body is VCFv4.0. Each site with at least one

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plotting.R
 \name{plotLawFit}
 \alias{plotLawFit}
-\title{Draw positive-count laws on an observed channel histogram}
+\title{Plot positive-count laws on an observed channel histogram}
 \usage{
 plotLawFit(
   data,
@@ -17,13 +17,13 @@ plotLawFit(
 )
 }
 \arguments{
-\item{data}{A frequency table, or a path to one}
+\item{data}{A frequency table, or a file path to one}
 
-\item{target}{SNP labels, a data.frame or a path, with a \code{position}
-column}
+\item{target}{SNP labels as a data.frame, or a file path to a table, with
+a \code{position} column}
 
-\item{laws}{Positive-count laws to draw. Default is \code{"all"}. Ignored
-names that are absent from \code{comparison} are skipped}
+\item{laws}{Positive-count laws to plot. Default is \code{"all"}. Names
+that are absent from \code{comparison} are skipped}
 
 \item{group}{\code{snp} or \code{non_snp}. Default is \code{non_snp}}
 
@@ -39,23 +39,25 @@ and \code{x4}}
 \item{lower}{Coverage floor used when \code{comparison} is \code{NULL}.
 \code{NULL} detects a floor}
 
-\item{xmax}{Largest read count drawn in a panel. \code{NULL} uses the 99th
-percentile of each channel, and \code{Inf} draws every count}
+\item{xmax}{Upper limit of the read-count axis. \code{NULL} uses the 99th
+percentile of each channel. \code{Inf} shows every count}
 }
 \value{
 A ggplot object. The vertical axis is the fraction of sites
 }
 \description{
-Bars are the fraction of sites in the selected class. Lines are the
-probability each law gives to that integer, after the same truncation and
-rounding the sampler uses. This is not a second random sample
+Bars are the fraction of observed sites in the selected class.
+Lines are the probability each fitted law assigns to that integer.
+The probability is computed after the same truncation and rounding that
+the generator uses when it samples a count.
+The line is not a second sample of sites.
 }
 \details{
 \code{comparison} reuses a table from \code{compareLaws}. \code{NULL} fits
 \code{laws} for the requested channels. \code{xmax = NULL} stops each
 panel at the 99th percentile. A minority bar at zero is printed as a share
 and left off the panel, because every law of a channel has that same zero
-mass and it is not what AIC compares
+mass and it is not what the Akaike information criterion (AIC) compares.
 }
 \examples{
 set.seed(1)

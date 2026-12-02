@@ -7,12 +7,12 @@
 summarisePileup(data, target = NULL)
 }
 \arguments{
-\item{data}{A frequency table, or a path to one. Columns are
+\item{data}{A frequency table, or a file path to one. Columns are
 \code{position}, \code{reference}, \code{A}, \code{C}, \code{G} and
 \code{T}. \code{position} has the form \code{chrZ:coordinate}}
 
-\item{target}{Optional SNP labels, a data.frame or a path, with a
-\code{position} column. \code{NULL} skips the SNP count}
+\item{target}{Optional SNP labels as a data.frame, or a file path to a
+table, with a \code{position} column. \code{NULL} skips the SNP count}
 }
 \value{
 A data.frame with one row per chromosome
@@ -23,8 +23,8 @@ fraction of sites that carry at least one non-reference read. Pass
 \code{target} to also count labelled SNP positions
 }
 \details{
-A BAM path is not accepted here. Build the table with
-\code{collectBasesPileup}
+A BAM file path is not accepted here. Build the table with
+\code{collectBasesPileup}.
 }
 \examples{
 sites <- data.frame(

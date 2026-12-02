@@ -11,7 +11,8 @@ Character vector of positive-count law names
 }
 \description{
 \code{gamma} is the default. Pass several names to
-\code{fitSimulation} to let AIC choose among them
+\code{fitSimulation} to let the Akaike information criterion (AIC) choose
+among them
 }
 \examples{
 stopifnot("gamma" \%in\% SUPPORTED_SIM_LAWS)

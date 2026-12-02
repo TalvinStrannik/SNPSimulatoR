@@ -15,10 +15,10 @@ fitSimulation(
 )
 }
 \arguments{
-\item{data}{A frequency table, or a path to one}
+\item{data}{A frequency table, or a file path to one}
 
-\item{target}{SNP labels, a data.frame or a path, with a \code{position}
-column}
+\item{target}{SNP labels as a data.frame, or a file path to a table, with
+a \code{position} column}
 
 \item{method}{\code{parametric}, \code{empirical} or \code{bootstrap}}
 
@@ -40,14 +40,16 @@ An object of class \code{SNPSimFit}
 \description{
 Three generators are available. \code{parametric} fits each channel as a
 point mass at zero plus one positive law. The default law is gamma. Pass
-several names in \code{laws}, or \code{"all"}, and the lowest AIC among
-those candidates is kept. The candidates are gamma, Weibull, a normal
-truncated at zero, log-normal, exponential, zero-truncated Poisson and
-zero-truncated negative binomial. \code{empirical} stores the quantile
-function of the positive counts. Both link the four channels with a
-Gaussian copula, so the dependence is estimated from normal scores rather
-than from a fixed pattern of zeros. The total coverage is the sum of the
-four channels. \code{bootstrap} resamples observed rows inside each class
+several names in \code{laws}, or \code{"all"}, and the lowest Akaike
+information criterion (AIC) among those candidates is kept. The candidates
+are gamma, Weibull, a normal truncated at zero, log-normal, exponential,
+zero-truncated Poisson and zero-truncated negative binomial.
+\code{empirical} stores the quantile function of the positive counts.
+Both link the four nucleotide channels with a Gaussian copula. Dependence
+is estimated by transforming ranks to standard normal values, not from a
+fixed pattern of zeros.
+The total coverage is the sum of the four channels.
+\code{bootstrap} resamples the observed sites inside each class.
 }
 \details{
 Channels are the reference count and the three other base counts sorted
@@ -55,13 +57,13 @@ from largest to smallest. A channel with fewer than \code{minPositive}
 non-zero observations stays at zero. A channel that takes only one
 positive value is stored as a narrow gamma around that value
 
-\code{lower} is the smallest total coverage the positive laws may draw
-\code{NULL} detects a floor when at least five percent of a class sits on
-the minimum total, which is the shape left by a coverage filter
-\code{0} leaves every law untruncated
+\code{lower} is the smallest total coverage that a sampled positive count
+may take. \code{NULL} detects a floor when at least five percent of a
+class has total coverage equal to the minimum. That shape is left by a
+coverage filter. \code{0} leaves every law untruncated.
 A channel is truncated only when the median of its positive counts is at
 or above that floor, so a rare alternate allele that starts at one is
-unchanged
+unchanged.
 }
 \examples{
 set.seed(1)

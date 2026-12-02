@@ -9,10 +9,11 @@ saveModel(model, file)
 \arguments{
 \item{model}{An \code{SNPModel} or an \code{SNPTrainResult}}
 
-\item{file}{Path of the RDS file}
+\item{file}{File path of the RDS file}
 }
 \value{
-\code{file}, invisibly
+The file path of the written RDS file. The value is invisible, so
+R does not print it unless it is assigned or printed
 }
 \description{
 The object is one RDS file. It stores the native model together with the

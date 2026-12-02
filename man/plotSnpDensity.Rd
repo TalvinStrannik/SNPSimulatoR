@@ -7,9 +7,10 @@
 plotSnpDensity(data, target = NULL, maxBins = 2000L)
 }
 \arguments{
-\item{data}{A frequency table, or a path to one}
+\item{data}{A frequency table, or a file path to one}
 
-\item{target}{Optional SNP labels, a data.frame or a path}
+\item{target}{Optional SNP labels as a data.frame, or a file path to a
+table}
 
 \item{maxBins}{Maximum number of bins on one chromosome. Default is 2000}
 }
@@ -18,7 +19,7 @@ A ggplot object with one column per chromosome and two rows,
 mean depth and SNP density
 }
 \description{
-Whole-chromosome tracks are drawn from fixed-width bins rather than from
+Whole-chromosome tracks are plotted from fixed-width bins rather than from
 one point per site, so a long contig stays readable. SNP density is the
 number of labelled SNP positions per kilobase. Without \code{target} that
 track is zero

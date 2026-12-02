@@ -7,7 +7,7 @@
 loadModel(file)
 }
 \arguments{
-\item{file}{Path of an RDS file written by \code{saveModel}}
+\item{file}{File path of an RDS file written by \code{saveModel}}
 }
 \value{
 The stored \code{SNPModel} or \code{SNPTrainResult}

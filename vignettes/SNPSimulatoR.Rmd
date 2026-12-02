@@ -519,6 +519,31 @@ On this simulated contrast the two classes separate cleanly, so the
 logistic-regression scores sit near 0 and 1. A real pile-up is less clean. The
 same pile-up at the ends appears for the other five callers.
 
+# Callers trained on chromosome 22
+
+`loadChr22Callers()` returns callers stored in the package dataset
+`chr22Callers`. They were fitted on the NA12878 GRCh37 pile-up of chromosome
+22. That table has 29,633,768 sites with coverage of at least 10. Labels are
+the 44,767 HG001 expert SNVs that have at least one non-reference read, and
+44,767 non-SNP sites are drawn from the other rows. This is much larger than
+the 20,000-site window above. The features are still `total` and
+`x_sum_norm`, and the six names are `SUPPORTED_ML_MODELS`.
+
+Five callers are tuned by cross-validated MCC on the same grid as
+`trainCallers()`. The random forest is stored with 100 trees and a terminal
+node of 300 sites. A node of 1 on this sample would make the saved forest
+too large to ship. The threshold is 0.5. On the held-out fifth of this
+sample every caller has a Matthews correlation of about 0.97. The object is
+an `SNPModel`, so `callSites()` and `writeVcf()` take it as they take a
+model from `trainCallers()`.
+
+```{r chr22-callers}
+chr22Caller <- loadChr22Callers("log_reg")
+chr22Caller
+chr22Scores <- callSites(pileupFile, chr22Caller, probability = TRUE)
+summary(chr22Scores$ML_Prediction)
+```
+
 # Calling and VCF
 
 `callSites()` scores a frequency table with one stored model. `probability =

@@ -16,6 +16,7 @@ alternative-allele fraction, and saves the calls to a VCF file.
 Useful links:
 \itemize{
   \item \url{https://github.com/TalvinStrannik/SNPSimulatoR}
+  \item \url{https://talvinstrannik.github.io/SNPSimulatoR/}
   \item Report bugs at \url{https://github.com/TalvinStrannik/SNPSimulatoR/issues}
 }
 

@@ -13,3 +13,7 @@
 ^\.Rhistory$
 ^[^/]+\.rds$
 ^[^/]+\.csv$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^\.github$

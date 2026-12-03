@@ -1,0 +1,110 @@
+# Fit a generator for SNP and non-SNP read counts
+
+Three generators are available. `parametric` fits each channel as a
+point mass at zero plus one positive law. The default law is gamma. Pass
+several names in `laws`, or `"all"`, and the lowest Akaike information
+criterion (AIC) among those candidates is kept. The candidates are
+gamma, Weibull, a normal truncated at zero, log-normal, exponential,
+zero-truncated Poisson and zero-truncated negative binomial. `empirical`
+stores the quantile function of the positive counts. Both link the four
+nucleotide channels with a Gaussian copula. Dependence is estimated by
+transforming ranks to standard normal values, not from a fixed pattern
+of zeros. The total coverage is the sum of the four channels.
+`bootstrap` resamples the observed sites inside each class.
+
+## Usage
+
+``` r
+fitSimulation(
+  data,
+  target,
+  method = c("parametric", "empirical", "bootstrap"),
+  laws = "gamma",
+  minPositive = 30L,
+  lower = NULL,
+  verbose = TRUE
+)
+```
+
+## Arguments
+
+- data:
+
+  A frequency table, or a file path to one
+
+- target:
+
+  SNP labels as a data.frame, or a file path to a table, with a
+  `position` column
+
+- method:
+
+  `parametric`, `empirical` or `bootstrap`
+
+- laws:
+
+  Positive-count laws the parametric generator may use. Default is
+  `"gamma"`. `"all"` uses `SUPPORTED_SIM_LAWS`. Ignored by the empirical
+  and bootstrap generators
+
+- minPositive:
+
+  Minimum number of positive counts required before a continuous or
+  empirical law is fitted. Default is 30
+
+- lower:
+
+  Smallest total coverage kept in the sample. `NULL` detects a floor,
+  and `0` turns truncation off
+
+- verbose:
+
+  If `TRUE`, print the class sizes and chosen laws
+
+## Value
+
+An object of class `SNPSimFit`
+
+## Details
+
+Channels are the reference count and the three other base counts sorted
+from largest to smallest. A channel with fewer than `minPositive`
+non-zero observations stays at zero. A channel that takes only one
+positive value is stored as a narrow gamma around that value
+
+`lower` is the smallest total coverage that a sampled positive count may
+take. `NULL` detects a floor when at least five percent of a class has
+total coverage equal to the minimum. That shape is left by a coverage
+filter. `0` leaves every law untruncated. A channel is truncated only
+when the median of its positive counts is at or above that floor, so a
+rare alternate allele that starts at one is unchanged.
+
+## Examples
+
+``` r
+set.seed(1)
+n <- 40
+sites <- data.frame(
+    position = paste0("chr1:", seq_len(n)),
+    reference = "A",
+    A = c(rpois(15, 20), rpois(25, 30)),
+    C = c(rpois(15, 12), rpois(25, 1)),
+    G = 0L,
+    T = 0L,
+    stringsAsFactors = FALSE
+)
+labels <- data.frame(
+    position = sites$position[1:15],
+    stringsAsFactors = FALSE
+)
+fitSimulation(sites, labels, minPositive = 5, verbose = FALSE)
+#> SNP simulation fit
+#> Method: parametric
+#> Laws: gamma
+#> SNP sites: 15
+#>   laws: x1=gamma, x2=gamma, x3=point, x4=point
+#>   zero mass: 0, 0, 1, 1
+#> Non-SNP sites: 25
+#>   laws: x1=gamma, x2=gamma, x3=point, x4=point
+#>   zero mass: 0, 0.32, 1, 1
+```

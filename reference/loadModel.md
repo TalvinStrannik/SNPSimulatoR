@@ -1,6 +1,6 @@
 # Load a caller saved by `saveModel`
 
-Load a caller saved by `saveModel`
+Load an `SNPModel` or an `SNPTrainResult` written by `saveModel`.
 
 ## Usage
 

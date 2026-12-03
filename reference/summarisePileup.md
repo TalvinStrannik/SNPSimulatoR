@@ -1,8 +1,7 @@
 # Summarise a read-count table
 
-Reports, for each chromosome, the number of sites, depth quantiles and
-the fraction of sites that carry at least one non-reference read. Pass
-`target` to also count labelled SNP positions
+Summarise site counts, depth and the share of sites with a non-reference
+read on each chromosome.
 
 ## Usage
 
@@ -25,12 +24,17 @@ summarisePileup(data, target = NULL)
 
 ## Value
 
-A data.frame with one row per chromosome
+A data.frame with one row per chromosome. Columns are `chromosome`,
+`n_sites`, `n_snp`, `depth_min`, `depth_q1`, `depth_median`, `depth_q3`,
+`depth_max` and `alt_site_fraction`
 
 ## Details
 
-A BAM file path is not accepted here. Build the table with
-`collectBasesPileup`.
+The summary reports, for each chromosome, the number of sites, depth
+quantiles and the fraction of sites that carry at least one
+non-reference read. Pass `target` to also count labelled SNP positions.
+`n_snp` is `NA` when `target` is missing. Pass a frequency table or its
+file path. Build that table from a BAM file with `collectBasesPileup`.
 
 ## Examples
 

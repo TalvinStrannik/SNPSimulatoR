@@ -1,10 +1,7 @@
 # Compare observed channels with a sample from a fitted generator
 
-Channels are the reference count (`x1`) and the other three bases sorted
-from largest to smallest (`x2`, `x3`, `x4`). Each bar is the fraction of
-sites inside its own series, so a sample of size `n` can be compared
-with a much larger observed class. A channel that is a point mass at
-zero is one bar at zero.
+Plot observed nucleotide-channel histograms against a sample from a
+fitted generator.
 
 ## Usage
 
@@ -61,6 +58,12 @@ A ggplot object, one panel per channel. The vertical axis is the
 fraction of sites in that series
 
 ## Details
+
+Channels are the reference count (`x1`) and the other three bases sorted
+from largest to smallest (`x2`, `x3`, `x4`). Each bar is the fraction of
+sites inside its own series, so a sample of size `n` can be compared
+with a much larger observed class. A channel that is a point mass at
+zero is one bar at zero.
 
 `n` is the number of sites sampled from the fit. It does not limit the
 observed sites. The observed bars use every site of the selected class.

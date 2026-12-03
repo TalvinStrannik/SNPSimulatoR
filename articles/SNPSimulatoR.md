@@ -122,7 +122,7 @@ counted <- collectBasesPileup(
     workDir = workDir
 )
 counted
-#> [1] "/tmp/RtmpiF89Zt/pileup30753b6085ff/ex1.example.csv"
+#> [1] "/tmp/RtmplANzSL/pileup20bc5ad9a542/ex1.example.csv"
 summarisePileup(counted)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
 #> 1       seq1    1569    NA         1       27           36       41        63
@@ -346,12 +346,12 @@ lawComparison[
     c("law", "status", "delta", "selected", "lower")
 ]
 #>           law status       delta selected lower
-#> 1       gamma fitted    24.52835    FALSE    10
-#> 2     weibull fitted    25.45234    FALSE    10
-#> 3      normal fitted   292.72374    FALSE    10
-#> 4   lognormal fitted    83.58296    FALSE    10
-#> 5 exponential fitted   289.91375    FALSE    10
-#> 6     poisson fitted 81243.33583    FALSE    10
+#> 1       gamma fitted    24.52840    FALSE    10
+#> 2     weibull fitted    25.45239    FALSE    10
+#> 3      normal fitted   292.81838    FALSE    10
+#> 4   lognormal fitted    83.58300    FALSE    10
+#> 5 exponential fitted   289.91380    FALSE    10
+#> 6     poisson fitted 81243.33588    FALSE    10
 #> 7      nbinom fitted     0.00000     TRUE    10
 ```
 
@@ -471,7 +471,7 @@ snpLaws[
 #>            law status       delta selected
 #> 8        gamma fitted    24.40223    FALSE
 #> 9      weibull fitted   102.75236    FALSE
-#> 10      normal fitted   179.60188    FALSE
+#> 10      normal fitted   179.61980    FALSE
 #> 11   lognormal fitted    21.99791    FALSE
 #> 12 exponential fitted   177.48897    FALSE
 #> 13     poisson fitted 22085.82106    FALSE
@@ -511,7 +511,7 @@ summarisePileup(simulated$data, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
 #> 1      chr22    1200   400        10       14           20       29       112
 #>   alt_site_fraction
-#> 1            0.3575
+#> 1         0.3566667
 ```
 
 ## Adding noise
@@ -542,12 +542,12 @@ SUPPORTED_NOISE
 #> [1] "lognormal"    "normal_right" "poisson"      "gaussian"     "exponential"
 noisy <- addNoise(simulated$data, sigma = 0.05, type = "lognormal", seed = 11)
 range(as.matrix(noisy[, c("A", "C", "G", "T")]))
-#> [1]   0 112
+#> [1]   0 109
 summarisePileup(noisy, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22    1200   400         9       14           20       29       112
+#> 1      chr22    1200   400         9       14           20       29       109
 #>   alt_site_fraction
-#> 1            0.3575
+#> 1         0.3566667
 ```
 
 ``` r
@@ -598,8 +598,8 @@ head(features)
 #>   x_sum_norm total position   class
 #> 1 0.07142857    14  chr22:1 non-SNP
 #> 2 0.00000000    19  chr22:2 non-SNP
-#> 3 0.00000000    23  chr22:3 non-SNP
-#> 4 0.03571429    28  chr22:4     SNP
+#> 3 0.00000000    22  chr22:3 non-SNP
+#> 4 0.03333333    30  chr22:4     SNP
 #> 5 0.13333333    15  chr22:5     SNP
 #> 6 0.00000000    14  chr22:6 non-SNP
 ggplot2::ggplot(features, ggplot2::aes(x = x_sum_norm, fill = class)) +
@@ -658,12 +658,12 @@ trained <- trainCallers(
 )
 evaluateCallers(trained)
 #>         model  Accuracy Precision Recall        F1       MCC
-#> 1       rpart 0.9750000 0.9302326 1.0000 0.9638554 0.9462287
-#> 2         SVM 0.9208333 0.9841270 0.7750 0.8671329 0.8236320
-#> 3     log_reg 0.9541667 0.9259259 0.9375 0.9316770 0.8972354
-#> 4 rand_forest 0.9666667 0.9285714 0.9750 0.9512195 0.9265616
-#> 5     xgboost 0.9750000 0.9302326 1.0000 0.9638554 0.9462287
-#> 6        nnet 0.9750000 0.9302326 1.0000 0.9638554 0.9462287
+#> 1       rpart 0.9791667 0.9411765 1.0000 0.9696970 0.9548637
+#> 2         SVM 0.9291667 1.0000000 0.7875 0.8811189 0.8437206
+#> 3     log_reg 0.9541667 0.9367089 0.9250 0.9308176 0.8965914
+#> 4 rand_forest 0.9791667 0.9411765 1.0000 0.9696970 0.9548637
+#> 5     xgboost 0.9791667 0.9411765 1.0000 0.9696970 0.9548637
+#> 6        nnet 0.9791667 0.9411765 1.0000 0.9696970 0.9548637
 ```
 
 ``` r
@@ -755,23 +755,23 @@ per-allele support (`MM`).
 scores <- callSites(pileupFile, trained$models$log_reg, probability = TRUE)
 called <- scores[scores$ML_Prediction >= 0.5, ]
 nrow(called)
-#> [1] 472
+#> [1] 451
 sum(called$position %in% kept$position)
-#> [1] 50
+#> [1] 49
 nrow(kept)
 #> [1] 53
 vcf <- writeVcf(called, "chr22_log_reg", vcfDir = tempdir())
 vcf
-#> [1] "/tmp/RtmpiF89Zt/chr22_log_reg.vcf"
+#> [1] "/tmp/RtmplANzSL/chr22_log_reg.vcf"
 readLines(vcf, n = 8)
 #> [1] "##fileformat=VCFv4.0"                                                                                         
 #> [2] "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Read Depth\">"                                              
 #> [3] "##INFO=<ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative allele(-s)\">"
 #> [4] "##INFO=<ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\">"  
 #> [5] "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"                                                                
-#> [6] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.6957\t.\tDP=18;MMsum=1;MM=1"                                     
-#> [7] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t0.9815\t.\tDP=24;MMsum=2;MM=2"                                     
-#> [8] "chr22\t20455280\tchr22:20455280_G/A\tG\tA\t0.9919\t.\tDP=10;MMsum=1;MM=1"
+#> [6] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.6788\t.\tDP=18;MMsum=1;MM=1"                                     
+#> [7] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t0.9766\t.\tDP=24;MMsum=2;MM=2"                                     
+#> [8] "chr22\t20455280\tchr22:20455280_G/A\tG\tA\t0.9901\t.\tDP=10;MMsum=1;MM=1"
 ```
 
 [`saveModel()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/saveModel.md)
@@ -810,7 +810,7 @@ loaded
 #> Model: nnet
 #> Features: x_sum_norm, total
 #> Threshold: 0.5
-#> Parameters: size=4, decay=0.01
+#> Parameters: size=2, decay=0.01
 ```
 
 ## Citation
@@ -843,7 +843,9 @@ Available at: <https://dsa-cm.shinyapps.io/SNPSimulatoR> (accessed
 
 Yatskou M. M., Apanasovich V. V., Grinev V. V. Simulation modelling of
 single nucleotide genetic polymorphisms. Journal of the Belarusian State
-University. Mathematics and Informatics. 2024;2:104-112 (In Russ.).
+University. Mathematics and Informatics. 2024;2:104-112. Available at:
+<https://journals.bsu.by/index.php/mathematics/en/article/view/6114>
+(accessed 03.12.2026).
 
 Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V.
 Identification of single nucleotide genetic polymorphism sites using

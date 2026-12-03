@@ -174,7 +174,7 @@ below that number.</p>
 <span>    workDir <span class="op">=</span> <span class="va">workDir</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">counted</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpiF89Zt/pileup30753b6085ff/ex1.example.csv"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmplANzSL/pileup20bc5ad9a542/ex1.example.csv"</span></span>
 <span><span class="fu"><a href="../reference/summarisePileup.html">summarisePileup</a></span><span class="op">(</span><span class="va">counted</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max</span></span>
 <span><span class="co">#&gt; 1       seq1    1569    NA         1       27           36       41        63</span></span>
@@ -377,12 +377,12 @@ percentile.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"law"</span>, <span class="st">"status"</span>, <span class="st">"delta"</span>, <span class="st">"selected"</span>, <span class="st">"lower"</span><span class="op">)</span></span>
 <span><span class="op">]</span></span>
 <span><span class="co">#&gt;           law status       delta selected lower</span></span>
-<span><span class="co">#&gt; 1       gamma fitted    24.52835    FALSE    10</span></span>
-<span><span class="co">#&gt; 2     weibull fitted    25.45234    FALSE    10</span></span>
-<span><span class="co">#&gt; 3      normal fitted   292.72374    FALSE    10</span></span>
-<span><span class="co">#&gt; 4   lognormal fitted    83.58296    FALSE    10</span></span>
-<span><span class="co">#&gt; 5 exponential fitted   289.91375    FALSE    10</span></span>
-<span><span class="co">#&gt; 6     poisson fitted 81243.33583    FALSE    10</span></span>
+<span><span class="co">#&gt; 1       gamma fitted    24.52840    FALSE    10</span></span>
+<span><span class="co">#&gt; 2     weibull fitted    25.45239    FALSE    10</span></span>
+<span><span class="co">#&gt; 3      normal fitted   292.81838    FALSE    10</span></span>
+<span><span class="co">#&gt; 4   lognormal fitted    83.58300    FALSE    10</span></span>
+<span><span class="co">#&gt; 5 exponential fitted   289.91380    FALSE    10</span></span>
+<span><span class="co">#&gt; 6     poisson fitted 81243.33588    FALSE    10</span></span>
 <span><span class="co">#&gt; 7      nbinom fitted     0.00000     TRUE    10</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotLawFit.html">plotLawFit</a></span><span class="op">(</span></span>
@@ -478,7 +478,7 @@ zero.</p>
 <span><span class="co">#&gt;            law status       delta selected</span></span>
 <span><span class="co">#&gt; 8        gamma fitted    24.40223    FALSE</span></span>
 <span><span class="co">#&gt; 9      weibull fitted   102.75236    FALSE</span></span>
-<span><span class="co">#&gt; 10      normal fitted   179.60188    FALSE</span></span>
+<span><span class="co">#&gt; 10      normal fitted   179.61980    FALSE</span></span>
 <span><span class="co">#&gt; 11   lognormal fitted    21.99791    FALSE</span></span>
 <span><span class="co">#&gt; 12 exponential fitted   177.48897    FALSE</span></span>
 <span><span class="co">#&gt; 13     poisson fitted 22085.82106    FALSE</span></span>
@@ -510,7 +510,7 @@ window the generator was fitted on.</p>
 <span><span class="co">#&gt;   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max</span></span>
 <span><span class="co">#&gt; 1      chr22    1200   400        10       14           20       29       112</span></span>
 <span><span class="co">#&gt;   alt_site_fraction</span></span>
-<span><span class="co">#&gt; 1            0.3575</span></span></code></pre></div>
+<span><span class="co">#&gt; 1         0.3566667</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="adding-noise">Adding noise<a class="anchor" aria-label="anchor" href="#adding-noise"></a>
@@ -540,12 +540,12 @@ small log-normal sigma and, separately, an additive sigma of 2.</p>
 <span><span class="co">#&gt; [1] "lognormal"    "normal_right" "poisson"      "gaussian"     "exponential"</span></span>
 <span><span class="va">noisy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/addNoise.html">addNoise</a></span><span class="op">(</span><span class="va">simulated</span><span class="op">$</span><span class="va">data</span>, sigma <span class="op">=</span> <span class="fl">0.05</span>, type <span class="op">=</span> <span class="st">"lognormal"</span>, seed <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">noisy</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"C"</span>, <span class="st">"G"</span>, <span class="st">"T"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1]   0 112</span></span>
+<span><span class="co">#&gt; [1]   0 109</span></span>
 <span><span class="fu"><a href="../reference/summarisePileup.html">summarisePileup</a></span><span class="op">(</span><span class="va">noisy</span>, <span class="va">simulated</span><span class="op">$</span><span class="va">target</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max</span></span>
-<span><span class="co">#&gt; 1      chr22    1200   400         9       14           20       29       112</span></span>
+<span><span class="co">#&gt; 1      chr22    1200   400         9       14           20       29       109</span></span>
 <span><span class="co">#&gt;   alt_site_fraction</span></span>
-<span><span class="co">#&gt; 1            0.3575</span></span></code></pre></div>
+<span><span class="co">#&gt; 1         0.3566667</span></span></code></pre></div>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotNoise.html">plotNoise</a></span><span class="op">(</span></span>
 <span>    <span class="va">simulated</span><span class="op">$</span><span class="va">data</span>,</span>
@@ -584,8 +584,8 @@ classifiers are asked to learn.</p>
 <span><span class="co">#&gt;   x_sum_norm total position   class</span></span>
 <span><span class="co">#&gt; 1 0.07142857    14  chr22:1 non-SNP</span></span>
 <span><span class="co">#&gt; 2 0.00000000    19  chr22:2 non-SNP</span></span>
-<span><span class="co">#&gt; 3 0.00000000    23  chr22:3 non-SNP</span></span>
-<span><span class="co">#&gt; 4 0.03571429    28  chr22:4     SNP</span></span>
+<span><span class="co">#&gt; 3 0.00000000    22  chr22:3 non-SNP</span></span>
+<span><span class="co">#&gt; 4 0.03333333    30  chr22:4     SNP</span></span>
 <span><span class="co">#&gt; 5 0.13333333    15  chr22:5     SNP</span></span>
 <span><span class="co">#&gt; 6 0.00000000    14  chr22:6 non-SNP</span></span>
 <span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">features</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x_sum_norm</span>, fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -642,12 +642,12 @@ histogram is a classifier score, not a hypothesis-test p-value.</p>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/evaluateCallers.html">evaluateCallers</a></span><span class="op">(</span><span class="va">trained</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         model  Accuracy Precision Recall        F1       MCC</span></span>
-<span><span class="co">#&gt; 1       rpart 0.9750000 0.9302326 1.0000 0.9638554 0.9462287</span></span>
-<span><span class="co">#&gt; 2         SVM 0.9208333 0.9841270 0.7750 0.8671329 0.8236320</span></span>
-<span><span class="co">#&gt; 3     log_reg 0.9541667 0.9259259 0.9375 0.9316770 0.8972354</span></span>
-<span><span class="co">#&gt; 4 rand_forest 0.9666667 0.9285714 0.9750 0.9512195 0.9265616</span></span>
-<span><span class="co">#&gt; 5     xgboost 0.9750000 0.9302326 1.0000 0.9638554 0.9462287</span></span>
-<span><span class="co">#&gt; 6        nnet 0.9750000 0.9302326 1.0000 0.9638554 0.9462287</span></span></code></pre></div>
+<span><span class="co">#&gt; 1       rpart 0.9791667 0.9411765 1.0000 0.9696970 0.9548637</span></span>
+<span><span class="co">#&gt; 2         SVM 0.9291667 1.0000000 0.7875 0.8811189 0.8437206</span></span>
+<span><span class="co">#&gt; 3     log_reg 0.9541667 0.9367089 0.9250 0.9308176 0.8965914</span></span>
+<span><span class="co">#&gt; 4 rand_forest 0.9791667 0.9411765 1.0000 0.9696970 0.9548637</span></span>
+<span><span class="co">#&gt; 5     xgboost 0.9791667 0.9411765 1.0000 0.9696970 0.9548637</span></span>
+<span><span class="co">#&gt; 6        nnet 0.9791667 0.9411765 1.0000 0.9696970 0.9548637</span></span></code></pre></div>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotRoc.html">plotRoc</a></span><span class="op">(</span><span class="va">trained</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SNPSimulatoR_files/figure-html/roc-1.png" class="r-plt" alt="" width="672"></p>
@@ -722,23 +722,23 @@ support (<code>MMsum</code>) and the per-allele support
 <code class="sourceCode R"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/callSites.html">callSites</a></span><span class="op">(</span><span class="va">pileupFile</span>, <span class="va">trained</span><span class="op">$</span><span class="va">models</span><span class="op">$</span><span class="va">log_reg</span>, probability <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">called</span> <span class="op">&lt;-</span> <span class="va">scores</span><span class="op">[</span><span class="va">scores</span><span class="op">$</span><span class="va">ML_Prediction</span> <span class="op">&gt;=</span> <span class="fl">0.5</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">called</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 472</span></span>
+<span><span class="co">#&gt; [1] 451</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">called</span><span class="op">$</span><span class="va">position</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">kept</span><span class="op">$</span><span class="va">position</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 50</span></span>
+<span><span class="co">#&gt; [1] 49</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">kept</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 53</span></span>
 <span><span class="va">vcf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/writeVcf.html">writeVcf</a></span><span class="op">(</span><span class="va">called</span>, <span class="st">"chr22_log_reg"</span>, vcfDir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">vcf</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpiF89Zt/chr22_log_reg.vcf"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmplANzSL/chr22_log_reg.vcf"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">vcf</span>, n <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "##fileformat=VCFv4.0"                                                                                         </span></span>
 <span><span class="co">#&gt; [2] "##INFO=&lt;ID=DP,Number=1,Type=Integer,Description=\"Read Depth\"&gt;"                                              </span></span>
 <span><span class="co">#&gt; [3] "##INFO=&lt;ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative allele(-s)\"&gt;"</span></span>
 <span><span class="co">#&gt; [4] "##INFO=&lt;ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\"&gt;"  </span></span>
 <span><span class="co">#&gt; [5] "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"                                                                </span></span>
-<span><span class="co">#&gt; [6] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.6957\t.\tDP=18;MMsum=1;MM=1"                                     </span></span>
-<span><span class="co">#&gt; [7] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t0.9815\t.\tDP=24;MMsum=2;MM=2"                                     </span></span>
-<span><span class="co">#&gt; [8] "chr22\t20455280\tchr22:20455280_G/A\tG\tA\t0.9919\t.\tDP=10;MMsum=1;MM=1"</span></span></code></pre></div>
+<span><span class="co">#&gt; [6] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.6788\t.\tDP=18;MMsum=1;MM=1"                                     </span></span>
+<span><span class="co">#&gt; [7] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t0.9766\t.\tDP=24;MMsum=2;MM=2"                                     </span></span>
+<span><span class="co">#&gt; [8] "chr22\t20455280\tchr22:20455280_G/A\tG\tA\t0.9901\t.\tDP=10;MMsum=1;MM=1"</span></span></code></pre></div>
 <p><code><a href="../reference/saveModel.html">saveModel()</a></code> writes one caller, including the feature
 order and the threshold, as one RDS file. <code><a href="../reference/loadModel.html">loadModel()</a></code> reads
 that file back into an <code>SNPModel</code>.
@@ -770,7 +770,7 @@ the same kind of object. Any of them can be passed to
 <span><span class="co">#&gt; Model: nnet</span></span>
 <span><span class="co">#&gt; Features: x_sum_norm, total</span></span>
 <span><span class="co">#&gt; Threshold: 0.5</span></span>
-<span><span class="co">#&gt; Parameters: size=4, decay=0.01</span></span></code></pre></div>
+<span><span class="co">#&gt; Parameters: size=2, decay=0.01</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
@@ -801,8 +801,9 @@ resource]. 2025. Available at: <a href="https://dsa-cm.shinyapps.io/SNPSimulatoR
 </h2>
 <p>Yatskou M. M., Apanasovich V. V., Grinev V. V. Simulation modelling
 of single nucleotide genetic polymorphisms. Journal of the Belarusian
-State University. Mathematics and Informatics. 2024;2:104-112 (In
-Russ.).</p>
+State University. Mathematics and Informatics. 2024;2:104-112. Available
+at: <a href="https://journals.bsu.by/index.php/mathematics/en/article/view/6114" class="external-link uri">https://journals.bsu.by/index.php/mathematics/en/article/view/6114</a>
+(accessed 03.12.2026).</p>
 <p>Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V.
 Identification of single nucleotide genetic polymorphism sites using
 machine learning methods. Advances in Transdisciplinary Engineering,

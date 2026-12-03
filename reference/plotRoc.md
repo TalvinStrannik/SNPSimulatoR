@@ -1,6 +1,6 @@
-# ROC curves for the held-out test set
+# Plot ROC curves for the held-out test set
 
-ROC curves for the held-out test set
+Plot a receiver operating characteristic curve for each trained caller.
 
 ## Usage
 
@@ -17,6 +17,12 @@ plotRoc(trained)
 ## Value
 
 A ggplot object. Each model is one curve
+
+## Details
+
+Curves use the scores stored for the test set held out by
+`trainCallers`. A curve needs both classes and non-constant scores on
+that test set.
 
 ## Examples
 

@@ -1,9 +1,7 @@
 # Extract coverage and the alternative-allele fraction
 
-These are the two features used for training and calling. `total` is the
-sum of the A, C, G and T nucleotide counts. `x_sum_norm` is the share of
-those counts that do not match the reference base. A site with no reads
-has `NA` for the fraction.
+Extract the site coverage and the alternative-allele fraction used for
+training and calling.
 
 ## Usage
 
@@ -24,10 +22,11 @@ one row per input site
 
 ## Details
 
-Computation runs in parallel through RcppParallel.
-
-A BAM file path is not accepted here. Build the table with
-`collectBasesPileup`.
+`total` is the sum of the A, C, G and T nucleotide counts. `x_sum_norm`
+is the share of those counts that do not match the reference base. A
+site with no reads has `NA` for the fraction. Computation runs in
+parallel through RcppParallel. Pass a frequency table or its file path.
+Build that table from a BAM file with `collectBasesPileup`.
 
 ## Examples
 

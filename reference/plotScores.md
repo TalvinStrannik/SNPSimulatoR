@@ -1,6 +1,6 @@
-# Histogram of predicted SNP probabilities
+# Plot a histogram of predicted SNP probabilities
 
-These scores are classifier probabilities, not hypothesis-test p-values
+Plot the SNP probabilities predicted for the held-out test set.
 
 ## Usage
 
@@ -21,6 +21,11 @@ plotScores(trained, model)
 ## Value
 
 A ggplot object
+
+## Details
+
+The scores are classifier probabilities. Sites are filled by the true
+class stored in the test set.
 
 ## Examples
 

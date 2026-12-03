@@ -1,13 +1,6 @@
 # Write scored sites to a VCF file
 
-The body is VCFv4.0. Each site with at least one non-reference read
-becomes one record. `QUAL` is the score column, rounded to four digits
-when it is numeric. `phred = FALSE`, the default, keeps that score, so a
-classifier probability stays a probability `phred = TRUE` writes the
-Phred quality of the call, \\-10 \log\_{10}(1 - p)\\. A score of 1, and
-any score whose complement is below `1e-10`, is written as 100. `INFO`
-carries `DP`, `MMsum` and `MM`. Sites with no alternative reads are
-skipped, because a VCF record needs an ALT allele
+Write sites that carry an alternative allele to a VCFv4.0 file.
 
 ## Usage
 
@@ -52,8 +45,19 @@ writeVcf(
 
 ## Value
 
-The file path of the written VCF file. The value is invisible, so R does
-not print it unless it is assigned or printed
+The file path of the written VCF file. The value is invisible, so assign
+it or pass it to `print` to see the path
+
+## Details
+
+Each site with at least one non-reference read becomes one record.
+`QUAL` is the score column, rounded to four digits when it is numeric.
+`phred = FALSE`, the default, copies that score, so a classifier
+probability stays a probability. `phred = TRUE` writes the Phred quality
+of the call, \\-10 \log\_{10}(1 - p)\\. A score of 1, and any score
+whose complement is below `1e-10`, is written as 100. `INFO` carries
+`DP`, `MMsum` and `MM`. Sites with no alternative reads are skipped,
+because a VCF record needs an ALT allele.
 
 ## Examples
 

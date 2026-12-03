@@ -1,6 +1,7 @@
-# Generators fitted by `fitSimulation`
+# Generators available to `fitSimulation`
 
-Generators fitted by `fitSimulation`
+Give the generator names accepted by the `method` argument of
+`fitSimulation`.
 
 ## Usage
 

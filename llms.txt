@@ -31,12 +31,12 @@ simulation, training, calling and VCF export.
 - [`SUPPORTED_ML_MODELS`](https://talvinstrannik.github.io/SNPSimulatoR/reference/SUPPORTED_ML_MODELS.md)
   :
 
-  Classifiers trained by `trainCallers`
+  Classifiers available to `trainCallers`
 
 - [`SUPPORTED_NOISE`](https://talvinstrannik.github.io/SNPSimulatoR/reference/SUPPORTED_NOISE.md)
   :
 
-  Noise models applied by `addNoise`
+  Noise models available to `addNoise`
 
 - [`SUPPORTED_SIM_LAWS`](https://talvinstrannik.github.io/SNPSimulatoR/reference/SUPPORTED_SIM_LAWS.md)
   : Positive-count laws available to the parametric generator
@@ -44,7 +44,7 @@ simulation, training, calling and VCF export.
 - [`SUPPORTED_SIM_METHODS`](https://talvinstrannik.github.io/SNPSimulatoR/reference/SUPPORTED_SIM_METHODS.md)
   :
 
-  Generators fitted by `fitSimulation`
+  Generators available to `fitSimulation`
 
 - [`addNoise()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/addNoise.md)
   : Add noise to nucleotide counts
@@ -56,8 +56,7 @@ simulation, training, calling and VCF export.
   : Callers fitted on chromosome 22
 
 - [`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
-  : Count the coverage of the A, C, G and T nucleotides in reads from a
-  BAM file
+  : Count A, C, G and T coverage in a BAM file
 
 - [`compareLaws()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/compareLaws.md)
   : Compare positive-count laws by the Akaike information criterion
@@ -66,7 +65,7 @@ simulation, training, calling and VCF export.
   : Drop SNP labels that have no alternative reads
 
 - [`evaluateCallers()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/evaluateCallers.md)
-  : Accuracy on the held-out test set
+  : Evaluate caller accuracy on the held-out test set
 
 - [`exportModels()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/exportModels.md)
   : Write one RDS file per trained caller
@@ -95,10 +94,10 @@ simulation, training, calling and VCF export.
   : Compare one base column under several noise models
 
 - [`plotRoc()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/plotRoc.md)
-  : ROC curves for the held-out test set
+  : Plot ROC curves for the held-out test set
 
 - [`plotScores()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/plotScores.md)
-  : Histogram of predicted SNP probabilities
+  : Plot a histogram of predicted SNP probabilities
 
 - [`plotSnpDensity()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/plotSnpDensity.md)
   : Plot binned coverage and SNP density

@@ -1,9 +1,6 @@
 # Write one RDS file per trained caller
 
-Every caller, including `nnet` and `xgboost`, is written with `saveRDS`
-as an `SNPModel`. The file names are `rpart.rds`, `SVM.rds`,
-`log_reg.rds`, `rand_forest.rds`, `xgboost.rds` and `nnet.rds`. Read a
-file back with `loadModel`
+Write each trained caller to its own RDS file.
 
 ## Usage
 
@@ -26,7 +23,14 @@ exportModels(trained, dir = ".")
 ## Value
 
 The file paths of the RDS files that were written. The value is
-invisible, so R does not print it unless it is assigned or printed
+invisible, so assign it or pass it to `print` to see the paths
+
+## Details
+
+Every caller, including `nnet` and `xgboost`, is written with `saveRDS`
+as an `SNPModel`. The file names are `rpart.rds`, `SVM.rds`,
+`log_reg.rds`, `rand_forest.rds`, `xgboost.rds` and `nnet.rds`. Read a
+file back with `loadModel`.
 
 ## Examples
 

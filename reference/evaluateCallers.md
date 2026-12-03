@@ -1,8 +1,6 @@
-# Accuracy on the held-out test set
+# Evaluate caller accuracy on the held-out test set
 
-Metrics are computed once, from the probabilities stored by
-`trainCallers`. They are not the cross-validation scores used to pick
-parameters
+Evaluate trained callers on the test set held out by `trainCallers`.
 
 ## Usage
 
@@ -24,6 +22,13 @@ evaluateCallers(trained, metrics = SUPPORTED_ACCURACY_METRICS)
 ## Value
 
 A data.frame with one row per model
+
+## Details
+
+Metrics are computed once, from the probabilities stored by
+`trainCallers`. The cross-validation score is used only to pick
+parameters. `metrics` chooses any of `Accuracy`, `Precision`, `Recall`,
+`F1` and `MCC`.
 
 ## Examples
 

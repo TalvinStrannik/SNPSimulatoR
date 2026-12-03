@@ -1,8 +1,6 @@
 # Drop SNP labels that have no alternative reads
 
-A labelled site whose non-reference count is zero cannot support an
-alternative allele. Those labels are removed. The frequency table itself
-is not changed
+Drop labelled SNP positions whose non-reference count is zero.
 
 ## Usage
 
@@ -25,6 +23,13 @@ dropUnsupportedSnps(data, target)
 
 The target table without unsupported SNP positions. The attribute
 `n_dropped` is the number of removed labels
+
+## Details
+
+A labelled site with no non-reference reads cannot support an
+alternative allele, so those labels are removed. The frequency table
+itself is left unchanged. The attribute `n_dropped` on the returned
+table is the number of removed labels.
 
 ## Examples
 

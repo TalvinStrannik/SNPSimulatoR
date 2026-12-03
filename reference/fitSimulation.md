@@ -1,16 +1,7 @@
 # Fit a generator for SNP and non-SNP read counts
 
-Three generators are available. `parametric` fits each channel as a
-point mass at zero plus one positive law. The default law is gamma. Pass
-several names in `laws`, or `"all"`, and the lowest Akaike information
-criterion (AIC) among those candidates is kept. The candidates are
-gamma, Weibull, a normal truncated at zero, log-normal, exponential,
-zero-truncated Poisson and zero-truncated negative binomial. `empirical`
-stores the quantile function of the positive counts. Both link the four
-nucleotide channels with a Gaussian copula. Dependence is estimated by
-transforming ranks to standard normal values, not from a fixed pattern
-of zeros. The total coverage is the sum of the four channels.
-`bootstrap` resamples the observed sites inside each class.
+Fit a generator of nucleotide read counts separately for SNP and non-SNP
+sites.
 
 ## Usage
 
@@ -67,17 +58,29 @@ An object of class `SNPSimFit`
 
 ## Details
 
+Three generators are available. `parametric` fits each channel as a
+point mass at zero plus one positive law. The default law is gamma. Pass
+several names in `laws`, or `"all"`, and the lowest Akaike information
+criterion (AIC) among those candidates is kept. The candidates are
+gamma, Weibull, a normal truncated at zero, log-normal, exponential,
+zero-truncated Poisson and zero-truncated negative binomial. `empirical`
+stores the quantile function of the positive counts. Both link the four
+nucleotide channels with a Gaussian copula. Dependence is estimated on
+the normal scores of the ranks. The total coverage is the sum of the
+four channels. `bootstrap` resamples the observed sites inside each
+class.
+
 Channels are the reference count and the three other base counts sorted
 from largest to smallest. A channel with fewer than `minPositive`
 non-zero observations stays at zero. A channel that takes only one
-positive value is stored as a narrow gamma around that value
+positive value is stored as a narrow gamma around that value.
 
 `lower` is the smallest total coverage that a sampled positive count may
 take. `NULL` detects a floor when at least five percent of a class has
 total coverage equal to the minimum. That shape is left by a coverage
 filter. `0` leaves every law untruncated. A channel is truncated only
 when the median of its positive counts is at or above that floor, so a
-rare alternate allele that starts at one is unchanged.
+rare alternate allele that starts at one stays untruncated.
 
 ## Examples
 

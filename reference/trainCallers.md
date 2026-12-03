@@ -1,14 +1,7 @@
 # Train SNP callers and keep a stratified test set
 
-Features are the site coverage `total` and the alternative-allele
-fraction `x_sum_norm`. The classifiers are one `rpart` tree, a linear
-SVM (`LiblineaR` type 0, so a probability is available), logistic
-regression, `randomForest`, `xgboost` and a one-hidden-layer `nnet`.
-When `tune` is `TRUE`, a short grid is compared by stratified
-cross-validation on the training sites. The selection criterion is the
-Matthews correlation coefficient. Reported accuracy is not this
-cross-validation result: `evaluateCallers` uses the sites held out by
-`testFraction`.
+Train SNP classifiers on coverage and the alternative-allele fraction,
+and hold out a stratified test set.
 
 ## Usage
 
@@ -68,6 +61,18 @@ trainCallers(
 An object of class `SNPTrainResult`. `models` is a named list of
 `SNPModel` objects. `test` holds the held-out labels and predicted
 probabilities
+
+## Details
+
+Features are the site coverage `total` and the alternative-allele
+fraction `x_sum_norm`. The classifiers are one `rpart` tree, a linear
+SVM (`LiblineaR` type 0, so a probability is available), logistic
+regression, `randomForest`, `xgboost` and a one-hidden-layer `nnet`.
+When `tune` is `TRUE`, a short grid is compared by stratified
+cross-validation on the training sites. The selection criterion is the
+Matthews correlation coefficient. `evaluateCallers` scores the sites
+held out by `testFraction`. The cross-validation score is used only to
+pick parameters.
 
 ## Examples
 

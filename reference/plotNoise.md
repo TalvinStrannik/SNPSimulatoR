@@ -1,8 +1,7 @@
 # Compare one base column under several noise models
 
-The original counts are plotted next to each noisy copy. `sigma` is the
-noise parameter, and its meaning depends on the model, so the panels
-show the shape of each noise model rather than a matched intensity.
+Plot one nucleotide column next to a noisy copy from each requested
+model.
 
 ## Usage
 
@@ -38,7 +37,8 @@ plotNoise(
 
 - n:
 
-  Maximum number of sites. `NULL` uses the whole table
+  Maximum number of sites drawn from the table. Default is 5000. `NULL`
+  uses every site
 
 - seed:
 
@@ -48,6 +48,12 @@ plotNoise(
 ## Value
 
 A ggplot object, one panel per model
+
+## Details
+
+`sigma` is the noise parameter, and its meaning depends on the model, so
+the panels show the shape of each noise model. The same `seed` is reused
+for every model. See `addNoise` for the definition of each model.
 
 ## Examples
 

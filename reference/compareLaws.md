@@ -1,10 +1,7 @@
 # Compare positive-count laws by the Akaike information criterion
 
-Each channel of each requested class is fitted with every law named in
-`laws`. The Akaike information criterion (AIC) is computed for each fit.
-`delta` is that AIC minus the smallest finite AIC on the same channel.
-The law that `fitSimulation` keeps has `delta` 0 and `selected` equal to
-`TRUE`. A tie keeps the name that appears first in `laws`.
+Compare positive-count laws for each nucleotide channel by the Akaike
+information criterion.
 
 ## Usage
 
@@ -51,9 +48,15 @@ compareLaws(
 ## Value
 
 A data.frame of class `LawComparison`, one row per class, channel and
-law
+law. Columns are `class`, `channel`, `law`, `status`, `aic`, `delta`,
+`selected`, `p1`, `p2`, `zeroProb`, `lower`, `n` and `nPositive`
 
 ## Details
+
+Each channel of each requested class is fitted with every law named in
+`laws`. `delta` is that AIC minus the smallest finite AIC on the same
+channel. The law that `fitSimulation` keeps has `delta` 0 and `selected`
+equal to `TRUE`. A tie keeps the name that appears first in `laws`.
 
 A channel with fewer than `minPositive` positive counts has
 `status = "point"` and is not fitted. A channel whose positive counts
@@ -64,7 +67,7 @@ that sampling has a quantile function, and AIC is not used.
 were used instead.
 
 The zero probability is the observed share of zeros. It is the same for
-every law of a channel, and it is not part of the AIC.
+every law of a channel, and it is separate from the AIC.
 
 ## Examples
 

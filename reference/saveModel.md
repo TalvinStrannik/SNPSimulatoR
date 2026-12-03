@@ -1,7 +1,6 @@
 # Save a caller or a training result
 
-The object is one RDS file. It stores the native model together with the
-feature order `x_sum_norm`, `total` and the decision threshold
+Save an `SNPModel` or an `SNPTrainResult` as one RDS file.
 
 ## Usage
 
@@ -21,8 +20,14 @@ saveModel(model, file)
 
 ## Value
 
-The file path of the written RDS file. The value is invisible, so R does
-not print it unless it is assigned or printed
+The file path of the written RDS file. The value is invisible, so assign
+it or pass it to `print` to see the path
+
+## Details
+
+The file stores the native model together with the feature order
+`x_sum_norm`, `total` and the decision threshold. Read the file back
+with `loadModel`.
 
 ## Examples
 

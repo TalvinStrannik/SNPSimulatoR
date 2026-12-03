@@ -1,7 +1,6 @@
 # Positive-count laws available to the parametric generator
 
-`gamma` is the default. Pass several names to `fitSimulation` to let the
-Akaike information criterion (AIC) choose among them
+Give the positive-count law names accepted by the parametric generator.
 
 ## Usage
 
@@ -12,6 +11,12 @@ SUPPORTED_SIM_LAWS
 ## Value
 
 Character vector of positive-count law names
+
+## Details
+
+`gamma` is the default of `fitSimulation`. Pass several names, or
+`"all"`, to let the Akaike information criterion choose among them.
+`compareLaws` and `plotLawFit` accept the same names.
 
 ## Examples
 

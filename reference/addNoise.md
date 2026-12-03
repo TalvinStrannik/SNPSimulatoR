@@ -1,6 +1,6 @@
 # Add noise to nucleotide counts
 
-`sigma` is the noise parameter. Its meaning depends on the model.
+Add random noise to the A, C, G and T counts of a frequency table.
 
 ## Usage
 
@@ -40,9 +40,12 @@ The same frequency table, with noisy nucleotide counts added
 
 ## Details
 
+`sigma` is the noise parameter. Its meaning depends on the model. Counts
+are then rounded to non-negative integers.
+
 `lognormal` is the default. Each positive count is multiplied by
-`exp(sigma * Z)` and then rounded. `Z` is a random number from the
-standard normal distribution. A count of zero stays zero.
+`exp(sigma * Z)`. `Z` is a random number from the standard normal
+distribution. A count of zero stays zero.
 
 `normal_right` adds one random number from the right half of a normal
 distribution. The number is `abs(Z) * sigma`, where `Z` is a standard
@@ -52,8 +55,7 @@ normal random number. The count cannot decrease.
 `sigma`.
 
 `gaussian` adds a random number from the normal distribution with mean 0
-and standard deviation `sigma`. After rounding, a negative result is set
-to 0. A positive result is kept.
+and standard deviation `sigma`. A negative result is set to 0.
 
 `exponential` adds a random number from the exponential distribution
 with mean `sigma`.

@@ -1,8 +1,7 @@
 # Compute a classifier score for each site
 
-`callSites` does not compute a hypothesis-test p-value, and it does not
-write a file. It returns a frequency table. The score is stored in the
-column `ML_Prediction` of that table.
+Score each site that has reads and return the SNP probability or the
+class label.
 
 ## Usage
 
@@ -37,11 +36,12 @@ The frequency table of the sites that were scored. The column
 
 ## Details
 
-Sites with no reads are omitted. Their allele fraction is undefined.
+The function returns a frequency table. The score is stored in the
+column `ML_Prediction`. Sites with no reads are omitted, because their
+allele fraction is undefined.
 
 `probability = FALSE` stores a class label in `ML_Prediction`. The label
-is 1 when the SNP probability is at least `threshold`. Otherwise the
-label is 0.
+is 1 when the SNP probability is at least `threshold`, and 0 otherwise.
 
 `probability = TRUE` stores the SNP probability in `ML_Prediction`. The
 probability is a number from 0 to 1.

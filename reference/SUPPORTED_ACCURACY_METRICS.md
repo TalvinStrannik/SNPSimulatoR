@@ -1,6 +1,7 @@
 # Metrics reported by `evaluateCallers`
 
-Metrics reported by `evaluateCallers`
+Give the metric names accepted by the `metrics` argument of
+`evaluateCallers`.
 
 ## Usage
 

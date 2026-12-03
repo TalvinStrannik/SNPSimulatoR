@@ -1,10 +1,7 @@
 # Load callers fitted on chromosome 22
 
-Returns the callers in
+Load the SNP callers stored in
 [`chr22Callers`](https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Callers.md).
-`model = NULL` returns every caller, in the order of
-`SUPPORTED_ML_MODELS`. One name returns that `SNPModel`. Pass the result
-to `callSites`
 
 ## Usage
 
@@ -23,6 +20,12 @@ loadChr22Callers(model = NULL)
 
 One `SNPModel` when `model` has length 1, otherwise a named list of
 callers
+
+## Details
+
+`model = NULL` returns every caller, in the order of
+`SUPPORTED_ML_MODELS`. One name returns that `SNPModel`. Pass the result
+to `callSites`.
 
 ## Examples
 

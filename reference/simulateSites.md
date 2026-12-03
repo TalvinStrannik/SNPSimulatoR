@@ -1,8 +1,6 @@
 # Simulate a frequency table from a fitted generator
 
-SNP sites and non-SNP sites are sampled separately and then shuffled.
-Positions are written as `seqname:coordinate` starting at `start`. The
-returned target table lists the simulated SNP positions.
+Simulate SNP and non-SNP nucleotide counts from a fitted generator.
 
 ## Usage
 
@@ -40,6 +38,13 @@ simulateSites(fit, nSnp, nNonSnp, seqname = "chr22", start = 1L, seed = NULL)
 ## Value
 
 A list with `data`, the frequency table, and `target`, the SNP positions
+
+## Details
+
+SNP sites and non-SNP sites are sampled separately and then shuffled.
+Positions are written as `seqname:coordinate` starting at `start`. The
+returned `target` table lists the simulated SNP positions, and `data` is
+the frequency table.
 
 ## Examples
 

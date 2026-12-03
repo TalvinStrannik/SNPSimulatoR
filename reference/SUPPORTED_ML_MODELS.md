@@ -1,6 +1,7 @@
-# Classifiers trained by `trainCallers`
+# Classifiers available to `trainCallers`
 
-Classifiers trained by `trainCallers`
+Give the classifier names accepted by the `models` argument of
+`trainCallers`.
 
 ## Usage
 

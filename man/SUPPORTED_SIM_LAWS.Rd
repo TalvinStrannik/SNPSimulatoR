@@ -10,9 +10,12 @@ SUPPORTED_SIM_LAWS
 Character vector of positive-count law names
 }
 \description{
-\code{gamma} is the default. Pass several names to
-\code{fitSimulation} to let the Akaike information criterion (AIC) choose
-among them
+Give the positive-count law names accepted by the parametric generator.
+}
+\details{
+\code{gamma} is the default of \code{fitSimulation}. Pass several names,
+or \code{"all"}, to let the Akaike information criterion choose among
+them. \code{compareLaws} and \code{plotLawFit} accept the same names.
 }
 \examples{
 stopifnot("gamma" \%in\% SUPPORTED_SIM_LAWS)

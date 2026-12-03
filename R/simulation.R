@@ -1028,6 +1028,10 @@ print.SNPSimFit <- function(x, ...) {
 
 #' Fit a generator for SNP and non-SNP read counts
 #'
+#' Fit a generator of nucleotide read counts separately for SNP and non-SNP
+#' sites.
+#'
+#' @details
 #' Three generators are available. \code{parametric} fits each channel as a
 #' point mass at zero plus one positive law. The default law is gamma. Pass
 #' several names in \code{laws}, or \code{"all"}, and the lowest Akaike
@@ -1036,23 +1040,22 @@ print.SNPSimFit <- function(x, ...) {
 #' zero-truncated Poisson and zero-truncated negative binomial.
 #' \code{empirical} stores the quantile function of the positive counts.
 #' Both link the four nucleotide channels with a Gaussian copula. Dependence
-#' is estimated by transforming ranks to standard normal values, not from a
-#' fixed pattern of zeros.
+#' is estimated on the normal scores of the ranks.
 #' The total coverage is the sum of the four channels.
 #' \code{bootstrap} resamples the observed sites inside each class.
 #'
 #' Channels are the reference count and the three other base counts sorted
 #' from largest to smallest. A channel with fewer than \code{minPositive}
 #' non-zero observations stays at zero. A channel that takes only one
-#' positive value is stored as a narrow gamma around that value
+#' positive value is stored as a narrow gamma around that value.
 #'
 #' \code{lower} is the smallest total coverage that a sampled positive count
 #' may take. \code{NULL} detects a floor when at least five percent of a
 #' class has total coverage equal to the minimum. That shape is left by a
 #' coverage filter. \code{0} leaves every law untruncated.
 #' A channel is truncated only when the median of its positive counts is at
-#' or above that floor, so a rare alternate allele that starts at one is
-#' unchanged.
+#' or above that floor, so a rare alternate allele that starts at one stays
+#' untruncated.
 #'
 #' @param data A frequency table, or a file path to one
 #' @param target SNP labels as a data.frame, or a file path to a table, with
@@ -1301,12 +1304,15 @@ fitSimulation <- function(data, target,
 
 #' Compare positive-count laws by the Akaike information criterion
 #'
+#' Compare positive-count laws for each nucleotide channel by the Akaike
+#' information criterion.
+#'
+#' @details
 #' Each channel of each requested class is fitted with every law named in
-#' \code{laws}. The Akaike information criterion (AIC) is computed for each
-#' fit. \code{delta} is that AIC minus the smallest finite AIC on the same
-#' channel. The law that \code{fitSimulation} keeps has \code{delta} 0 and
-#' \code{selected} equal to \code{TRUE}. A tie keeps the name that appears
-#' first in \code{laws}.
+#' \code{laws}. \code{delta} is that AIC minus the smallest finite AIC on
+#' the same channel. The law that \code{fitSimulation} keeps has
+#' \code{delta} 0 and \code{selected} equal to \code{TRUE}. A tie keeps the
+#' name that appears first in \code{laws}.
 #'
 #' A channel with fewer than \code{minPositive} positive counts has
 #' \code{status = "point"} and is not fitted. A channel whose positive counts
@@ -1317,7 +1323,7 @@ fitSimulation <- function(data, target,
 #' moments were used instead.
 #'
 #' The zero probability is the observed share of zeros. It is the same for
-#' every law of a channel, and it is not part of the AIC.
+#' every law of a channel, and it is separate from the AIC.
 #'
 #' @param data A frequency table, or a file path to one
 #' @param target SNP labels as a data.frame, or a file path to a table, with
@@ -1330,7 +1336,10 @@ fitSimulation <- function(data, target,
 #' @param lower Smallest total coverage kept in the sample. \code{NULL}
 #'     detects a floor, and \code{0} turns truncation off
 #' @return A data.frame of class \code{LawComparison}, one row per class,
-#'     channel and law
+#'     channel and law. Columns are \code{class}, \code{channel}, \code{law},
+#'     \code{status}, \code{aic}, \code{delta}, \code{selected}, \code{p1},
+#'     \code{p2}, \code{zeroProb}, \code{lower}, \code{n} and
+#'     \code{nPositive}
 #' @examples
 #' set.seed(1)
 #' n <- 40
@@ -1522,9 +1531,13 @@ compareLaws <- function(data, target, laws = "all",
 
 #' Simulate a frequency table from a fitted generator
 #'
+#' Simulate SNP and non-SNP nucleotide counts from a fitted generator.
+#'
+#' @details
 #' SNP sites and non-SNP sites are sampled separately and then shuffled.
 #' Positions are written as \code{seqname:coordinate} starting at
-#' \code{start}. The returned target table lists the simulated SNP positions.
+#' \code{start}. The returned \code{target} table lists the simulated SNP
+#' positions, and \code{data} is the frequency table.
 #'
 #' @param fit An \code{SNPSimFit} object from \code{fitSimulation}
 #' @param nSnp Number of SNP sites to sample

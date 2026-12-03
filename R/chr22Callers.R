@@ -1,22 +1,24 @@
 #' Callers fitted on chromosome 22
 #'
-#' Six \code{SNPModel} callers stored with the package. They were fitted on
-#' the NA12878 GRCh37 pile-up of chromosome 22. That table keeps sites with
-#' total coverage of at least 10, from \code{chr22:16050343} to
-#' \code{chr22:51243203}. Labels are the 44,767 HG001 expert
-#' single-nucleotide variants that have at least one non-reference read.
-#' The same number of non-SNP sites is sampled from the other sites of that
-#' table. The
-#' features are \code{total} and \code{x_sum_norm}
+#' Provide six \code{SNPModel} callers fitted on chromosome 22.
+#'
+#' @details
+#' The callers were fitted on the NA12878 GRCh37 pile-up of chromosome 22.
+#' That table keeps sites with total coverage of at least 10, from
+#' \code{chr22:16050343} to \code{chr22:51243203}. Labels are the 44,767
+#' HG001 expert single-nucleotide variants that have at least one
+#' non-reference read. The same number of non-SNP sites is sampled from the
+#' other sites of that table. The features are \code{total} and
+#' \code{x_sum_norm}.
 #'
 #' Five callers are tuned by cross-validated Matthews correlation on the
 #' same grid as \code{trainCallers}. The random forest is stored with 100
 #' trees, one candidate feature at each split and a terminal node of 300
 #' sites. The decision threshold is 0.5. On the held-out fifth of the sample
-#' every caller has a Matthews correlation of about 0.97
+#' every caller has a Matthews correlation of about 0.97.
 #'
-#' Load them with \code{loadChr22Callers}. A loaded caller is passed to
-#' \code{callSites}
+#' Load the callers with \code{loadChr22Callers}. Pass a loaded caller to
+#' \code{callSites}.
 #'
 #' @name chr22Callers
 #' @docType data
@@ -30,9 +32,12 @@
 
 #' Load callers fitted on chromosome 22
 #'
-#' Returns the callers in \code{\link{chr22Callers}}. \code{model = NULL}
-#' returns every caller, in the order of \code{SUPPORTED_ML_MODELS}. One
-#' name returns that \code{SNPModel}. Pass the result to \code{callSites}
+#' Load the SNP callers stored in \code{\link{chr22Callers}}.
+#'
+#' @details
+#' \code{model = NULL} returns every caller, in the order of
+#' \code{SUPPORTED_ML_MODELS}. One name returns that \code{SNPModel}.
+#' Pass the result to \code{callSites}.
 #'
 #' @param model One or more names from \code{SUPPORTED_ML_MODELS}.
 #'     \code{NULL} returns every caller. Default is \code{NULL}

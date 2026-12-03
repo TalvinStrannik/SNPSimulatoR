@@ -15,9 +15,12 @@ One \code{SNPModel} when \code{model} has length 1, otherwise a
 named list of callers
 }
 \description{
-Returns the callers in \code{\link{chr22Callers}}. \code{model = NULL}
-returns every caller, in the order of \code{SUPPORTED_ML_MODELS}. One
-name returns that \code{SNPModel}. Pass the result to \code{callSites}
+Load the SNP callers stored in \code{\link{chr22Callers}}.
+}
+\details{
+\code{model = NULL} returns every caller, in the order of
+\code{SUPPORTED_ML_MODELS}. One name returns that \code{SNPModel}.
+Pass the result to \code{callSites}.
 }
 \examples{
 model <- loadChr22Callers("log_reg")

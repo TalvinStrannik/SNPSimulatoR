@@ -23,6 +23,9 @@ Changes in version 0.99.0 (2026-11-29)
   draws those probabilities on the observed channel histogram
 + A seed passed to addNoise, simulateSites or trainCallers is restored
   afterwards
++ Each manual page states, in the imperative, what that function does.
+  The 2024 paper in the Journal of the Belarusian State University is
+  cited as the English article
 + loadChr22Callers returns six callers stored in the chr22Callers dataset.
   They were fitted on the NA12878 chromosome 22 pile-up and the HG001 expert
   SNV labels. The sample keeps every supported SNV and the same number of

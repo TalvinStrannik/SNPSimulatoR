@@ -2,7 +2,7 @@
 % Please edit documentation in R/evaluation.R
 \name{plotRoc}
 \alias{plotRoc}
-\title{ROC curves for the held-out test set}
+\title{Plot ROC curves for the held-out test set}
 \usage{
 plotRoc(trained)
 }
@@ -13,7 +13,12 @@ plotRoc(trained)
 A ggplot object. Each model is one curve
 }
 \description{
-ROC curves for the held-out test set
+Plot a receiver operating characteristic curve for each trained caller.
+}
+\details{
+Curves use the scores stored for the test set held out by
+\code{trainCallers}. A curve needs both classes and non-constant scores
+on that test set.
 }
 \examples{
 set.seed(1)

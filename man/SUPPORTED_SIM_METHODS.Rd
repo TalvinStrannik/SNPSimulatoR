@@ -2,7 +2,7 @@
 % Please edit documentation in R/constants.R
 \name{SUPPORTED_SIM_METHODS}
 \alias{SUPPORTED_SIM_METHODS}
-\title{Generators fitted by \code{fitSimulation}}
+\title{Generators available to \code{fitSimulation}}
 \usage{
 SUPPORTED_SIM_METHODS
 }
@@ -10,7 +10,8 @@ SUPPORTED_SIM_METHODS
 Character vector of generator names
 }
 \description{
-Generators fitted by \code{fitSimulation}
+Give the generator names accepted by the \code{method} argument of
+\code{fitSimulation}.
 }
 \examples{
 stopifnot("parametric" \%in\% SUPPORTED_SIM_METHODS)

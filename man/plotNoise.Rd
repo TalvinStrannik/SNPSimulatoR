@@ -24,7 +24,8 @@ noise level. Default is 0.1}
 
 \item{column}{Nucleotide column to plot. Default is \code{A}}
 
-\item{n}{Maximum number of sites. \code{NULL} uses the whole table}
+\item{n}{Maximum number of sites drawn from the table. Default is 5000.
+\code{NULL} uses every site}
 
 \item{seed}{Optional seed, reused for every model so the comparison does
 not depend on the order of the random stream}
@@ -33,9 +34,14 @@ not depend on the order of the random stream}
 A ggplot object, one panel per model
 }
 \description{
-The original counts are plotted next to each noisy copy. \code{sigma} is
-the noise parameter, and its meaning depends on the model, so the panels
-show the shape of each noise model rather than a matched intensity.
+Plot one nucleotide column next to a noisy copy from each requested
+model.
+}
+\details{
+\code{sigma} is the noise parameter, and its meaning depends on the
+model, so the panels show the shape of each noise model. The same
+\code{seed} is reused for every model. See \code{addNoise} for the
+definition of each model.
 }
 \examples{
 sites <- data.frame(

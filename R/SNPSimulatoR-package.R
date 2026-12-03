@@ -1,10 +1,13 @@
 #' SNPSimulatoR: simulate SNP pileups and train SNP callers
 #'
-#' A package for generative modelling and intelligent identification of
-#' single nucleotide polymorphisms (SNPs) in the human genome. It counts
-#' the coverage of the nucleotides A, C, G and T from a BAM file, simulates
-#' SNP and non-SNP read counts, trains classifiers on coverage and the
-#' alternative-allele fraction, and saves the calls to a VCF file.
+#' Simulate SNP and non-SNP read counts, train SNP callers and write the
+#' calls to a VCF file.
+#'
+#' @details
+#' SNPSimulatoR counts the coverage of the nucleotides A, C, G and T from a
+#' BAM file, fits a generator of SNP and non-SNP read counts, trains
+#' classifiers on coverage and the alternative-allele fraction, and writes
+#' the calls to a VCF file.
 #'
 #' @name SNPSimulatoR-package
 #' @aliases SNPSimulatoR

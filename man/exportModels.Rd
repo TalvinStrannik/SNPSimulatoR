@@ -15,14 +15,17 @@ Default is the current directory}
 }
 \value{
 The file paths of the RDS files that were written. The value is
-invisible, so R does not print it unless it is assigned or printed
+invisible, so assign it or pass it to \code{print} to see the paths
 }
 \description{
+Write each trained caller to its own RDS file.
+}
+\details{
 Every caller, including \code{nnet} and \code{xgboost}, is written with
 \code{saveRDS} as an \code{SNPModel}. The file names are \code{rpart.rds},
 \code{SVM.rds}, \code{log_reg.rds}, \code{rand_forest.rds},
 \code{xgboost.rds} and \code{nnet.rds}. Read a file back with
-\code{loadModel}
+\code{loadModel}.
 }
 \examples{
 set.seed(1)

@@ -19,10 +19,13 @@ A ggplot object with one column per chromosome and two rows,
 mean depth and SNP density
 }
 \description{
-Whole-chromosome tracks are plotted from fixed-width bins rather than from
-one point per site, so a long contig stays readable. SNP density is the
-number of labelled SNP positions per kilobase. Without \code{target} that
-track is zero
+Plot mean coverage and SNP density in genomic bins.
+}
+\details{
+Whole-chromosome tracks use fixed-width bins rather than one point per
+site, so a long contig stays readable. SNP density is the number of
+labelled SNP positions per kilobase. Without \code{target} that track is
+zero. \code{maxBins} is the maximum number of bins on one chromosome.
 }
 \examples{
 sites <- data.frame(

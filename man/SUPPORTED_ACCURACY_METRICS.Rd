@@ -10,7 +10,8 @@ SUPPORTED_ACCURACY_METRICS
 Character vector of metric names
 }
 \description{
-Metrics reported by \code{evaluateCallers}
+Give the metric names accepted by the \code{metrics} argument of
+\code{evaluateCallers}.
 }
 \examples{
 stopifnot("MCC" \%in\% SUPPORTED_ACCURACY_METRICS)

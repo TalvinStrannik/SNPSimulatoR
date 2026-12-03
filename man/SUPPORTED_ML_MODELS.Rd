@@ -2,7 +2,7 @@
 % Please edit documentation in R/constants.R
 \name{SUPPORTED_ML_MODELS}
 \alias{SUPPORTED_ML_MODELS}
-\title{Classifiers trained by \code{trainCallers}}
+\title{Classifiers available to \code{trainCallers}}
 \usage{
 SUPPORTED_ML_MODELS
 }
@@ -10,7 +10,8 @@ SUPPORTED_ML_MODELS
 Character vector of classifier names
 }
 \description{
-Classifiers trained by \code{trainCallers}
+Give the classifier names accepted by the \code{models} argument of
+\code{trainCallers}.
 }
 \examples{
 stopifnot("rpart" \%in\% SUPPORTED_ML_MODELS)

@@ -15,16 +15,22 @@ summarisePileup(data, target = NULL)
 table, with a \code{position} column. \code{NULL} skips the SNP count}
 }
 \value{
-A data.frame with one row per chromosome
+A data.frame with one row per chromosome. Columns are
+\code{chromosome}, \code{n_sites}, \code{n_snp}, \code{depth_min},
+\code{depth_q1}, \code{depth_median}, \code{depth_q3},
+\code{depth_max} and \code{alt_site_fraction}
 }
 \description{
-Reports, for each chromosome, the number of sites, depth quantiles and the
-fraction of sites that carry at least one non-reference read. Pass
-\code{target} to also count labelled SNP positions
+Summarise site counts, depth and the share of sites with a non-reference
+read on each chromosome.
 }
 \details{
-A BAM file path is not accepted here. Build the table with
-\code{collectBasesPileup}.
+The summary reports, for each chromosome, the number of sites, depth
+quantiles and the fraction of sites that carry at least one non-reference
+read. Pass \code{target} to also count labelled SNP positions.
+\code{n_snp} is \code{NA} when \code{target} is missing.
+Pass a frequency table or its file path. Build that table from a BAM
+file with \code{collectBasesPileup}.
 }
 \examples{
 sites <- data.frame(

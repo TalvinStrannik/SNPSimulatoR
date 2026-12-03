@@ -38,6 +38,10 @@ detects a floor, and \code{0} turns truncation off}
 An object of class \code{SNPSimFit}
 }
 \description{
+Fit a generator of nucleotide read counts separately for SNP and non-SNP
+sites.
+}
+\details{
 Three generators are available. \code{parametric} fits each channel as a
 point mass at zero plus one positive law. The default law is gamma. Pass
 several names in \code{laws}, or \code{"all"}, and the lowest Akaike
@@ -46,24 +50,22 @@ are gamma, Weibull, a normal truncated at zero, log-normal, exponential,
 zero-truncated Poisson and zero-truncated negative binomial.
 \code{empirical} stores the quantile function of the positive counts.
 Both link the four nucleotide channels with a Gaussian copula. Dependence
-is estimated by transforming ranks to standard normal values, not from a
-fixed pattern of zeros.
+is estimated on the normal scores of the ranks.
 The total coverage is the sum of the four channels.
 \code{bootstrap} resamples the observed sites inside each class.
-}
-\details{
+
 Channels are the reference count and the three other base counts sorted
 from largest to smallest. A channel with fewer than \code{minPositive}
 non-zero observations stays at zero. A channel that takes only one
-positive value is stored as a narrow gamma around that value
+positive value is stored as a narrow gamma around that value.
 
 \code{lower} is the smallest total coverage that a sampled positive count
 may take. \code{NULL} detects a floor when at least five percent of a
 class has total coverage equal to the minimum. That shape is left by a
 coverage filter. \code{0} leaves every law untruncated.
 A channel is truncated only when the median of its positive counts is at
-or above that floor, so a rare alternate allele that starts at one is
-unchanged.
+or above that floor, so a rare alternate allele that starts at one stays
+untruncated.
 }
 \examples{
 set.seed(1)

@@ -497,16 +497,19 @@ print.SNPTrainResult <- function(x, ...) {
 
 #' Train SNP callers and keep a stratified test set
 #'
+#' Train SNP classifiers on coverage and the alternative-allele fraction,
+#' and hold out a stratified test set.
+#'
+#' @details
 #' Features are the site coverage \code{total} and the alternative-allele
 #' fraction \code{x_sum_norm}. The classifiers are one \code{rpart} tree, a
 #' linear SVM (\code{LiblineaR} type 0, so a probability is available),
 #' logistic regression, \code{randomForest}, \code{xgboost} and a
-#' one-hidden-layer
-#' \code{nnet}. When \code{tune} is \code{TRUE}, a short grid is compared by
-#' stratified cross-validation on the training sites. The selection criterion
-#' is the Matthews correlation coefficient. Reported accuracy is not this
-#' cross-validation result: \code{evaluateCallers} uses the sites held out by
-#' \code{testFraction}.
+#' one-hidden-layer \code{nnet}. When \code{tune} is \code{TRUE}, a short
+#' grid is compared by stratified cross-validation on the training sites.
+#' The selection criterion is the Matthews correlation coefficient.
+#' \code{evaluateCallers} scores the sites held out by \code{testFraction}.
+#' The cross-validation score is used only to pick parameters.
 #'
 #' @param data A frequency table, or a file path to one
 #' @param target SNP labels as a data.frame, or a file path to a table

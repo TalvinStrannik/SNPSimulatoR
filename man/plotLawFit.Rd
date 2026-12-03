@@ -46,18 +46,22 @@ percentile of each channel. \code{Inf} shows every count}
 A ggplot object. The vertical axis is the fraction of sites
 }
 \description{
+Plot the probability of each fitted positive-count law on the histogram
+of an observed channel.
+}
+\details{
 Bars are the fraction of observed sites in the selected class.
 Lines are the probability each fitted law assigns to that integer.
 The probability is computed after the same truncation and rounding that
 the generator uses when it samples a count.
-The line is not a second sample of sites.
-}
-\details{
+The line is the fitted probability mass, rather than a second sample of
+sites.
+
 \code{comparison} reuses a table from \code{compareLaws}. \code{NULL} fits
 \code{laws} for the requested channels. \code{xmax = NULL} stops each
 panel at the 99th percentile. A minority bar at zero is printed as a share
 and left off the panel, because every law of a channel has that same zero
-mass and it is not what the Akaike information criterion (AIC) compares.
+mass and the Akaike information criterion compares the positive counts.
 }
 \examples{
 set.seed(1)

@@ -13,11 +13,15 @@ saveModel(model, file)
 }
 \value{
 The file path of the written RDS file. The value is invisible, so
-R does not print it unless it is assigned or printed
+assign it or pass it to \code{print} to see the path
 }
 \description{
-The object is one RDS file. It stores the native model together with the
-feature order \code{x_sum_norm}, \code{total} and the decision threshold
+Save an \code{SNPModel} or an \code{SNPTrainResult} as one RDS file.
+}
+\details{
+The file stores the native model together with the feature order
+\code{x_sum_norm}, \code{total} and the decision threshold.
+Read the file back with \code{loadModel}.
 }
 \examples{
 set.seed(1)

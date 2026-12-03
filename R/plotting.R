@@ -21,10 +21,13 @@ utils::globalVariables(c(
 
 #' Plot binned coverage and SNP density
 #'
-#' Whole-chromosome tracks are plotted from fixed-width bins rather than from
-#' one point per site, so a long contig stays readable. SNP density is the
-#' number of labelled SNP positions per kilobase. Without \code{target} that
-#' track is zero
+#' Plot mean coverage and SNP density in genomic bins.
+#'
+#' @details
+#' Whole-chromosome tracks use fixed-width bins rather than one point per
+#' site, so a long contig stays readable. SNP density is the number of
+#' labelled SNP positions per kilobase. Without \code{target} that track is
+#' zero. \code{maxBins} is the maximum number of bins on one chromosome.
 #'
 #' @param data A frequency table, or a file path to one
 #' @param target Optional SNP labels as a data.frame, or a file path to a
@@ -271,6 +274,10 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
 
 #' Compare observed channels with a sample from a fitted generator
 #'
+#' Plot observed nucleotide-channel histograms against a sample from a
+#' fitted generator.
+#'
+#' @details
 #' Channels are the reference count (\code{x1}) and the other three bases
 #' sorted from largest to smallest (\code{x2}, \code{x3}, \code{x4}). Each
 #' bar is the fraction of sites inside its own series, so a sample of size
@@ -278,7 +285,8 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
 #' that is a point mass at zero is one bar at zero.
 #'
 #' \code{n} is the number of sites sampled from the fit. It does not limit
-#' the observed sites. The observed bars use every site of the selected class.
+#' the observed sites. The observed bars use every site of the selected
+#' class.
 #'
 #' \code{xmax} is the upper limit of the read-count axis. \code{NULL} uses
 #' the 99th percentile of each channel, so a few very deep sites do not set
@@ -595,17 +603,22 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
 
 #' Plot positive-count laws on an observed channel histogram
 #'
+#' Plot the probability of each fitted positive-count law on the histogram
+#' of an observed channel.
+#'
+#' @details
 #' Bars are the fraction of observed sites in the selected class.
 #' Lines are the probability each fitted law assigns to that integer.
 #' The probability is computed after the same truncation and rounding that
 #' the generator uses when it samples a count.
-#' The line is not a second sample of sites.
+#' The line is the fitted probability mass, rather than a second sample of
+#' sites.
 #'
 #' \code{comparison} reuses a table from \code{compareLaws}. \code{NULL} fits
 #' \code{laws} for the requested channels. \code{xmax = NULL} stops each
 #' panel at the 99th percentile. A minority bar at zero is printed as a share
 #' and left off the panel, because every law of a channel has that same zero
-#' mass and it is not what the Akaike information criterion (AIC) compares.
+#' mass and the Akaike information criterion compares the positive counts.
 #'
 #' @param data A frequency table, or a file path to one
 #' @param target SNP labels as a data.frame, or a file path to a table, with
@@ -687,9 +700,14 @@ plotLawFit <- function(data, target, laws = "all",
 
 #' Compare one base column under several noise models
 #'
-#' The original counts are plotted next to each noisy copy. \code{sigma} is
-#' the noise parameter, and its meaning depends on the model, so the panels
-#' show the shape of each noise model rather than a matched intensity.
+#' Plot one nucleotide column next to a noisy copy from each requested
+#' model.
+#'
+#' @details
+#' \code{sigma} is the noise parameter, and its meaning depends on the
+#' model, so the panels show the shape of each noise model. The same
+#' \code{seed} is reused for every model. See \code{addNoise} for the
+#' definition of each model.
 #'
 #' @param data A frequency table, or a file path to one
 #' @param sigma A numeric vector of length 1 or 4. It sets the non-negative
@@ -697,7 +715,8 @@ plotLawFit <- function(data, target, laws = "all",
 #' @param types Noise models to plot. Default is every name in
 #'     \code{SUPPORTED_NOISE}
 #' @param column Nucleotide column to plot. Default is \code{A}
-#' @param n Maximum number of sites. \code{NULL} uses the whole table
+#' @param n Maximum number of sites drawn from the table. Default is 5000.
+#'     \code{NULL} uses every site
 #' @param seed Optional seed, reused for every model so the comparison does
 #'     not depend on the order of the random stream
 #' @return A ggplot object, one panel per model

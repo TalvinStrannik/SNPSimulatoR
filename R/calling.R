@@ -198,15 +198,17 @@ utils::globalVariables(c(
 
 #' Compute a classifier score for each site
 #'
-#' \code{callSites} does not compute a hypothesis-test p-value, and it does
-#' not write a file. It returns a frequency table. The score is stored in
-#' the column \code{ML_Prediction} of that table.
+#' Score each site that has reads and return the SNP probability or the
+#' class label.
 #'
-#' Sites with no reads are omitted. Their allele fraction is undefined.
+#' @details
+#' The function returns a frequency table. The score is stored in the column
+#' \code{ML_Prediction}. Sites with no reads are omitted, because their
+#' allele fraction is undefined.
 #'
 #' \code{probability = FALSE} stores a class label in \code{ML_Prediction}.
-#' The label is 1 when the SNP probability is at least \code{threshold}.
-#' Otherwise the label is 0.
+#' The label is 1 when the SNP probability is at least \code{threshold},
+#' and 0 otherwise.
 #'
 #' \code{probability = TRUE} stores the SNP probability in
 #' \code{ML_Prediction}. The probability is a number from 0 to 1.
@@ -278,15 +280,17 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL) {
 
 #' Write scored sites to a VCF file
 #'
-#' The body is VCFv4.0. Each site with at least one
-#' non-reference read becomes one record. \code{QUAL} is the score column,
-#' rounded to four digits when it is numeric. \code{phred = FALSE}, the
-#' default, keeps that score, so a classifier probability stays a probability
-#' \code{phred = TRUE} writes the Phred quality of the call,
-#' \eqn{-10 \log_{10}(1 - p)}. A score of 1, and any score whose complement
-#' is below \code{1e-10}, is written as 100. \code{INFO} carries \code{DP},
-#' \code{MMsum} and \code{MM}. Sites with no alternative reads are skipped,
-#' because a VCF record needs an ALT allele
+#' Write sites that carry an alternative allele to a VCFv4.0 file.
+#'
+#' @details
+#' Each site with at least one non-reference read becomes one record.
+#' \code{QUAL} is the score column, rounded to four digits when it is
+#' numeric. \code{phred = FALSE}, the default, copies that score, so a
+#' classifier probability stays a probability. \code{phred = TRUE} writes
+#' the Phred quality of the call, \eqn{-10 \log_{10}(1 - p)}. A score of 1,
+#' and any score whose complement is below \code{1e-10}, is written as 100.
+#' \code{INFO} carries \code{DP}, \code{MMsum} and \code{MM}. Sites with no
+#' alternative reads are skipped, because a VCF record needs an ALT allele.
 #'
 #' @param calls A call table from \code{callSites}, or a file path to one
 #' @param outputVCF File name. \code{.vcf} is added when it is missing
@@ -298,7 +302,7 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL) {
 #' @param phred If \code{TRUE}, convert \code{score} to a Phred quality.
 #'     If \code{FALSE}, copy the score as it is. Default is \code{FALSE}
 #' @return The file path of the written VCF file. The value is invisible, so
-#'     R does not print it unless it is assigned or printed
+#'     assign it or pass it to \code{print} to see the path
 #' @examples
 #' calls <- data.frame(
 #'     position = c("chr1:100", "chr1:200"),

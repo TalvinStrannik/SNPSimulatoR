@@ -642,7 +642,10 @@ https://dsa-cm.shinyapps.io/SNPSimulatoR (accessed 03.12.2026).
 
 Yatskou M. M., Apanasovich V. V., Grinev V. V. Simulation modelling of single
 nucleotide genetic polymorphisms. Journal of the Belarusian State University.
-Mathematics and Informatics. 2024;2:104-112 (In Russ.).
+Mathematics and Informatics. 2024;2:104-112.
+Available at:
+https://journals.bsu.by/index.php/mathematics/en/article/view/6114
+(accessed 03.12.2026).
 
 Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V. Identification of
 single nucleotide genetic polymorphism sites using machine learning methods.

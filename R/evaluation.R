@@ -60,11 +60,15 @@ utils::globalVariables(c("fpr", "tpr", "model"))
     row
 }
 
-#' Accuracy on the held-out test set
+#' Evaluate caller accuracy on the held-out test set
 #'
+#' Evaluate trained callers on the test set held out by \code{trainCallers}.
+#'
+#' @details
 #' Metrics are computed once, from the probabilities stored by
-#' \code{trainCallers}. They are not the cross-validation scores used to
-#' pick parameters
+#' \code{trainCallers}. The cross-validation score is used only to pick
+#' parameters. \code{metrics} chooses any of \code{Accuracy},
+#' \code{Precision}, \code{Recall}, \code{F1} and \code{MCC}.
 #'
 #' @param trained An \code{SNPTrainResult} from \code{trainCallers}
 #' @param metrics Character vector. Any of \code{Accuracy}, \code{Precision},
@@ -117,7 +121,14 @@ evaluateCallers <- function(trained, metrics = SUPPORTED_ACCURACY_METRICS) {
     out
 }
 
-#' ROC curves for the held-out test set
+#' Plot ROC curves for the held-out test set
+#'
+#' Plot a receiver operating characteristic curve for each trained caller.
+#'
+#' @details
+#' Curves use the scores stored for the test set held out by
+#' \code{trainCallers}. A curve needs both classes and non-constant scores
+#' on that test set.
 #'
 #' @param trained An \code{SNPTrainResult} from \code{trainCallers}
 #' @return A ggplot object. Each model is one curve
@@ -190,9 +201,13 @@ plotRoc <- function(trained) {
         )
 }
 
-#' Histogram of predicted SNP probabilities
+#' Plot a histogram of predicted SNP probabilities
 #'
-#' These scores are classifier probabilities, not hypothesis-test p-values
+#' Plot the SNP probabilities predicted for the held-out test set.
+#'
+#' @details
+#' The scores are classifier probabilities. Sites are filled by the true
+#' class stored in the test set.
 #'
 #' @param trained An \code{SNPTrainResult} from \code{trainCallers}
 #' @param model Name of one model stored in \code{trained}

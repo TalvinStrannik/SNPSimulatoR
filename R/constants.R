@@ -1,4 +1,7 @@
-#' Classifiers trained by \code{trainCallers}
+#' Classifiers available to \code{trainCallers}
+#'
+#' Give the classifier names accepted by the \code{models} argument of
+#' \code{trainCallers}.
 #'
 #' @return Character vector of classifier names
 #' @examples
@@ -8,7 +11,10 @@ SUPPORTED_ML_MODELS <- c(
     "rpart", "SVM", "log_reg", "rand_forest", "xgboost", "nnet"
 )
 
-#' Generators fitted by \code{fitSimulation}
+#' Generators available to \code{fitSimulation}
+#'
+#' Give the generator names accepted by the \code{method} argument of
+#' \code{fitSimulation}.
 #'
 #' @return Character vector of generator names
 #' @examples
@@ -16,8 +22,12 @@ SUPPORTED_ML_MODELS <- c(
 #' @export
 SUPPORTED_SIM_METHODS <- c("parametric", "empirical", "bootstrap")
 
-#' Noise models applied by \code{addNoise}
+#' Noise models available to \code{addNoise}
 #'
+#' Give the noise-model names accepted by \code{addNoise} and
+#' \code{plotNoise}.
+#'
+#' @details
 #' \code{sigma} is the noise parameter. For \code{lognormal} it is the
 #' standard deviation of the normal distribution on the log scale.
 #' For \code{normal_right} it is the standard deviation of the right half of
@@ -36,9 +46,12 @@ SUPPORTED_NOISE <- c(
 
 #' Positive-count laws available to the parametric generator
 #'
-#' \code{gamma} is the default. Pass several names to
-#' \code{fitSimulation} to let the Akaike information criterion (AIC) choose
-#' among them
+#' Give the positive-count law names accepted by the parametric generator.
+#'
+#' @details
+#' \code{gamma} is the default of \code{fitSimulation}. Pass several names,
+#' or \code{"all"}, to let the Akaike information criterion choose among
+#' them. \code{compareLaws} and \code{plotLawFit} accept the same names.
 #'
 #' @return Character vector of positive-count law names
 #' @examples
@@ -50,6 +63,9 @@ SUPPORTED_SIM_LAWS <- c(
 )
 
 #' Metrics reported by \code{evaluateCallers}
+#'
+#' Give the metric names accepted by the \code{metrics} argument of
+#' \code{evaluateCallers}.
 #'
 #' @return Character vector of metric names
 #' @examples

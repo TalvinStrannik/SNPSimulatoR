@@ -2,7 +2,7 @@
 % Please edit documentation in R/evaluation.R
 \name{plotScores}
 \alias{plotScores}
-\title{Histogram of predicted SNP probabilities}
+\title{Plot a histogram of predicted SNP probabilities}
 \usage{
 plotScores(trained, model)
 }
@@ -15,7 +15,11 @@ plotScores(trained, model)
 A ggplot object
 }
 \description{
-These scores are classifier probabilities, not hypothesis-test p-values
+Plot the SNP probabilities predicted for the held-out test set.
+}
+\details{
+The scores are classifier probabilities. Sites are filled by the true
+class stored in the test set.
 }
 \examples{
 set.seed(1)

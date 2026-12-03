@@ -2,7 +2,7 @@
 % Please edit documentation in R/collect.R
 \name{collectBasesPileup}
 \alias{collectBasesPileup}
-\title{Count the coverage of the A, C, G and T nucleotides in reads from a BAM file}
+\title{Count A, C, G and T coverage in a BAM file}
 \usage{
 collectBasesPileup(
   bamDir = NULL,
@@ -65,25 +65,27 @@ package to be installed}
 relative region file. \code{NULL} uses the current directory}
 }
 \value{
-The file path of the written CSV. The value is invisible, so R
-does not print it unless it is assigned or printed
+The file path of the written CSV. The value is invisible, so
+assign it or pass it to \code{print} to see the path
 }
 \description{
+Count A, C, G and T read coverage at piled positions and write the counts
+to a CSV file.
+}
+\details{
 Alignments in \code{bamFile} are piled up.
 \code{gr = "SeqInfo"} uses every contig in the BAM header.
 Any other value of \code{gr} is a tab-separated region file with columns
 \code{seqnames}, \code{start} and \code{end}.
-}
-\details{
+
 A position is kept when it passes the base-quality, mapping-quality and
 coverage filters. Each kept position is one row of the table.
 The columns are \code{position}, \code{reference}, \code{A}, \code{C},
 \code{G} and \code{T}. The last four columns are nucleotide counts.
 
 The table is written as a CSV file in the same directory as the BAM file.
-The function returns the file path of that CSV.
-The return value is invisible, so R does not print it unless it is
-assigned or printed.
+The function returns that file path. The value is invisible, so assign
+the path or pass the call to \code{print}.
 Pass the returned path to \code{summarisePileup}, \code{fitSimulation} or
 \code{callSites}.
 

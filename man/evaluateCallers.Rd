@@ -2,7 +2,7 @@
 % Please edit documentation in R/evaluation.R
 \name{evaluateCallers}
 \alias{evaluateCallers}
-\title{Accuracy on the held-out test set}
+\title{Evaluate caller accuracy on the held-out test set}
 \usage{
 evaluateCallers(trained, metrics = SUPPORTED_ACCURACY_METRICS)
 }
@@ -16,9 +16,13 @@ evaluateCallers(trained, metrics = SUPPORTED_ACCURACY_METRICS)
 A data.frame with one row per model
 }
 \description{
+Evaluate trained callers on the test set held out by \code{trainCallers}.
+}
+\details{
 Metrics are computed once, from the probabilities stored by
-\code{trainCallers}. They are not the cross-validation scores used to
-pick parameters
+\code{trainCallers}. The cross-validation score is used only to pick
+parameters. \code{metrics} chooses any of \code{Accuracy},
+\code{Precision}, \code{Recall}, \code{F1} and \code{MCC}.
 }
 \examples{
 set.seed(1)

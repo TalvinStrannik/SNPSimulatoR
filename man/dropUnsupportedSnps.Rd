@@ -17,9 +17,13 @@ The target table without unsupported SNP positions. The attribute
 \code{n_dropped} is the number of removed labels
 }
 \description{
-A labelled site whose non-reference count is zero cannot support an
-alternative allele. Those labels are removed. The frequency table itself
-is not changed
+Drop labelled SNP positions whose non-reference count is zero.
+}
+\details{
+A labelled site with no non-reference reads cannot support an alternative
+allele, so those labels are removed. The frequency table itself is left
+unchanged. The attribute \code{n_dropped} on the returned table is the
+number of removed labels.
 }
 \examples{
 sites <- data.frame(

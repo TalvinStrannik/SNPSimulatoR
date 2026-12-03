@@ -139,19 +139,26 @@
 
 #' Summarise a read-count table
 #'
-#' Reports, for each chromosome, the number of sites, depth quantiles and the
-#' fraction of sites that carry at least one non-reference read. Pass
-#' \code{target} to also count labelled SNP positions
+#' Summarise site counts, depth and the share of sites with a non-reference
+#' read on each chromosome.
 #'
-#' A BAM file path is not accepted here. Build the table with
-#' \code{collectBasesPileup}.
+#' @details
+#' The summary reports, for each chromosome, the number of sites, depth
+#' quantiles and the fraction of sites that carry at least one non-reference
+#' read. Pass \code{target} to also count labelled SNP positions.
+#' \code{n_snp} is \code{NA} when \code{target} is missing.
+#' Pass a frequency table or its file path. Build that table from a BAM
+#' file with \code{collectBasesPileup}.
 #'
 #' @param data A frequency table, or a file path to one. Columns are
 #'     \code{position}, \code{reference}, \code{A}, \code{C}, \code{G} and
 #'     \code{T}. \code{position} has the form \code{chrZ:coordinate}
 #' @param target Optional SNP labels as a data.frame, or a file path to a
 #'     table, with a \code{position} column. \code{NULL} skips the SNP count
-#' @return A data.frame with one row per chromosome
+#' @return A data.frame with one row per chromosome. Columns are
+#'     \code{chromosome}, \code{n_sites}, \code{n_snp}, \code{depth_min},
+#'     \code{depth_q1}, \code{depth_median}, \code{depth_q3},
+#'     \code{depth_max} and \code{alt_site_fraction}
 #' @examples
 #' sites <- data.frame(
 #'     position = c("chr1:10", "chr1:20", "chr1:30"),
@@ -206,9 +213,13 @@ summarisePileup <- function(data, target = NULL) {
 
 #' Drop SNP labels that have no alternative reads
 #'
-#' A labelled site whose non-reference count is zero cannot support an
-#' alternative allele. Those labels are removed. The frequency table itself
-#' is not changed
+#' Drop labelled SNP positions whose non-reference count is zero.
+#'
+#' @details
+#' A labelled site with no non-reference reads cannot support an alternative
+#' allele, so those labels are removed. The frequency table itself is left
+#' unchanged. The attribute \code{n_dropped} on the returned table is the
+#' number of removed labels.
 #'
 #' @param data A frequency table, or a file path to one
 #' @param target SNP labels as a data.frame, or a file path to a table, with

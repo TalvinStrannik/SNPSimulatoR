@@ -32,17 +32,22 @@ detects a floor, and \code{0} turns truncation off}
 }
 \value{
 A data.frame of class \code{LawComparison}, one row per class,
-channel and law
+channel and law. Columns are \code{class}, \code{channel}, \code{law},
+\code{status}, \code{aic}, \code{delta}, \code{selected}, \code{p1},
+\code{p2}, \code{zeroProb}, \code{lower}, \code{n} and
+\code{nPositive}
 }
 \description{
-Each channel of each requested class is fitted with every law named in
-\code{laws}. The Akaike information criterion (AIC) is computed for each
-fit. \code{delta} is that AIC minus the smallest finite AIC on the same
-channel. The law that \code{fitSimulation} keeps has \code{delta} 0 and
-\code{selected} equal to \code{TRUE}. A tie keeps the name that appears
-first in \code{laws}.
+Compare positive-count laws for each nucleotide channel by the Akaike
+information criterion.
 }
 \details{
+Each channel of each requested class is fitted with every law named in
+\code{laws}. \code{delta} is that AIC minus the smallest finite AIC on
+the same channel. The law that \code{fitSimulation} keeps has
+\code{delta} 0 and \code{selected} equal to \code{TRUE}. A tie keeps the
+name that appears first in \code{laws}.
+
 A channel with fewer than \code{minPositive} positive counts has
 \code{status = "point"} and is not fitted. A channel whose positive counts
 are all equal has \code{status = "constant"}: a narrow gamma is stored so
@@ -52,7 +57,7 @@ that sampling has a quantile function, and AIC is not used.
 moments were used instead.
 
 The zero probability is the observed share of zeros. It is the same for
-every law of a channel, and it is not part of the AIC.
+every law of a channel, and it is separate from the AIC.
 }
 \examples{
 set.seed(1)

@@ -26,9 +26,13 @@ A list with \code{data}, the frequency table, and \code{target},
 the SNP positions
 }
 \description{
+Simulate SNP and non-SNP nucleotide counts from a fitted generator.
+}
+\details{
 SNP sites and non-SNP sites are sampled separately and then shuffled.
 Positions are written as \code{seqname:coordinate} starting at
-\code{start}. The returned target table lists the simulated SNP positions.
+\code{start}. The returned \code{target} table lists the simulated SNP
+positions, and \code{data} is the frequency table.
 }
 \examples{
 set.seed(1)

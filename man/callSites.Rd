@@ -24,16 +24,17 @@ The frequency table of the sites that were scored. The column
 \code{ML_Prediction} holds the probability or the class label
 }
 \description{
-\code{callSites} does not compute a hypothesis-test p-value, and it does
-not write a file. It returns a frequency table. The score is stored in
-the column \code{ML_Prediction} of that table.
+Score each site that has reads and return the SNP probability or the
+class label.
 }
 \details{
-Sites with no reads are omitted. Their allele fraction is undefined.
+The function returns a frequency table. The score is stored in the column
+\code{ML_Prediction}. Sites with no reads are omitted, because their
+allele fraction is undefined.
 
 \code{probability = FALSE} stores a class label in \code{ML_Prediction}.
-The label is 1 when the SNP probability is at least \code{threshold}.
-Otherwise the label is 0.
+The label is 1 when the SNP probability is at least \code{threshold},
+and 0 otherwise.
 
 \code{probability = TRUE} stores the SNP probability in
 \code{ML_Prediction}. The probability is a number from 0 to 1.

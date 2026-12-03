@@ -1,12 +1,16 @@
 #' Save a caller or a training result
 #'
-#' The object is one RDS file. It stores the native model together with the
-#' feature order \code{x_sum_norm}, \code{total} and the decision threshold
+#' Save an \code{SNPModel} or an \code{SNPTrainResult} as one RDS file.
+#'
+#' @details
+#' The file stores the native model together with the feature order
+#' \code{x_sum_norm}, \code{total} and the decision threshold.
+#' Read the file back with \code{loadModel}.
 #'
 #' @param model An \code{SNPModel} or an \code{SNPTrainResult}
 #' @param file File path of the RDS file
 #' @return The file path of the written RDS file. The value is invisible, so
-#'     R does not print it unless it is assigned or printed
+#'     assign it or pass it to \code{print} to see the path
 #' @examples
 #' set.seed(1)
 #' sites <- data.frame(
@@ -41,6 +45,9 @@ saveModel <- function(model, file) {
 }
 
 #' Load a caller saved by \code{saveModel}
+#'
+#' Load an \code{SNPModel} or an \code{SNPTrainResult} written by
+#' \code{saveModel}.
 #'
 #' @param file File path of an RDS file written by \code{saveModel}
 #' @return The stored \code{SNPModel} or \code{SNPTrainResult}
@@ -79,18 +86,21 @@ loadModel <- function(file) {
 
 #' Write one RDS file per trained caller
 #'
+#' Write each trained caller to its own RDS file.
+#'
+#' @details
 #' Every caller, including \code{nnet} and \code{xgboost}, is written with
 #' \code{saveRDS} as an \code{SNPModel}. The file names are \code{rpart.rds},
 #' \code{SVM.rds}, \code{log_reg.rds}, \code{rand_forest.rds},
 #' \code{xgboost.rds} and \code{nnet.rds}. Read a file back with
-#' \code{loadModel}
+#' \code{loadModel}.
 #'
 #' @param trained An \code{SNPTrainResult}, one \code{SNPModel}, or a named
 #'     list of \code{SNPModel} objects
 #' @param dir Directory that receives the files. It is created when missing
 #'     Default is the current directory
 #' @return The file paths of the RDS files that were written. The value is
-#'     invisible, so R does not print it unless it is assigned or printed
+#'     invisible, so assign it or pass it to \code{print} to see the paths
 #' @examples
 #' set.seed(1)
 #' sites <- data.frame(

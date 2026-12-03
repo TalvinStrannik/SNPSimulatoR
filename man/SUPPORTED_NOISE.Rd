@@ -2,7 +2,7 @@
 % Please edit documentation in R/constants.R
 \name{SUPPORTED_NOISE}
 \alias{SUPPORTED_NOISE}
-\title{Noise models applied by \code{addNoise}}
+\title{Noise models available to \code{addNoise}}
 \usage{
 SUPPORTED_NOISE
 }
@@ -10,6 +10,10 @@ SUPPORTED_NOISE
 Character vector of noise-model names
 }
 \description{
+Give the noise-model names accepted by \code{addNoise} and
+\code{plotNoise}.
+}
+\details{
 \code{sigma} is the noise parameter. For \code{lognormal} it is the
 standard deviation of the normal distribution on the log scale.
 For \code{normal_right} it is the standard deviation of the right half of

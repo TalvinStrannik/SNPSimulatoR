@@ -44,16 +44,19 @@ list of \code{SNPModel} objects. \code{test} holds the held-out labels
 and predicted probabilities
 }
 \description{
+Train SNP classifiers on coverage and the alternative-allele fraction,
+and hold out a stratified test set.
+}
+\details{
 Features are the site coverage \code{total} and the alternative-allele
 fraction \code{x_sum_norm}. The classifiers are one \code{rpart} tree, a
 linear SVM (\code{LiblineaR} type 0, so a probability is available),
 logistic regression, \code{randomForest}, \code{xgboost} and a
-one-hidden-layer
-\code{nnet}. When \code{tune} is \code{TRUE}, a short grid is compared by
-stratified cross-validation on the training sites. The selection criterion
-is the Matthews correlation coefficient. Reported accuracy is not this
-cross-validation result: \code{evaluateCallers} uses the sites held out by
-\code{testFraction}.
+one-hidden-layer \code{nnet}. When \code{tune} is \code{TRUE}, a short
+grid is compared by stratified cross-validation on the training sites.
+The selection criterion is the Matthews correlation coefficient.
+\code{evaluateCallers} scores the sites held out by \code{testFraction}.
+The cross-validation score is used only to pick parameters.
 }
 \examples{
 set.seed(1)

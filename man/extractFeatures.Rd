@@ -14,16 +14,16 @@ A data.frame with columns \code{x_sum_norm} and \code{total}, in
 that order, and one row per input site
 }
 \description{
-These are the two features used for training and calling. \code{total} is
-the sum of the A, C, G and T nucleotide counts. \code{x_sum_norm} is the
-share of those counts that do not match the reference base. A site with
-no reads has \code{NA} for the fraction.
+Extract the site coverage and the alternative-allele fraction used for
+training and calling.
 }
 \details{
+\code{total} is the sum of the A, C, G and T nucleotide counts.
+\code{x_sum_norm} is the share of those counts that do not match the
+reference base. A site with no reads has \code{NA} for the fraction.
 Computation runs in parallel through RcppParallel.
-
-A BAM file path is not accepted here. Build the table with
-\code{collectBasesPileup}.
+Pass a frequency table or its file path. Build that table from a BAM
+file with \code{collectBasesPileup}.
 }
 \examples{
 sites <- data.frame(

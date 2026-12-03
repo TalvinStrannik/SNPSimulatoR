@@ -13,7 +13,8 @@ loadModel(file)
 The stored \code{SNPModel} or \code{SNPTrainResult}
 }
 \description{
-Load a caller saved by \code{saveModel}
+Load an \code{SNPModel} or an \code{SNPTrainResult} written by
+\code{saveModel}.
 }
 \examples{
 set.seed(1)

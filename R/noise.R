@@ -33,11 +33,15 @@
 
 #' Add noise to nucleotide counts
 #'
+#' Add random noise to the A, C, G and T counts of a frequency table.
+#'
+#' @details
 #' \code{sigma} is the noise parameter. Its meaning depends on the model.
+#' Counts are then rounded to non-negative integers.
 #'
 #' \code{lognormal} is the default. Each positive count is multiplied by
-#' \code{exp(sigma * Z)} and then rounded. \code{Z} is a random number from
-#' the standard normal distribution. A count of zero stays zero.
+#' \code{exp(sigma * Z)}. \code{Z} is a random number from the standard
+#' normal distribution. A count of zero stays zero.
 #'
 #' \code{normal_right} adds one random number from the right half of a
 #' normal distribution. The number is \code{abs(Z) * sigma}, where \code{Z}
@@ -47,8 +51,7 @@
 #' mean \code{sigma}.
 #'
 #' \code{gaussian} adds a random number from the normal distribution with
-#' mean 0 and standard deviation \code{sigma}. After rounding, a negative
-#' result is set to 0. A positive result is kept.
+#' mean 0 and standard deviation \code{sigma}. A negative result is set to 0.
 #'
 #' \code{exponential} adds a random number from the exponential distribution
 #' with mean \code{sigma}.

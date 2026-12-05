@@ -25,14 +25,12 @@ knitr::opts_chunk$set(
 knitr::knit_hooks$delete("crop")
 ```
 
-<font size="2">This document describes the usage of the functions integrated in
-the package and is meant to be a reference document for the end user. </font>
+This document describes the usage of the functions integrated in the package
+and is meant to be a reference document for the end user.
 
-<font size="2">The SNPSimulatoR package is version 0.99.0, and the structure
-of its functions may still change. Please report potential bugs and
-incompatibilities to
+The SNPSimulatoR package is version 0.99.0, and the structure of its functions
+may still change. Please report potential bugs and incompatibilities to
 [denisiussarnatski\@gmail.com](mailto:denisiussarnatski@gmail.com){.email}.
-</font>
 
 SNPSimulatoR (an SNP simulator; SNP stands for single nucleotide polymorphism)
 is a package for generative modelling and intelligent identification of single
@@ -627,10 +625,6 @@ exportDir <- tempfile("models")
 dir.create(exportDir)
 written <- exportModels(trained, exportDir)
 nnetFile <- file.path(exportDir, "nnet.rds")
-# an older installed build did not write nnet, so store it here
-if (!file.exists(nnetFile)) {
-    nnetFile <- saveModel(trained$models$nnet, nnetFile)
-}
 list.files(exportDir)
 loaded <- loadModel(nnetFile)
 loaded
@@ -638,26 +632,14 @@ loaded
 
 # Citation
 
-If you use the SNPSimulatoR package for a scientific work, then please cite:
+If you use SNPSimulatoR in a scientific publication, cite the package.
+The authors are those recorded in `Authors@R`:
 
-Yatskou M. M., Sarnatski D. D., Skakun V. V., Grinev V. V. Software complex for
-simulation modelling of single nucleotide genetic polymorphism sites.
-Informatika [Informatics], 2025, vol. 22, no. 2, pp. 81-94 (In Russ.). DOI:
-10.37661/1816-0301-2025-22-2-81-94.
+Sarnatski, D. D., Yatskou, M. M. and Grinev, V. V. (2026). Simulate SNP
+pileups and train SNP callers. Belarusian State University. R package
+version 0.99.0. https://github.com/TalvinStrannik/SNPSimulatoR
 
-Yatskou M. M., Smolyakova E. V., Grudovik K. I., Skakun V. V., Grinev V. V.
-Identification of single nucleotide genetic polymorphisms using machine
-learning methods. Kvantovaya elektronika: materialy XIV Mezhdunarodnoj
-nauchno-tehnicheskoj konferencii, Minsk, 21-23 noyabrya 2023 g. [Quantum
-Electronics: Proceedings of the XIV International Scientific and Practical
-Conference, Minsk, 21-23 November 2023]. Minsk, Belorusskij gosudarstvennyj
-universitet, 2023, pp. 504-509 (In Russ.).
-
-Yatskou M. M., Sarnatski D. D., Skakun V. V., Grinev V. V. SNPSimulatoR: the
-computational pipeline for modelling and identification of single-nucleotide
-genetic polymorphism sites in human DNA molecules with generative simulation
-modelling method. [Electronic resource]. 2025. Available at:
-https://dsa-cm.shinyapps.io/SNPSimulatoR (accessed 03.12.2026).
+`citation("SNPSimulatoR")` prints the same record from `inst/CITATION`.
 
 # References
 

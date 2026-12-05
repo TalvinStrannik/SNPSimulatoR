@@ -1,4 +1,6 @@
 Changes in version 0.99.0 (2026-11-29)
++ The package citation names the authors in Authors@R. The manual points
+  at citation("SNPSimulatoR") for that record
 + Channel counts are missing when the reference index is outside A, C, G
   and T, instead of writing past the three non-reference slots
 + A simulateSites seed follows the row index, so the same seed draws the

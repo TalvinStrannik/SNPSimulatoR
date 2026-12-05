@@ -1,0 +1,23 @@
+citHeader("To cite SNPSimulatoR in publications use:")
+
+bibentry(
+    bibtype = "Manual",
+    title = "Simulate SNP pileups and train SNP callers",
+    author = c(
+        person("Dzianis D.", "Sarnatski",
+            email = "denisiussarnatski@gmail.com"),
+        person("Mikalai M.", "Yatskou", email = "Yatskou@bsu.by"),
+        person("Vasiliy V.", "Grinev", email = "Grinev_vv@bsu.by")
+    ),
+    year = "2026",
+    note = "R package version 0.99.0",
+    url = "https://github.com/TalvinStrannik/SNPSimulatoR",
+    organization = "Belarusian State University",
+    textVersion = paste(
+        "Sarnatski, D. D., Yatskou, M. M., Grinev, V. V. (2026).",
+        "Simulate SNP pileups and train SNP callers.",
+        "Belarusian State University.",
+        "R package version 0.99.0.",
+        "https://github.com/TalvinStrannik/SNPSimulatoR"
+    )
+)

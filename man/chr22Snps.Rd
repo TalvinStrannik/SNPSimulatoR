@@ -8,7 +8,8 @@
 A \code{GRanges} of width 1 on \code{chr22}
 }
 \source{
-HG001 expert SNV catalogue, restricted to the chromosome 22 window
+HG001 expert SNV catalogue on GRCh37, restricted to the chromosome
+22 window
 }
 \usage{
 data(chr22Snps)

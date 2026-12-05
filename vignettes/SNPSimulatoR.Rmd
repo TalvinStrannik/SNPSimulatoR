@@ -37,7 +37,10 @@ is a package for generative modelling and intelligent identification of single
 nucleotide polymorphisms (SNPs) in the human genome. It can count the coverage
 of the nucleotides A, C, G and T from a BAM file, simulate new SNP and non-SNP
 sites from a fitted generator, train several classifiers, and return the
-calls as a VCF object.
+calls as a VCF object. Canonical contigs are chromosomes 1-22, X, Y, M and MT.
+The bundled chromosome 22 window, SNP labels and extra SNP sample are GRCh37
+coordinates. The default reference named by `collectBasesPileup()` is
+`BSgenome.Hsapiens.UCSC.hg38`.
 
 The example of the analysis pipeline has two parts. First, a BAM file shipped
 with Rsamtools is counted with `collectBasesPileup()`, using a stand-in

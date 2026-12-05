@@ -217,7 +217,8 @@ fit results; the objects are printed explicitly afterwards.
 
 The parametric generator stores each channel as a point mass at zero plus one
 positive law. The empirical generator stores the quantile function of the
-positive counts. Both link the four nucleotide channels with a Gaussian copula.
+positive counts. Both link the four nucleotide channels with a Gaussian copula
+on the uniform scale the sampler inverts, including the zero mass.
 Bootstrap resamples the observed sites and ignores `laws`. The four nucleotide
 channels are the reference count and the three other bases sorted from largest
 to smallest. The largest alternate count is placed on a base drawn from the

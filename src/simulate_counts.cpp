@@ -204,6 +204,20 @@ double positive_draw(const PositiveLaw& law, double p) {
     return x;
 }
 
+double positive_cdf(const PositiveLaw& law, double k) {
+    double lo = 0.0;
+    double hi = 1.0;
+    for (int step = 0; step < 55; ++step) {
+        double mid = (lo + hi) / 2.0;
+        if (positive_draw(law, mid) <= k) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo;
+}
+
 }  // namespace
 
 struct CountWorker : public Worker {
@@ -346,19 +360,6 @@ NumericVector sampler_positive_pmf_cpp(NumericVector ks, int family,
     std::vector<double> values(empValues.begin(), empValues.end());
     std::vector<double> cdf(empCdf.begin(), empCdf.end());
     PositiveLaw law{family, p1, p2, lower, &values, &cdf};
-    auto cdf_at = [&](double k) {
-        double lo = 0.0;
-        double hi = 1.0;
-        for (int step = 0; step < 55; ++step) {
-            double mid = (lo + hi) / 2.0;
-            if (positive_draw(law, mid) <= k) {
-                lo = mid;
-            } else {
-                hi = mid;
-            }
-        }
-        return lo;
-    };
     NumericVector out(ks.size());
     for (int i = 0; i < ks.size(); ++i) {
         double k = ks[i];
@@ -366,10 +367,29 @@ NumericVector sampler_positive_pmf_cpp(NumericVector ks, int family,
             out[i] = NA_REAL;
             continue;
         }
-        double upper = cdf_at(k);
-        double below = k <= 0.0 ? 0.0 : cdf_at(k - 1.0);
+        double upper = positive_cdf(law, k);
+        double below = k <= 0.0 ? 0.0 : positive_cdf(law, k - 1.0);
         double prob = upper - below;
         out[i] = prob > 0.0 ? prob : 0.0;
+    }
+    return out;
+}
+
+// [[Rcpp::export]]
+NumericVector sampler_positive_cdf_cpp(NumericVector ks, int family,
+                                       double p1, double p2, double lower,
+                                       NumericVector empValues,
+                                       NumericVector empCdf) {
+    std::vector<double> values(empValues.begin(), empValues.end());
+    std::vector<double> cdf(empCdf.begin(), empCdf.end());
+    PositiveLaw law{family, p1, p2, lower, &values, &cdf};
+    NumericVector out(ks.size());
+    for (int i = 0; i < ks.size(); ++i) {
+        if (!std::isfinite(ks[i])) {
+            out[i] = NA_REAL;
+        } else {
+            out[i] = positive_cdf(law, ks[i]);
+        }
     }
     return out;
 }

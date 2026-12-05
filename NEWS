@@ -7,6 +7,8 @@ Changes in version 0.99.0 (2026-11-29)
 + Simulated alternate counts are placed on a base drawn from the observed
   substitutions for that reference
 + Law curves use the same positive-count probabilities as the sampler
++ The Gaussian copula is estimated on the uniforms the sampler inverts,
+  including the zero mass
 + Site tables are RangedSummarizedExperiment objects with one assay per
   base. A data.frame or a count file is read only by siteTable. SNP
   positions are a GRanges. collectBasesPileup accepts a BamFile and a

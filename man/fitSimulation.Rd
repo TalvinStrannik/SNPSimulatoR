@@ -53,7 +53,8 @@ are gamma, Weibull, a normal truncated at zero, log-normal, exponential,
 zero-truncated Poisson and zero-truncated negative binomial.
 \code{empirical} stores the quantile function of the positive counts.
 Both link the four nucleotide channels with a Gaussian copula. Dependence
-is estimated on the normal scores of the ranks.
+is estimated on the normal scores of the uniforms the sampler inverts,
+so the zero mass is on the same scale as the draw.
 The total coverage is the sum of the four channels.
 \code{bootstrap} resamples the observed sites inside each class.
 

@@ -35,13 +35,50 @@
     factor
 }
 
-#' Normal scores correlation of four count channels
+#' Normal scores of the uniforms the sampler inverts
+#'
+#' Zeros sit inside the zero mass. A positive count sits in the atom the
+#' sampler assigns to that integer
 #'
 #' @param channels A numeric matrix with four columns
+#' @param margins List of four fitted margins, in channel order
 #' @return A 4 by 4 correlation matrix
 #' @keywords internal
 #' @noRd
-.gaussianCopulaCor <- function(channels) {
+.latentUniform <- function(column, margin) {
+    counts <- as.numeric(column)
+    lower <- margin$lower
+    if (is.null(lower) || length(lower) != 1L || !is.finite(lower)) {
+        lower <- 0
+    }
+    values <- as.numeric(margin$values)
+    cdf <- as.numeric(margin$cdf)
+    if (length(values) == 0L) {
+        values <- numeric()
+        cdf <- numeric()
+    }
+    ask <- function(ks) {
+        sampler_positive_cdf_cpp(
+            ks, .familyCode(margin$family), margin$p1, margin$p2, lower,
+            values, cdf
+        )
+    }
+    uniq <- sort(unique(counts))
+    upperPos <- ask(uniq)[match(counts, uniq)]
+    prev <- counts - 1
+    prevUniq <- sort(unique(prev))
+    lowerPos <- ask(prevUniq)[match(prev, prevUniq)]
+    zero <- margin$zeroProb
+    upper <- zero + (1 - zero) * upperPos
+    lowerBound <- zero + (1 - zero) * lowerPos
+    atZero <- counts <= 0
+    lowerBound[atZero] <- 0
+    upper[atZero] <- zero + (1 - zero) * upperPos[atZero]
+    mid <- (lowerBound + upper) / 2
+    pmin(pmax(mid, 1e-6), 1 - 1e-6)
+}
+
+.gaussianCopulaCor <- function(channels, margins) {
     n <- nrow(channels)
     active <- rep(TRUE, 4L)
     scores <- matrix(0, n, 4L)
@@ -51,9 +88,7 @@
             active[[j]] <- FALSE
             next
         }
-        scores[, j] <- stats::qnorm(
-            (rank(column, ties.method = "average") - 0.5) / n
-        )
+        scores[, j] <- stats::qnorm(.latentUniform(column, margins[[j]]))
     }
     corMatrix <- diag(4)
     if (sum(active) >= 2L) {
@@ -992,7 +1027,7 @@
     names(margins) <- c("x1", "x2", "x3", "x4")
     list(
         margins = margins,
-        correlation = .gaussianCopulaCor(channels),
+        correlation = .gaussianCopulaCor(channels, margins),
         referenceFreq = .referenceFreq(data$reference),
         substitution = .substitutionMatrix(data),
         n = nrow(data)
@@ -1062,7 +1097,8 @@ print.SNPSimFit <- function(x, ...) {
 #' zero-truncated Poisson and zero-truncated negative binomial.
 #' \code{empirical} stores the quantile function of the positive counts.
 #' Both link the four nucleotide channels with a Gaussian copula. Dependence
-#' is estimated on the normal scores of the ranks.
+#' is estimated on the normal scores of the uniforms the sampler inverts,
+#' so the zero mass is on the same scale as the draw.
 #' The total coverage is the sum of the four channels.
 #' \code{bootstrap} resamples the observed sites inside each class.
 #'

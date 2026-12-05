@@ -21,3 +21,7 @@ sampler_positive_pmf_cpp <- function(ks, family, p1, p2, lower, empValues, empCd
     .Call(`_SNPSimulatoR_sampler_positive_pmf_cpp`, ks, family, p1, p2, lower, empValues, empCdf)
 }
 
+sampler_positive_cdf_cpp <- function(ks, family, p1, p2, lower, empValues, empCdf) {
+    .Call(`_SNPSimulatoR_sampler_positive_cdf_cpp`, ks, family, p1, p2, lower, empValues, empCdf)
+}
+

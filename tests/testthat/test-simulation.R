@@ -48,6 +48,16 @@ test_that("a plotted gamma probability matches the sampler", {
     expect_lt(max(abs(as.numeric(observed) - pmf)), 0.03)
 })
 
+test_that("zero counts stay inside the copula zero mass", {
+    margin <- list(
+        family = "gamma", zeroProb = 0.8, p1 = 2, p2 = 0.5,
+        lower = 0, values = numeric(), cdf = numeric()
+    )
+    uniform <- SNPSimulatoR:::.latentUniform(c(0, 0, 4, 10), margin)
+    expect_true(all(uniform[1:2] < 0.8))
+    expect_true(all(uniform[3:4] > 0.8))
+})
+
 test_that("the largest alternate count follows the observed substitution", {
     n <- 40
     sites <- data.frame(

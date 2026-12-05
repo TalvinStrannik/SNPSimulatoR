@@ -576,9 +576,9 @@ and `.vcf` is added when it is missing. `vcfDir` is the output directory.
 An absolute path, such as `tempdir()`, is used as given. A relative `vcfDir`
 is resolved inside `workDir`, and both default to the current directory when
 they are omitted. `score` is omitted, so the `ML_Prediction` column is copied
-into `QUAL`. `phred = FALSE`, the default, leaves that score unchanged, so
-the column stays a probability. `phred = TRUE` stores the Phred quality of
-the call, `-10 * log10(1 - p)`. A probability of 1 is stored as 100. `INFO`
+into `QUAL`. The default, `phred = TRUE`, stores the Phred quality of the
+call, `-10 * log10(1 - p)`. A probability of 1 is stored as 100.
+`phred = FALSE` copies the score unchanged. `INFO`
 carries depth (`DP`), the total alternative support (`MMsum`) and the
 per-allele support (`MM`).
 

@@ -10,7 +10,7 @@ writeVcf(
   vcfDir = NULL,
   workDir = NULL,
   score = "ML_Prediction",
-  phred = FALSE
+  phred = TRUE
 )
 }
 \arguments{
@@ -29,8 +29,8 @@ A relative \code{vcfDir} is resolved inside it}
 \item{score}{Name of the column copied into \code{QUAL}. Default is
 \code{ML_Prediction}}
 
-\item{phred}{If \code{TRUE}, convert \code{score} to a Phred quality.
-If \code{FALSE}, copy the score as it is. Default is \code{FALSE}}
+\item{phred}{If \code{TRUE}, the default, convert \code{score} to a Phred
+quality. If \code{FALSE}, copy the score as it is}
 }
 \value{
 A \code{CollapsedVCF}
@@ -41,10 +41,10 @@ Build a \code{CollapsedVCF} for sites that carry an alternative allele.
 \details{
 Each site with at least one non-reference read becomes one record.
 \code{QUAL} is the score column, rounded to four digits when it is
-numeric. \code{phred = FALSE}, the default, copies that score, so a
-classifier probability stays a probability. \code{phred = TRUE} writes
-the Phred quality of the call, \eqn{-10 \log_{10}(1 - p)}. A score of 1,
-and any score whose complement is below \code{1e-10}, is written as 100.
+numeric. The default writes a Phred quality,
+\eqn{-10 \log_{10}(1 - p)}. A score of 1, and any score whose complement
+is below \code{1e-10}, is written as 100. \code{phred = FALSE} copies
+\code{score} unchanged.
 \code{INFO} carries \code{DP}, \code{MMsum} and \code{MM}. Sites with no
 alternative reads are skipped, because a VCF record needs an ALT allele.
 

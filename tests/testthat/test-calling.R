@@ -65,7 +65,10 @@ test_that("writeVcf keeps alternative alleles and the score", {
         unname(as.character(unlist(VariantAnnotation::alt(vcf)))),
         c("G", "C", "G", "T")
     )
-    expect_equal(VariantAnnotation::qual(vcf), c(0.9, 0.7, 0.2))
+    expect_equal(
+        VariantAnnotation::qual(vcf),
+        round(c(-10 * log10(0.1), -10 * log10(0.3), -10 * log10(0.8)), 4)
+    )
     expect_equal(VariantAnnotation::info(vcf)$MMsum, c(6L, 5L, 4L))
     body <- readLines(path)
     body <- body[!startsWith(body, "#")]
@@ -74,6 +77,8 @@ test_that("writeVcf keeps alternative alleles and the score", {
     expect_true(any(grepl("MMsum=5", body)))
     bare <- writeVcf(siteTable(calls))
     expect_s4_class(bare, "CollapsedVCF")
+    copied <- writeVcf(siteTable(calls), phred = FALSE)
+    expect_equal(VariantAnnotation::qual(copied), c(0.9, 0.7, 0.2))
     unlink(dir, recursive = TRUE)
 })
 

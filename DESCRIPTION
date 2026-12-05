@@ -2,6 +2,7 @@ Package: SNPSimulatoR
 Type: Package
 Title: Simulate SNP Pileups and Train SNP Callers
 Version: 0.99.0
+Date: 2026-12-06
 Authors@R:
     c(
         person("Dzianis D.", "Sarnatski", role = c("aut", "cre"),
@@ -24,8 +25,8 @@ Description: Counts A, C, G and T coverage in a human BAM file and
     BSgenome.Hsapiens.UCSC.hg38.
 License: MIT + file LICENSE
 Encoding: UTF-8
-biocViews: Software, SNP, Sequencing, Alignment, GeneticVariability,
-        WholeGenome, Classification, Coverage
+biocViews: Software, SNP, VariantDetection, Sequencing, Alignment,
+        GeneticVariability, WholeGenome, Classification, Coverage
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.6.0)
 Imports:

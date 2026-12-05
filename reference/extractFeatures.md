@@ -6,14 +6,19 @@ training and calling.
 ## Usage
 
 ``` r
-extractFeatures(data)
+extractFeatures(data, threads = 1L)
 ```
 
 ## Arguments
 
 - data:
 
-  A frequency table, or a file path to one
+  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  or `callSites`
+
+- threads:
+
+  Workers for the count. Default is 1
 
 ## Value
 
@@ -24,9 +29,11 @@ one row per input site
 
 `total` is the sum of the A, C, G and T nucleotide counts. `x_sum_norm`
 is the share of those counts that do not match the reference base. A
-site with no reads has `NA` for the fraction. Computation runs in
-parallel through RcppParallel. Pass a frequency table or its file path.
-Build that table from a BAM file with `collectBasesPileup`.
+site with no reads has `NA` for the fraction. Pass a site table from
+`siteTable`, `collectBasesPileup`, `simulateSites` or `callSites`. Build
+that table from a BAM file with `collectBasesPileup`. `threads` is the
+number of RcppParallel workers. The default is 1, which keeps examples
+and the build system on a single core.
 
 ## Examples
 
@@ -40,7 +47,7 @@ sites <- data.frame(
     T = c(0L, 0L),
     stringsAsFactors = FALSE
 )
-extractFeatures(sites)
+extractFeatures(siteTable(sites))
 #>   x_sum_norm total
 #> 1  0.1111111     9
 #> 2  0.1000000    10

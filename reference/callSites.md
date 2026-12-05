@@ -6,14 +6,15 @@ class label.
 ## Usage
 
 ``` r
-callSites(data, model, probability = FALSE, threshold = NULL)
+callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 ```
 
 ## Arguments
 
 - data:
 
-  A frequency table, or a file path to one
+  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  or `callSites`
 
 - model:
 
@@ -29,14 +30,18 @@ callSites(data, model, probability = FALSE, threshold = NULL)
   Decision threshold used when `probability` is `FALSE`. `NULL` uses the
   threshold stored in `model`. `trainCallers` stores 0.5
 
+- threads:
+
+  Workers used while the two features are extracted. Default is 1
+
 ## Value
 
-The frequency table of the sites that were scored. The column
-`ML_Prediction` holds the probability or the class label
+A `RangedSummarizedExperiment`. The rowData column `ML_Prediction` holds
+the probability or the class label
 
 ## Details
 
-The function returns a frequency table. The score is stored in the
+The function returns a site table. The score is stored in the rowData
 column `ML_Prediction`. Sites with no reads are omitted, because their
 allele fraction is undefined.
 
@@ -59,20 +64,19 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:20],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 trained <- trainCallers(
     sites, labels,
     models = "rpart", tune = FALSE, verbose = FALSE
 )
 head(callSites(sites, trained$models$rpart, probability = TRUE))
-#>   position reference  A  C G T ML_Prediction
-#> 1   chr1:1         A 20 18 0 0             1
-#> 2   chr1:2         A 20 18 0 0             1
-#> 3   chr1:3         A 20 18 0 0             1
-#> 4   chr1:4         A 20 18 0 0             1
-#> 5   chr1:5         A 20 18 0 0             1
-#> 6   chr1:6         A 20 18 0 0             1
+#> class: RangedSummarizedExperiment 
+#> dim: 6 1 
+#> metadata(0):
+#> assays(4): A C G T
+#> rownames(6): chr1:1 chr1:2 ... chr1:5 chr1:6
+#> rowData names(2): reference ML_Prediction
+#> colnames(1): sample
+#> colData names(0):
 ```

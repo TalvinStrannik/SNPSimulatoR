@@ -42,7 +42,7 @@ class label.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">callSites</span><span class="op">(</span><span class="va">data</span>, <span class="va">model</span>, probability <span class="op">=</span> <span class="cn">FALSE</span>, threshold <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">callSites</span><span class="op">(</span><span class="va">data</span>, <span class="va">model</span>, probability <span class="op">=</span> <span class="cn">FALSE</span>, threshold <span class="op">=</span> <span class="cn">NULL</span>, threads <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -50,7 +50,7 @@ class label.</p>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A frequency table, or a file path to one</p></dd>
+<dd><p>A site table from <code>siteTable</code>, <code>collectBasesPileup</code>, <code>simulateSites</code> or <code>callSites</code></p></dd>
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
@@ -68,16 +68,21 @@ probability. If <code>FALSE</code>, <code>ML_Prediction</code> is the class labe
 <code>FALSE</code>. <code>NULL</code> uses the threshold stored in <code>model</code>.
 <code>trainCallers</code> stores 0.5</p></dd>
 
+
+<dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
+<dd><p>Workers used while the two features are extracted.
+Default is 1</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>The frequency table of the sites that were scored. The column
+    <p>A <code>RangedSummarizedExperiment</code>. The rowData column
 <code>ML_Prediction</code> holds the probability or the class label</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The function returns a frequency table. The score is stored in the column
-<code>ML_Prediction</code>. Sites with no reads are omitted, because their
+    <p>The function returns a site table. The score is stored in the rowData
+column <code>ML_Prediction</code>. Sites with no reads are omitted, because their
 allele fraction is undefined.</p>
 <p><code>probability = FALSE</code> stores a class label in <code>ML_Prediction</code>.
 The label is 1 when the SNP probability is at least <code>threshold</code>,
@@ -98,22 +103,21 @@ and 0 otherwise.</p>
 <span class="r-in"><span>    T <span class="op">=</span> <span class="fl">0L</span>,</span></span>
 <span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    position <span class="op">=</span> <span class="va">sites</span><span class="op">$</span><span class="va">position</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="siteTable.html">siteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu">rowRanges</span><span class="op">(</span><span class="va">sites</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">trained</span> <span class="op">&lt;-</span> <span class="fu"><a href="trainCallers.html">trainCallers</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="va">sites</span>, <span class="va">labels</span>,</span></span>
 <span class="r-in"><span>    models <span class="op">=</span> <span class="st">"rpart"</span>, tune <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">callSites</span><span class="op">(</span><span class="va">sites</span>, <span class="va">trained</span><span class="op">$</span><span class="va">models</span><span class="op">$</span><span class="va">rpart</span>, probability <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   position reference  A  C G T ML_Prediction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   chr1:1         A 20 18 0 0             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   chr1:2         A 20 18 0 0             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   chr1:3         A 20 18 0 0             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   chr1:4         A 20 18 0 0             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   chr1:5         A 20 18 0 0             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   chr1:6         A 20 18 0 0             1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> class: RangedSummarizedExperiment </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> dim: 6 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> metadata(0):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> assays(4): A C G T</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rownames(6): chr1:1 chr1:2 ... chr1:5 chr1:6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rowData names(2): reference ML_Prediction</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> colnames(1): sample</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> colData names(0):</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

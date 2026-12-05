@@ -20,7 +20,8 @@ plotNoise(
 
 - data:
 
-  A frequency table, or a file path to one
+  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  or `callSites`
 
 - sigma:
 
@@ -67,5 +68,5 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-plotNoise(sites, sigma = 1, n = 20, seed = 1)
+plotNoise(siteTable(sites), sigma = 1, n = 20, seed = 1)
 ```

@@ -39,7 +39,15 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">simulateSites</span><span class="op">(</span><span class="va">fit</span>, <span class="va">nSnp</span>, <span class="va">nNonSnp</span>, seqname <span class="op">=</span> <span class="st">"chr22"</span>, start <span class="op">=</span> <span class="fl">1L</span>, seed <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">simulateSites</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  <span class="va">nSnp</span>,</span>
+<span>  <span class="va">nNonSnp</span>,</span>
+<span>  seqname <span class="op">=</span> <span class="st">"chr22"</span>,</span>
+<span>  start <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  threads <span class="op">=</span> <span class="fl">1L</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -59,7 +67,7 @@
 
 
 <dt id="arg-seqname">seqname<a class="anchor" aria-label="anchor" href="#arg-seqname"></a></dt>
-<dd><p>Chromosome name used in <code>position</code>. Default is
+<dd><p>Chromosome name of the simulated sites. Default is
 <code>chr22</code></p></dd>
 
 
@@ -71,18 +79,23 @@
 <dd><p>An optional seed for the random number generator. <code>NULL</code>
 does not reset the generator</p></dd>
 
+
+<dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
+<dd><p>Workers used by the copula sampler. Default is 1.
+The bootstrap generator does not use them. The same seed can still
+draw different sites when <code>threads</code> changes</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with <code>data</code>, the frequency table, and <code>target</code>,
-the SNP positions</p>
+    <p>A list with <code>data</code>, a <code>RangedSummarizedExperiment</code>, and
+<code>target</code>, a <code>GRanges</code> of the SNP sites</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>SNP sites and non-SNP sites are sampled separately and then shuffled.
-Positions are written as <code>seqname:coordinate</code> starting at
-<code>start</code>. The returned <code>target</code> table lists the simulated SNP
-positions, and <code>data</code> is the frequency table.</p>
+Positions start at <code>start</code> on <code>seqname</code>. <code>data</code> is a site
+table and <code>target</code> is a <code>GRanges</code> of the simulated SNP sites.</p>
     </div>
 
     <div class="section level2">
@@ -98,34 +111,33 @@ positions, and <code>data</code> is the frequency table.</p>
 <span class="r-in"><span>    T <span class="op">=</span> <span class="fl">0L</span>,</span></span>
 <span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    position <span class="op">=</span> <span class="va">sites</span><span class="op">$</span><span class="va">position</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="siteTable.html">siteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu">rowRanges</span><span class="op">(</span><span class="va">sites</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fitSimulation.html">fitSimulation</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="va">sites</span>, <span class="va">labels</span>,</span></span>
 <span class="r-in"><span>    method <span class="op">=</span> <span class="st">"bootstrap"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">simulateSites</span><span class="op">(</span><span class="va">fit</span>, nSnp <span class="op">=</span> <span class="fl">4</span>, nNonSnp <span class="op">=</span> <span class="fl">6</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $data</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    position reference  A  C G T</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   chr22:1         A 13 13 0 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   chr22:2         A 22  9 0 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   chr22:3         A 35  0 0 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   chr22:4         A 21 14 0 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   chr22:5         A 35  3 0 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   chr22:6         A 27  0 0 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   chr22:7         A 35  0 0 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   chr22:8         A 32  1 0 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9   chr22:9         A 22  9 0 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 chr22:10         A 28  1 0 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> class: RangedSummarizedExperiment </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> dim: 10 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> metadata(0):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> assays(4): A C G T</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rownames(10): chr22:1 chr22:2 ... chr22:9 chr22:10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rowData names(1): reference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> colnames(1): simulated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> colData names(0):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $target</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   position</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  chr22:1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  chr22:2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  chr22:4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  chr22:9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> GRanges object with 4 ranges and 0 metadata columns:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       seqnames    ranges strand</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          &lt;Rle&gt; &lt;IRanges&gt;  &lt;Rle&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [1]    chr22         1      *</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [2]    chr22         2      *</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [3]    chr22         4      *</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [4]    chr22         9      *</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   seqinfo: 1 sequence from an unspecified genome; no seqlengths</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

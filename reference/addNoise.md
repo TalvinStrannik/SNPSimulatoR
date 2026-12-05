@@ -1,6 +1,6 @@
 # Add noise to nucleotide counts
 
-Add random noise to the A, C, G and T counts of a frequency table.
+Add random noise to the A, C, G and T counts of a site table.
 
 ## Usage
 
@@ -17,7 +17,8 @@ addNoise(
 
 - data:
 
-  A frequency table, or a file path to one
+  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  or `callSites`
 
 - sigma:
 
@@ -36,7 +37,7 @@ addNoise(
 
 ## Value
 
-The same frequency table, with noisy nucleotide counts added
+A site table with the same ranges and noisy nucleotide counts
 
 ## Details
 
@@ -77,12 +78,22 @@ sites <- data.frame(
     T = c(0L, 0L),
     stringsAsFactors = FALSE
 )
-addNoise(sites, sigma = 0)
-#>   position reference  A C G T
-#> 1   chr1:1         A 10 0 0 0
-#> 2   chr1:2         C  0 8 0 0
-addNoise(sites, sigma = 1, type = "poisson", seed = 1)
-#>   position reference  A  C G T
-#> 1   chr1:1         A 10  1 0 3
-#> 2   chr1:2         C  1 10 2 1
+addNoise(siteTable(sites), sigma = 0)
+#> class: RangedSummarizedExperiment 
+#> dim: 2 1 
+#> metadata(0):
+#> assays(4): A C G T
+#> rownames(2): chr1:1 chr1:2
+#> rowData names(1): reference
+#> colnames(1): sample
+#> colData names(0):
+addNoise(siteTable(sites), sigma = 1, type = "poisson", seed = 1)
+#> class: RangedSummarizedExperiment 
+#> dim: 2 1 
+#> metadata(0):
+#> assays(4): A C G T
+#> rownames(2): chr1:1 chr1:2
+#> rowData names(1): reference
+#> colnames(1): sample
+#> colData names(0):
 ```

@@ -34,6 +34,15 @@
 - [`chr22Callers`](https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Callers.md)
   : Callers fitted on chromosome 22
 
+- [`chr22Pileup`](https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Pileup.md)
+  : Chromosome 22 site table
+
+- [`chr22SnpSample`](https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22SnpSample.md)
+  : Extra labelled SNP sites on chromosome 22
+
+- [`chr22Snps`](https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Snps.md)
+  : SNP positions on the chromosome 22 window
+
 - [`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
   : Count A, C, G and T coverage in a BAM file
 
@@ -87,6 +96,9 @@
 - [`simulateSites()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/simulateSites.md)
   : Simulate a frequency table from a fitted generator
 
+- [`siteTable()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/siteTable.md)
+  : Build a site table from a table or a file
+
 - [`summarisePileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/summarisePileup.md)
   : Summarise a read-count table
 
@@ -94,4 +106,4 @@
   : Train SNP callers and keep a stratified test set
 
 - [`writeVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/writeVcf.md)
-  : Write scored sites to a VCF file
+  : Write scored sites to a VCF object

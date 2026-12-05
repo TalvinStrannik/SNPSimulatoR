@@ -1,13 +1,13 @@
-# Write scored sites to a VCF file
+# Write scored sites to a VCF object
 
-Write sites that carry an alternative allele to a VCFv4.0 file.
+Build a `CollapsedVCF` for sites that carry an alternative allele.
 
 ## Usage
 
 ``` r
 writeVcf(
   calls,
-  outputVCF,
+  file = NULL,
   vcfDir = NULL,
   workDir = NULL,
   score = "ML_Prediction",
@@ -19,19 +19,19 @@ writeVcf(
 
 - calls:
 
-  A call table from `callSites`, or a file path to one
+  A site table from `callSites`. The score is a column of the row data
 
-- outputVCF:
+- file:
 
-  File name. `.vcf` is added when it is missing
+  File name or path. `NULL`, the default, does not write a file
 
 - vcfDir:
 
-  Directory for the file. `NULL` uses `workDir`
+  Directory for a relative `file`. `NULL` uses `workDir`
 
 - workDir:
 
-  Working directory. `NULL` uses the current directory A relative
+  Working directory. `NULL` uses the current directory. A relative
   `vcfDir` is resolved inside it
 
 - score:
@@ -45,8 +45,7 @@ writeVcf(
 
 ## Value
 
-The file path of the written VCF file. The value is invisible, so assign
-it or pass it to `print` to see the path
+A `CollapsedVCF`
 
 ## Details
 
@@ -58,6 +57,10 @@ of the call, \\-10 \log\_{10}(1 - p)\\. A score of 1, and any score
 whose complement is below `1e-10`, is written as 100. `INFO` carries
 `DP`, `MMsum` and `MM`. Sites with no alternative reads are skipped,
 because a VCF record needs an ALT allele.
+
+`file = NULL` returns the object and does not write a file. A file name
+is resolved in `vcfDir`, and `.vcf` is added when it is missing. An
+absolute `file` is used as given.
 
 ## Examples
 
@@ -72,5 +75,18 @@ calls <- data.frame(
     ML_Prediction = c(0.9, 0.2),
     stringsAsFactors = FALSE
 )
-writeVcf(calls, "example", vcfDir = tempdir())
+writeVcf(siteTable(calls), "example", vcfDir = tempdir())
+#> class: CollapsedVCF 
+#> dim: 2 0 
+#> rowRanges(vcf):
+#>   GRanges with 4 metadata columns: REF, ALT, QUAL, FILTER
+#> info(vcf):
+#>   DataFrame with 3 columns: DP, MMsum, MM
+#> info(header(vcf)):
+#>          Number Type    Description                                           
+#>    DP    1      Integer Read depth                                            
+#>    MMsum 1      Integer Number of supporting reads for alternative alleles    
+#>    MM    A      Integer Number of supporting reads for each alternative allele
+#> geno(vcf):
+#>   List of length 0: 
 ```

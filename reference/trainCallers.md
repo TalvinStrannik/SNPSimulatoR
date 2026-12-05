@@ -14,7 +14,8 @@ trainCallers(
   testFraction = 0.2,
   folds = 5L,
   seed = 1,
-  verbose = TRUE
+  verbose = TRUE,
+  threads = 1L
 )
 ```
 
@@ -22,11 +23,12 @@ trainCallers(
 
 - data:
 
-  A frequency table, or a file path to one
+  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  or `callSites`
 
 - target:
 
-  SNP labels as a data.frame, or a file path to a table
+  SNP positions as a `GRanges`
 
 - models:
 
@@ -55,6 +57,11 @@ trainCallers(
 
   If `TRUE`, print the model being trained and the cross-validated
   Matthews correlation
+
+- threads:
+
+  Workers for feature extraction and for `xgboost`. The other callers
+  stay on one thread. Default is 1
 
 ## Value
 
@@ -87,10 +94,8 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:20],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 trainCallers(sites, labels, models = "rpart", tune = FALSE, verbose = FALSE)
 #> Trained SNP callers
 #> Models: rpart

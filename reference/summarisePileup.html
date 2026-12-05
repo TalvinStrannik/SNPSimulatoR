@@ -50,14 +50,13 @@ read on each chromosome.</p>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A frequency table, or a file path to one. Columns are
-<code>position</code>, <code>reference</code>, <code>A</code>, <code>C</code>, <code>G</code> and
-<code>T</code>. <code>position</code> has the form <code>chrZ:coordinate</code></p></dd>
+<dd><p>A site table from <code>siteTable</code>, <code>collectBasesPileup</code>,
+<code>simulateSites</code> or <code>callSites</code></p></dd>
 
 
 <dt id="arg-target">target<a class="anchor" aria-label="anchor" href="#arg-target"></a></dt>
-<dd><p>Optional SNP labels as a data.frame, or a file path to a
-table, with a <code>position</code> column. <code>NULL</code> skips the SNP count</p></dd>
+<dd><p>Optional SNP positions as a <code>GRanges</code>. <code>NULL</code>
+skips the SNP count</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -73,7 +72,8 @@ table, with a <code>position</code> column. <code>NULL</code> skips the SNP coun
 quantiles and the fraction of sites that carry at least one non-reference
 read. Pass <code>target</code> to also count labelled SNP positions.
 <code>n_snp</code> is <code>NA</code> when <code>target</code> is missing.
-Pass a frequency table or its file path. Build that table from a BAM
+Pass a site table from <code>siteTable</code>, <code>collectBasesPileup</code>,
+<code>simulateSites</code> or <code>callSites</code>. Build that table from a BAM
 file with <code>collectBasesPileup</code>.</p>
     </div>
 
@@ -88,7 +88,7 @@ file with <code>collectBasesPileup</code>.</p>
 <span class="r-in"><span>    T <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">2L</span>, <span class="fl">8L</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">summarisePileup</span><span class="op">(</span><span class="va">sites</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">summarisePileup</span><span class="op">(</span><span class="fu"><a href="siteTable.html">siteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       chr1       3    NA        16       18           20       21        22</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   alt_site_fraction</span>

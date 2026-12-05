@@ -23,12 +23,12 @@ plotLawFit(
 
 - data:
 
-  A frequency table, or a file path to one
+  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  or `callSites`
 
 - target:
 
-  SNP labels as a data.frame, or a file path to a table, with a
-  `position` column
+  SNP positions as a `GRanges`
 
 - laws:
 
@@ -94,13 +94,12 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:15],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 plotLawFit(
     sites, labels,
     laws = c("gamma", "poisson"),
     group = "non_snp", channels = "x1", minPositive = 5
 )
+#> Error in .readPileup(data): Pass a site table from siteTable, collectBasesPileup, simulateSites or callSites. A data.frame or a file goes through siteTable
 ```

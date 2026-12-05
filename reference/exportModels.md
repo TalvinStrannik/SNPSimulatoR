@@ -45,10 +45,8 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:20],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 trained <- trainCallers(
     sites, labels,
     models = "rpart", tune = FALSE, verbose = FALSE

@@ -12,7 +12,8 @@ compareLaws(
   laws = "all",
   group = c("both", "snp", "non_snp"),
   minPositive = 30L,
-  lower = NULL
+  lower = NULL,
+  threads = 1L
 )
 ```
 
@@ -20,12 +21,12 @@ compareLaws(
 
 - data:
 
-  A frequency table, or a file path to one
+  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  or `callSites`
 
 - target:
 
-  SNP labels as a data.frame, or a file path to a table, with a
-  `position` column
+  SNP positions as a `GRanges`
 
 - laws:
 
@@ -44,6 +45,10 @@ compareLaws(
 
   Smallest total coverage kept in the sample. `NULL` detects a floor,
   and `0` turns truncation off
+
+- threads:
+
+  Workers used while the four channels are extracted. Default is 1
 
 ## Value
 
@@ -83,10 +88,8 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:15],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 compareLaws(
     sites, labels,
     laws = c("gamma", "poisson"),

@@ -12,11 +12,12 @@ plotSnpDensity(data, target = NULL, maxBins = 2000L)
 
 - data:
 
-  A frequency table, or a file path to one
+  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  or `callSites`
 
 - target:
 
-  Optional SNP labels as a data.frame, or a file path to a table
+  Optional SNP positions as a `GRanges`
 
 - maxBins:
 
@@ -46,6 +47,9 @@ sites <- data.frame(
     T = c(0L, 0L, 1L),
     stringsAsFactors = FALSE
 )
-labels <- data.frame(position = "chr1:5000", stringsAsFactors = FALSE)
+sites <- siteTable(sites)
+labels <- GenomicRanges::GRanges(
+    "chr1", IRanges::IRanges(5000L, width = 1L)
+)
 plotSnpDensity(sites, labels, maxBins = 5)
 ```

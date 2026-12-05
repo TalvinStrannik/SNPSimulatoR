@@ -1,7 +1,6 @@
 # Count A, C, G and T coverage in a BAM file
 
-Count A, C, G and T read coverage at piled positions and write the
-counts to a CSV file.
+Count A, C, G and T read coverage at piled positions.
 
 ## Usage
 
@@ -19,7 +18,8 @@ collectBasesPileup(
   tmpDir = tempdir(),
   postfix = NULL,
   threads = 1L,
-  workDir = NULL
+  workDir = NULL,
+  file = NULL
 )
 ```
 
@@ -30,19 +30,20 @@ collectBasesPileup(
   Directory of the BAM file, relative to `workDir`. The file is read
   from `file.path(workDir, bamDir, bamFile)`. `NULL` reads the file from
   `workDir`. This argument is not used when `bamFile` is an absolute
-  path
+  path or a `BamFile`
 
 - bamFile:
 
-  File name of the BAM file. A file name is resolved from `workDir` and
-  `bamDir`. An absolute path names the file directly, and then `workDir`
-  and `bamDir` are not used to find it
+  A `BamFile`, or the file name of a BAM file. A file name is resolved
+  from `workDir` and `bamDir`. An absolute path names the file directly,
+  and then `workDir` and `bamDir` are not used to find it
 
 - gr:
 
-  `"SeqInfo"` uses every contig in the BAM header. Any other string is
-  the file path of a region file. A relative path is resolved from
-  `workDir`. An absolute path is used as given
+  `"SeqInfo"` uses every contig in the BAM header. A `GRanges` supplies
+  the regions directly. Any other string is the file path of a region
+  file. A relative path is resolved from `workDir`. An absolute path is
+  used as given
 
 - canChr:
 
@@ -77,7 +78,8 @@ collectBasesPileup(
 
 - postfix:
 
-  Text inserted before the `.csv` extension. `NULL` uses `PileupResults`
+  Text used when writing `<bam>.<postfix>.csv` beside the BAM file.
+  `NULL`, the default, does not write that file
 
 - threads:
 
@@ -90,26 +92,28 @@ collectBasesPileup(
   Directory used to resolve a relative BAM file name and a relative
   region file. `NULL` uses the current directory
 
+- file:
+
+  Optional CSV path. `NULL`, the default, does not write a file
+
 ## Value
 
-The file path of the written CSV. The value is invisible, so assign it
-or pass it to `print` to see the path
+A `RangedSummarizedExperiment` with assays `A`, `C`, `G` and `T`
 
 ## Details
 
-Alignments in `bamFile` are piled up. `gr = "SeqInfo"` uses every contig
-in the BAM header. Any other value of `gr` is a tab-separated region
-file with columns `seqnames`, `start` and `end`.
+Alignments in `bamFile` are piled up. `bamFile` may be a file name or a
+`BamFile`. `gr = "SeqInfo"` uses every contig in the BAM header. A
+`GRanges` is used as the scan regions. Any other value of `gr` is a
+tab-separated region file with columns `seqnames`, `start` and `end`.
 
 A position is kept when it passes the base-quality, mapping-quality and
-coverage filters. Each kept position is one row of the table. The
-columns are `position`, `reference`, `A`, `C`, `G` and `T`. The last
-four columns are nucleotide counts.
+coverage filters. The result is a one-sample site table: one assay for
+each of A, C, G and T, and the reference base on the row ranges.
 
-The table is written as a CSV file in the same directory as the BAM
-file. The function returns that file path. The value is invisible, so
-assign the path or pass the call to `print`. Pass the returned path to
-`summarisePileup`, `fitSimulation` or `callSites`.
+The table is kept in memory. `file` writes that table to a CSV path. A
+`postfix` without `file` writes `<bam>.<postfix>.csv` beside the BAM
+file, which is the previous location of the count file.
 
 `genome` is the name of a BSgenome package, a BSgenome object, or any
 named set of sequences whose names match the BAM contigs. Canonical
@@ -127,25 +131,35 @@ if (nzchar(bam)) {
         c(bam, paste0(bam, ".bai")),
         file.path(workDir, c("ex1.bam", "ex1.bam.bai"))
     )
-    info <- Rsamtools::seqinfo(Rsamtools::BamFile(
-        file.path(workDir, "ex1.bam")
-    ))
+    link <- Rsamtools::BamFile(file.path(workDir, "ex1.bam"))
+    info <- Rsamtools::seqinfo(link)
     ref <- Biostrings::DNAStringSet(vapply(
         Seqinfo::seqlengths(info),
         function(n) paste(rep("A", n), collapse = ""),
         character(1)
     ))
     names(ref) <- Seqinfo::seqnames(info)
+    regions <- GenomicRanges::GRanges(
+        seqnames = Seqinfo::seqnames(info),
+        ranges = IRanges::IRanges(1, Seqinfo::seqlengths(info))
+    )
     collectBasesPileup(
-        bamFile = "ex1.bam",
-        gr = "SeqInfo",
+        bamFile = link,
+        gr = regions,
         canChr = FALSE,
         baseq = 0,
         mapq = 0,
         genome = ref,
         threads = 1,
-        postfix = "example",
         workDir = workDir
     )
 }
+#> class: RangedSummarizedExperiment 
+#> dim: 3136 1 
+#> metadata(0):
+#> assays(4): A C G T
+#> rownames(3136): seq1:1 seq1:10 ... seq2:998 seq2:999
+#> rowData names(1): reference
+#> colnames(1): ex1
+#> colData names(0):
 ```

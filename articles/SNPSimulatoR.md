@@ -6,8 +6,8 @@ SNPSimulatoR is a package for generative modelling and intelligent
 identification of single nucleotide polymorphisms (SNPs) in the human
 genome. It counts the coverage of the nucleotides A, C, G and T from a
 BAM file, simulates SNP and non-SNP read counts, trains classifiers on
-coverage and the alternative-allele fraction, and saves the calls to a
-VCF file.
+coverage and the alternative-allele fraction, and returns the calls as a
+VCF object.
 
 This document describes the usage of the functions integrated in the
 package and is meant to be a reference document for the end user.
@@ -21,7 +21,7 @@ polymorphism) is a package for generative modelling and intelligent
 identification of single nucleotide polymorphisms (SNPs) in the human
 genome. It can count the coverage of the nucleotides A, C, G and T from
 a BAM file, simulate new SNP and non-SNP sites from a fitted generator,
-train several classifiers, and save the calls to a VCF file.
+train several classifiers, and return the calls as a VCF object.
 
 The example of the analysis pipeline has two parts. First, a BAM file
 shipped with Rsamtools is counted with
@@ -30,12 +30,12 @@ using a stand-in reference made of A bases, so the call can be run
 without a predefined genome package. Second, the manual uses a
 20,000-site window of an NA12878 GRCh37 pile-up on chromosome 22,
 together with the HG001 SNP labels that fall in that window. A third
-file holds 2,000 further labelled SNP sites from the same chromosome.
-Those sites lie outside the window, so the SNP margins can be checked on
-more labels than the few dozen inside the window. The files are in
-`inst/extdata/` and are reached with
-[`system.file()`](https://rdrr.io/r/base/system.file.html). Output files
-are written under [`tempdir()`](https://rdrr.io/r/base/tempfile.html).
+site table holds 2,000 further labelled SNP sites from the same
+chromosome. Those sites lie outside the window, so the SNP margins can
+be checked on more labels than the few dozen inside the window. The
+window, the labels and the extra SNP sites are the package data objects
+`chr22Pileup`, `chr22Snps` and `chr22SnpSample`. Output files are
+written under [`tempdir()`](https://rdrr.io/r/base/tempfile.html).
 
 ## Installing and loading the package
 
@@ -71,11 +71,12 @@ BiocManager::install("BSgenome.Hsapiens.UCSC.hg38")
 
 [`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
 is the start of the analysis pipeline. It piles alignments over the
-contigs in the BAM header, or over intervals from a tab-separated file
-with columns `seqnames`, `start` and `end`. Each kept position is one
-table row: `position`, `reference`, `A`, `C`, `G` and `T`. The CSV is
-written in the same directory as the BAM file, and the path of that CSV
-is returned.
+contigs in the BAM header, over a `GRanges`, or over intervals from a
+tab-separated file with columns `seqnames`, `start` and `end`. `bamFile`
+may be a file name or a `BamFile`. The return value is a one-sample
+`RangedSummarizedExperiment`: assays `A`, `C`, `G` and `T`, and the
+reference base on the row ranges. Nothing is written to disk unless
+`file` or `postfix` is set.
 
 In the call below, `bamFile` is only a file name. `workDir` is the
 directory that contains that file. `gr = "SeqInfo"` means “use every
@@ -88,10 +89,10 @@ of 0. A typical experiment keeps the defaults of 20. `genome` is the
 reference genome used to fill the reference base: a BSgenome package
 name, a BSgenome object, or any named set of sequences. `threads = 1`
 keeps the pileup in the current R process. A larger value starts a PSOCK
-cluster, and that cluster needs this package to be installed. `postfix`
-is the text inserted before `.csv`. `coverage` is the minimum total of
-A, C, G and T. It is omitted here, so every piled position is kept. A
-positive number drops sites whose A+C+G+T sum is below that number.
+cluster, and that cluster needs this package to be installed. `coverage`
+is the minimum total of A, C, G and T. It is omitted here, so every
+piled position is kept. A positive number drops sites whose A+C+G+T sum
+is below that number. `file` would write the same counts to a CSV path.
 
 ``` r
 
@@ -111,18 +112,24 @@ reference <- Biostrings::DNAStringSet(vapply(
 ))
 names(reference) <- as.character(Seqinfo::seqnames(info))
 counted <- collectBasesPileup(
-    bamFile = "ex1.bam",
+    bamFile = Rsamtools::BamFile(file.path(workDir, "ex1.bam")),
     gr = "SeqInfo",
     canChr = FALSE,
     baseq = 0,
     mapq = 0,
     genome = reference,
     threads = 1,
-    postfix = "example",
     workDir = workDir
 )
 counted
-#> [1] "/tmp/RtmptWiNUf/pileup1dbe902ebdc/ex1.example.csv"
+#> class: RangedSummarizedExperiment 
+#> dim: 3136 1 
+#> metadata(0):
+#> assays(4): A C G T
+#> rownames(3136): seq1:1 seq1:10 ... seq2:998 seq2:999
+#> rowData names(1): reference
+#> colnames(1): ex1
+#> colData names(0):
 summarisePileup(counted)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
 #> 1       seq1    1569    NA         1       27           36       41        63
@@ -151,27 +158,26 @@ collectBasesPileup(
 )
 ```
 
-The following functions accept either the CSV path returned above, in
-`counted`, or a data.frame with the same six columns. Passing a BAM path
-to those functions is an error: the count table has to be built first.
+The following functions take that site table. A `data.frame` or a count
+file is read only by
+[`siteTable()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/siteTable.md).
+A `GRanges` is used for the regions passed to
+[`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
+and for SNP positions, not as another copy of the count table. Passing a
+BAM path to the later functions is an error: the count table has to be
+built first.
 
-## Frequency table
+## Site table
 
-The chromosome 22 window is a frequency table: one site per record, with
-the reference base and the counts of A, C, G and T. SNP labels are a
-second table with a `position` column.
+The chromosome 22 window is the site table `chr22Pileup`: one site per
+row, with the reference base and one assay each for A, C, G and T. SNP
+positions are the `GRanges` `chr22Snps`.
 
 ``` r
 
-pileupFile <- system.file(
-    "extdata", "chr22_pileup.txt",
-    package = "SNPSimulatoR"
-)
-snpFile <- system.file(
-    "extdata", "chr22_snp.txt",
-    package = "SNPSimulatoR"
-)
-summarisePileup(pileupFile, snpFile)
+data(chr22Pileup)
+data(chr22Snps)
+summarisePileup(chr22Pileup, chr22Snps)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
 #> 1      chr22   20000    71        10       12           17       24       118
 #>   alt_site_fraction
@@ -186,23 +192,23 @@ the SNP track is zero.
 
 ``` r
 
-plotSnpDensity(pileupFile, snpFile, maxBins = 400)
+plotSnpDensity(chr22Pileup, chr22Snps, maxBins = 400)
 ```
 
 ![](SNPSimulatoR_files/figure-html/density-1.png)
 
 [`dropUnsupportedSnps()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/dropUnsupportedSnps.md)
 removes labelled SNP positions that have no non-reference read, because
-those sites cannot support an ALT allele. The frequency table itself is
-unchanged. The returned table keeps the columns of the label file.
-`attr(kept, "n_dropped")` is the number of labels that were removed.
+those sites cannot support an ALT allele. The site table itself is
+unchanged. The return value is a `GRanges`. `metadata(kept)$n_dropped`
+is the number of labels that were removed.
 
 ``` r
 
-kept <- dropUnsupportedSnps(pileupFile, snpFile)
-attr(kept, "n_dropped")
+kept <- dropUnsupportedSnps(chr22Pileup, chr22Snps)
+S4Vectors::metadata(kept)$n_dropped
 #> [1] 18
-nrow(kept)
+length(kept)
 #> [1] 53
 ```
 
@@ -247,21 +253,21 @@ the three other bases sorted from largest to smallest.
 ``` r
 
 parametric <- fitSimulation(
-    pileupFile, kept,
+    chr22Pileup, kept,
     method = "parametric", laws = "gamma", verbose = FALSE
 )
 compared <- fitSimulation(
-    pileupFile, kept,
+    chr22Pileup, kept,
     method = "parametric",
     laws = c("gamma", "weibull", "lognormal", "poisson"),
     verbose = FALSE
 )
 empirical <- fitSimulation(
-    pileupFile, kept,
+    chr22Pileup, kept,
     method = "empirical", verbose = FALSE
 )
 bootstrap <- fitSimulation(
-    pileupFile, kept,
+    chr22Pileup, kept,
     method = "bootstrap", verbose = FALSE
 )
 parametric
@@ -338,7 +344,7 @@ laws are not fitted again. `xmax` is omitted, so the axis stops at the
 ``` r
 
 lawComparison <- compareLaws(
-    pileupFile, kept,
+    chr22Pileup, kept,
     laws = "all", group = "non_snp"
 )
 lawComparison[
@@ -358,7 +364,7 @@ lawComparison[
 ``` r
 
 plotLawFit(
-    pileupFile, kept,
+    chr22Pileup, kept,
     comparison = lawComparison,
     laws = c("nbinom", "gamma", "weibull"),
     group = "non_snp", channels = "x1"
@@ -377,7 +383,7 @@ rounded to an integer.
 ``` r
 
 plotChannelFit(
-    pileupFile, kept, parametric,
+    chr22Pileup, kept, parametric,
     group = "non_snp", n = 2000, seed = 4
 )
 ```
@@ -387,7 +393,7 @@ plotChannelFit(
 ``` r
 
 plotChannelFit(
-    pileupFile, kept, compared,
+    chr22Pileup, kept, compared,
     group = "non_snp", n = 2000, seed = 4
 )
 ```
@@ -395,13 +401,15 @@ plotChannelFit(
 ![](SNPSimulatoR_files/figure-html/channels-compared-1.png)
 
 The window keeps only a few dozen SNP labels, which is too few for a
-histogram. `chr22_snp_sample.txt` holds 2,000 other chromosome 22 sites
-from the same NA12878 pile-up. Each one is an HG001 single-nucleotide
-variant with at least one non-reference read, and none of them falls
-inside the window. The fit below keeps every non-SNP site of the window
-and adds these sites, together with the labels kept above, to the SNP
-class. `n = 2000` samples a simulated SNP set of about that size. The
-observed bars still use every labelled site.
+histogram. `chr22SnpSample` holds 2,000 other chromosome 22 sites from
+the same NA12878 pile-up. Each one is an HG001 single-nucleotide variant
+with at least one non-reference read, and none of them falls inside the
+window. The fit below keeps every non-SNP site of the window and adds
+these sites, together with the labels kept above, to the SNP class. The
+two site tables are row-bound with
+[`BiocGenerics::rbind()`](https://rdrr.io/pkg/BiocGenerics/man/cbind.html).
+`n = 2000` samples a simulated SNP set of about that size. The observed
+bars still use every labelled site.
 
 On the SNP panels, `x1` is the reference count. About a quarter of the
 labelled sites have no reference read. That share is printed on the
@@ -414,17 +422,11 @@ zero. A few observed non-zeros can be placed beside that bar.
 
 ``` r
 
-snpSample <- system.file(
-    "extdata", "chr22_snp_sample.txt",
-    package = "SNPSimulatoR"
-)
-windowCounts <- data.table::fread(pileupFile, data.table = FALSE)
-sampleCounts <- data.table::fread(snpSample, data.table = FALSE)
-countCols <- c("position", "reference", "A", "C", "G", "T")
-snpCounts <- rbind(windowCounts[, countCols], sampleCounts[, countCols])
-snpLabels <- data.frame(
-    position = c(kept$position, sampleCounts$position),
-    stringsAsFactors = FALSE
+data(chr22SnpSample)
+snpCounts <- BiocGenerics::rbind(chr22Pileup, chr22SnpSample)
+snpLabels <- c(
+    GenomicRanges::granges(kept),
+    GenomicRanges::granges(SummarizedExperiment::rowRanges(chr22SnpSample))
 )
 snpFit <- fitSimulation(
     snpCounts, snpLabels,
@@ -496,8 +498,9 @@ bars.
 
 [`simulateSites()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/simulateSites.md)
 samples new sites from any of the three fits. `nSnp` and `nNonSnp` are
-the class sizes. `seqname` and `start` are omitted, so positions are
-`chr22:1`, `chr22:2` and so on. `seed` fixes the shuffle and the
+the class sizes. `seqname` and `start` are omitted, so the sites lie on
+`chr22` from coordinate 1 upward. `data` is a site table and `target` is
+a `GRanges` of the simulated SNP sites. `seed` fixes the shuffle and the
 bootstrap or copula samples. The summary of the simulated table should
 follow the summary of the window the generator was fitted on.
 
@@ -509,9 +512,9 @@ simulated <- simulateSites(
 )
 summarisePileup(simulated$data, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22    1200   400        10       14           20       28       112
+#> 1      chr22    1200   400        10       14           20       30       100
 #>   alt_site_fraction
-#> 1         0.3583333
+#> 1         0.3491667
 ```
 
 ## Adding noise
@@ -541,13 +544,16 @@ small log-normal sigma and, separately, an additive sigma of 2.
 SUPPORTED_NOISE
 #> [1] "lognormal"    "normal_right" "poisson"      "gaussian"     "exponential"
 noisy <- addNoise(simulated$data, sigma = 0.05, type = "lognormal", seed = 11)
-range(as.matrix(noisy[, c("A", "C", "G", "T")]))
-#> [1]   0 117
+counts <- sapply(c("A", "C", "G", "T"), function(base) {
+    SummarizedExperiment::assay(noisy, base)[, 1L]
+})
+range(counts)
+#> [1]   0 100
 summarisePileup(noisy, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22    1200   400         9       14           20       29       117
+#> 1      chr22    1200   400         9       14           20    29.25       100
 #>   alt_site_fraction
-#> 1         0.3583333
+#> 1         0.3491667
 ```
 
 ``` r
@@ -590,18 +596,24 @@ learn.
 ``` r
 
 features <- extractFeatures(noisy)
-features$position <- noisy$position
-features$class <- ifelse(
-    features$position %in% simulated$target$position, "SNP", "non-SNP"
+noisyRanges <- SummarizedExperiment::rowRanges(noisy)
+features$position <- paste0(
+    GenomicRanges::seqnames(noisyRanges), ":",
+    GenomicRanges::start(noisyRanges)
 )
+snpAt <- paste0(
+    GenomicRanges::seqnames(simulated$target), ":",
+    GenomicRanges::start(simulated$target)
+)
+features$class <- ifelse(features$position %in% snpAt, "SNP", "non-SNP")
 head(features)
 #>   x_sum_norm total position   class
-#> 1 0.07142857    14  chr22:1 non-SNP
+#> 1 0.00000000    23  chr22:1 non-SNP
 #> 2 0.00000000    19  chr22:2 non-SNP
-#> 3 0.00000000    22  chr22:3 non-SNP
-#> 4 0.03333333    30  chr22:4     SNP
-#> 5 0.13333333    15  chr22:5     SNP
-#> 6 0.00000000    14  chr22:6 non-SNP
+#> 3 0.00000000    17  chr22:3 non-SNP
+#> 4 0.16666667    24  chr22:4     SNP
+#> 5 0.05882353    17  chr22:5     SNP
+#> 6 0.00000000    65  chr22:6 non-SNP
 ggplot2::ggplot(features, ggplot2::aes(x = x_sum_norm, fill = class)) +
     ggplot2::geom_histogram(position = "identity", alpha = 0.55, bins = 30) +
     ggplot2::theme_bw() +
@@ -658,12 +670,12 @@ trained <- trainCallers(
 )
 evaluateCallers(trained)
 #>         model  Accuracy Precision Recall        F1       MCC
-#> 1       rpart 0.9750000 0.9302326  1.000 0.9638554 0.9462287
-#> 2         SVM 0.9291667 0.9846154  0.800 0.8827586 0.8420018
-#> 3     log_reg 0.9500000 0.9250000  0.925 0.9250000 0.8875000
-#> 4 rand_forest 0.9750000 0.9302326  1.000 0.9638554 0.9462287
-#> 5     xgboost 0.9750000 0.9302326  1.000 0.9638554 0.9462287
-#> 6        nnet 0.9708333 0.9195402  1.000 0.9580838 0.9377155
+#> 1       rpart 0.9666667 0.9090909 1.0000 0.9523810 0.9293204
+#> 2         SVM 0.9500000 0.9857143 0.8625 0.9200000 0.8880391
+#> 3     log_reg 0.9708333 0.9294118 0.9875 0.9575758 0.9363825
+#> 4 rand_forest 0.9583333 0.9069767 0.9750 0.9397590 0.9093627
+#> 5     xgboost 0.9666667 0.9090909 1.0000 0.9523810 0.9293204
+#> 6        nnet 0.9666667 0.9090909 1.0000 0.9523810 0.9293204
 ```
 
 ``` r
@@ -717,8 +729,8 @@ chr22Caller
 #> Model: log_reg
 #> Features: x_sum_norm, total
 #> Threshold: 0.5
-chr22Scores <- callSites(pileupFile, chr22Caller, probability = TRUE)
-summary(chr22Scores$ML_Prediction)
+chr22Scores <- callSites(chr22Pileup, chr22Caller, probability = TRUE)
+summary(SummarizedExperiment::rowData(chr22Scores)$ML_Prediction)
 #>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
 #> 0.006637 0.006825 0.007320 0.025267 0.008301 1.000000
 ```
@@ -726,52 +738,73 @@ summary(chr22Scores$ML_Prediction)
 ## Calling and VCF
 
 [`callSites()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/callSites.md)
-computes a score for a frequency table with one stored model.
+computes a score for a site table with one stored model.
 `probability = FALSE`, the default, returns the class 0 or 1.
-`probability = TRUE` returns the SNP probability instead. `threshold` is
-omitted, so the cut stored in the model is used, which is 0.5. Here the
-chromosome 22 window is processed with the logistic regression trained
-on the simulated table. The first number below is the size of the call
-set at probability 0.5. The next two are how many of those calls were
-among the cleaned labels, and how many cleaned labels there were.
+`probability = TRUE` returns the SNP probability instead. The score is
+the rowData column `ML_Prediction`. `threshold` is omitted, so the cut
+stored in the model is used, which is 0.5. Here the chromosome 22 window
+is processed with the logistic regression trained on the simulated
+table. The first number below is the size of the call set at probability
+0.5. The next two are how many of those calls were among the cleaned
+labels, and how many cleaned labels there were.
 
 [`writeVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/writeVcf.md)
-records one VCFv4.0 record for each called site that has an alternative
-allele. The first argument is the call table. `outputVCF` is the file
-name, and `.vcf` is added when it is missing. `vcfDir` is the output
+builds a `CollapsedVCF` for each called site that has an alternative
+allele. `file` is omitted by default, so nothing is written. Passing a
+file name writes that object with
+[`VariantAnnotation::writeVcf()`](https://rdrr.io/pkg/VariantAnnotation/man/writeVcf-methods.html),
+and `.vcf` is added when it is missing. `vcfDir` is the output
 directory. An absolute path, such as
 [`tempdir()`](https://rdrr.io/r/base/tempfile.html), is used as given. A
 relative `vcfDir` is resolved inside `workDir`, and both default to the
 current directory when they are omitted. `score` is omitted, so the
 `ML_Prediction` column is copied into `QUAL`. `phred = FALSE`, the
 default, leaves that score unchanged, so the column stays a probability.
-`phred = TRUE` writes the Phred quality of the call,
-`-10 * log10(1 - p)`. A probability of 1 is written as 100. `INFO`
+`phred = TRUE` stores the Phred quality of the call,
+`-10 * log10(1 - p)`. A probability of 1 is stored as 100. `INFO`
 carries depth (`DP`), the total alternative support (`MMsum`) and the
 per-allele support (`MM`).
 
 ``` r
 
-scores <- callSites(pileupFile, trained$models$log_reg, probability = TRUE)
-called <- scores[scores$ML_Prediction >= 0.5, ]
+scores <- callSites(chr22Pileup, trained$models$log_reg, probability = TRUE)
+called <- scores[SummarizedExperiment::rowData(scores)$ML_Prediction >= 0.5, ]
 nrow(called)
-#> [1] 453
-sum(called$position %in% kept$position)
-#> [1] 49
-nrow(kept)
+#> [1] 539
+calledAt <- paste0(
+    GenomicRanges::seqnames(called), ":", GenomicRanges::start(called)
+)
+sum(calledAt %in% paste0(
+    GenomicRanges::seqnames(kept), ":", GenomicRanges::start(kept)
+))
+#> [1] 51
+length(kept)
 #> [1] 53
-vcf <- writeVcf(called, "chr22_log_reg", vcfDir = tempdir())
+vcfPath <- file.path(tempdir(), "chr22_log_reg.vcf")
+vcf <- writeVcf(called, vcfPath)
 vcf
-#> [1] "/tmp/RtmptWiNUf/chr22_log_reg.vcf"
-readLines(vcf, n = 8)
-#> [1] "##fileformat=VCFv4.0"                                                                                         
-#> [2] "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Read Depth\">"                                              
-#> [3] "##INFO=<ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative allele(-s)\">"
-#> [4] "##INFO=<ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\">"  
-#> [5] "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"                                                                
-#> [6] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.6694\t.\tDP=18;MMsum=1;MM=1"                                     
-#> [7] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t0.9766\t.\tDP=24;MMsum=2;MM=2"                                     
-#> [8] "chr22\t20455280\tchr22:20455280_G/A\tG\tA\t0.9896\t.\tDP=10;MMsum=1;MM=1"
+#> class: CollapsedVCF 
+#> dim: 497 0 
+#> rowRanges(vcf):
+#>   GRanges with 4 metadata columns: REF, ALT, QUAL, FILTER
+#> info(vcf):
+#>   DataFrame with 3 columns: DP, MMsum, MM
+#> info(header(vcf)):
+#>          Number Type    Description                                           
+#>    DP    1      Integer Read depth                                            
+#>    MMsum 1      Integer Number of supporting reads for alternative alleles    
+#>    MM    A      Integer Number of supporting reads for each alternative allele
+#> geno(vcf):
+#>   List of length 0:
+readLines(vcfPath, n = 8)
+#> [1] "##fileDate=20261205"                                                                                        
+#> [2] "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Read depth\">"                                            
+#> [3] "##INFO=<ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative alleles\">" 
+#> [4] "##INFO=<ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\">"
+#> [5] "##contig=<ID=chr22>"                                                                                        
+#> [6] "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"                                                              
+#> [7] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.8206\t.\tDP=18;MMsum=1;MM=1"                                   
+#> [8] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t0.9946\t.\tDP=24;MMsum=2;MM=2"
 ```
 
 [`saveModel()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/saveModel.md)
@@ -810,7 +843,7 @@ loaded
 #> Model: nnet
 #> Features: x_sum_norm, total
 #> Threshold: 0.5
-#> Parameters: size=4, decay=0.01
+#> Parameters: size=2, decay=0.01
 ```
 
 ## Citation
@@ -953,26 +986,52 @@ sessionInfo()
 #> [1] SNPSimulatoR_0.99.0 BiocStyle_2.40.0   
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] sass_0.5.0           generics_0.1.4       bitops_1.1-0        
-#>  [4] lattice_0.23-1       pROC_1.19.1          digest_0.6.39       
-#>  [7] RColorBrewer_1.1-3   evaluate_1.0.5       grid_4.6.2          
-#> [10] bookdown_0.48        fastmap_1.2.0        xgboost_3.2.1.1     
-#> [13] jsonlite_2.0.0       Matrix_1.7-6         nnet_7.3-21         
-#> [16] LiblineaR_2.50-2     BiocManager_1.30.27  scales_1.4.0        
-#> [19] Biostrings_2.80.2    codetools_0.2-20     textshaping_1.1.0   
-#> [22] jquerylib_0.1.4      cli_3.6.6            rlang_1.3.0         
-#> [25] crayon_1.5.3         XVector_0.52.0       withr_3.0.3         
-#> [28] cachem_1.1.0         yaml_2.3.12          otel_0.3.0          
-#> [31] tools_4.6.2          parallel_4.6.2       BiocParallel_1.46.0 
-#> [34] ggplot2_4.0.5        Rsamtools_2.28.0     BiocGenerics_0.58.1 
-#> [37] vctrs_0.7.3          R6_2.6.1             rpart_4.1.27        
-#> [40] stats4_4.6.2         lifecycle_1.0.5      Seqinfo_1.2.0       
-#> [43] randomForest_4.7-1.2 S4Vectors_0.50.3     fs_2.1.0            
-#> [46] IRanges_2.46.0       MASS_7.3-66          ragg_1.5.2          
-#> [49] desc_1.4.3           gtable_0.3.6         pkgdown_2.2.1       
-#> [52] RcppParallel_6.2.1   bslib_0.12.0         glue_1.8.1          
-#> [55] data.table_1.18.6.1  Rcpp_1.1.2           systemfonts_1.3.5   
-#> [58] xfun_0.63            GenomicRanges_1.64.0 knitr_1.52          
-#> [61] farver_2.1.2         htmltools_0.5.9      labeling_0.4.3      
-#> [64] rmarkdown_2.32       compiler_4.6.2       S7_1.0.0
+#>  [1] farver_2.1.2                blob_1.3.0                 
+#>  [3] Biostrings_2.80.2           S7_1.0.0                   
+#>  [5] bitops_1.1-0                RCurl_1.98-1.20            
+#>  [7] fastmap_1.2.0               VariantAnnotation_1.58.0   
+#>  [9] GenomicAlignments_1.48.0    pROC_1.19.1                
+#> [11] XML_3.99-0.25               digest_0.6.39              
+#> [13] rpart_4.1.27                lifecycle_1.0.5            
+#> [15] KEGGREST_1.52.2             RSQLite_3.54.1             
+#> [17] compiler_4.6.2              rlang_1.3.0                
+#> [19] sass_0.5.0                  tools_4.6.2                
+#> [21] yaml_2.3.12                 data.table_1.18.6.1        
+#> [23] rtracklayer_1.72.0          knitr_1.52                 
+#> [25] S4Arrays_1.12.1             labeling_0.4.3             
+#> [27] curl_8.2.0                  bit_4.6.0                  
+#> [29] xgboost_3.2.1.1             DelayedArray_0.38.2        
+#> [31] LiblineaR_2.50-2            RColorBrewer_1.1-3         
+#> [33] abind_1.4-8                 BiocParallel_1.46.0        
+#> [35] withr_3.0.3                 BiocGenerics_0.58.1        
+#> [37] desc_1.4.3                  nnet_7.3-21                
+#> [39] grid_4.6.2                  stats4_4.6.2               
+#> [41] ggplot2_4.0.5               scales_1.4.0               
+#> [43] MASS_7.3-66                 SummarizedExperiment_1.42.0
+#> [45] cli_3.6.6                   rmarkdown_2.32             
+#> [47] crayon_1.5.3                ragg_1.5.2                 
+#> [49] generics_0.1.4              otel_0.3.0                 
+#> [51] RcppParallel_6.2.1          rjson_0.2.23               
+#> [53] httr_1.4.9                  DBI_1.4.0                  
+#> [55] cachem_1.1.0                parallel_4.6.2             
+#> [57] AnnotationDbi_1.74.0        restfulr_0.0.17            
+#> [59] BiocManager_1.30.27         XVector_0.52.0             
+#> [61] matrixStats_1.5.0           vctrs_0.7.3                
+#> [63] Matrix_1.7-6                jsonlite_2.0.0             
+#> [65] bookdown_0.48               IRanges_2.46.0             
+#> [67] S4Vectors_0.50.3            bit64_4.8.6                
+#> [69] systemfonts_1.3.5           GenomicFeatures_1.64.0     
+#> [71] jquerylib_0.1.4             glue_1.8.1                 
+#> [73] pkgdown_2.2.1               codetools_0.2-20           
+#> [75] gtable_0.3.6                BiocIO_1.22.0              
+#> [77] GenomicRanges_1.64.0        htmltools_0.5.9            
+#> [79] Seqinfo_1.2.0               randomForest_4.7-1.2       
+#> [81] BSgenome_1.80.0             R6_2.6.1                   
+#> [83] textshaping_1.1.0           evaluate_1.0.5             
+#> [85] lattice_0.23-1              Biobase_2.72.0             
+#> [87] cigarillo_1.2.1             png_0.1-9                  
+#> [89] Rsamtools_2.28.0            memoise_2.0.1              
+#> [91] bslib_0.12.0                Rcpp_1.1.2                 
+#> [93] SparseArray_1.12.3          xfun_0.63                  
+#> [95] fs_2.1.0                    MatrixGenerics_1.24.0
 ```

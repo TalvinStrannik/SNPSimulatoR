@@ -5,7 +5,15 @@ Simulate SNP and non-SNP nucleotide counts from a fitted generator.
 ## Usage
 
 ``` r
-simulateSites(fit, nSnp, nNonSnp, seqname = "chr22", start = 1L, seed = NULL)
+simulateSites(
+  fit,
+  nSnp,
+  nNonSnp,
+  seqname = "chr22",
+  start = 1L,
+  seed = NULL,
+  threads = 1L
+)
 ```
 
 ## Arguments
@@ -24,7 +32,7 @@ simulateSites(fit, nSnp, nNonSnp, seqname = "chr22", start = 1L, seed = NULL)
 
 - seqname:
 
-  Chromosome name used in `position`. Default is `chr22`
+  Chromosome name of the simulated sites. Default is `chr22`
 
 - start:
 
@@ -35,16 +43,22 @@ simulateSites(fit, nSnp, nNonSnp, seqname = "chr22", start = 1L, seed = NULL)
   An optional seed for the random number generator. `NULL` does not
   reset the generator
 
+- threads:
+
+  Workers used by the copula sampler. Default is 1. The bootstrap
+  generator does not use them. The same seed can still draw different
+  sites when `threads` changes
+
 ## Value
 
-A list with `data`, the frequency table, and `target`, the SNP positions
+A list with `data`, a `RangedSummarizedExperiment`, and `target`, a
+`GRanges` of the SNP sites
 
 ## Details
 
 SNP sites and non-SNP sites are sampled separately and then shuffled.
-Positions are written as `seqname:coordinate` starting at `start`. The
-returned `target` table lists the simulated SNP positions, and `data` is
-the frequency table.
+Positions start at `start` on `seqname`. `data` is a site table and
+`target` is a `GRanges` of the simulated SNP sites.
 
 ## Examples
 
@@ -60,33 +74,32 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:15],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 fit <- fitSimulation(
     sites, labels,
     method = "bootstrap", verbose = FALSE
 )
 simulateSites(fit, nSnp = 4, nNonSnp = 6, seed = 2)
 #> $data
-#>    position reference  A  C G T
-#> 1   chr22:1         A 13 13 0 0
-#> 2   chr22:2         A 22  9 0 0
-#> 3   chr22:3         A 35  0 0 0
-#> 4   chr22:4         A 21 14 0 0
-#> 5   chr22:5         A 35  3 0 0
-#> 6   chr22:6         A 27  0 0 0
-#> 7   chr22:7         A 35  0 0 0
-#> 8   chr22:8         A 32  1 0 0
-#> 9   chr22:9         A 22  9 0 0
-#> 10 chr22:10         A 28  1 0 0
+#> class: RangedSummarizedExperiment 
+#> dim: 10 1 
+#> metadata(0):
+#> assays(4): A C G T
+#> rownames(10): chr22:1 chr22:2 ... chr22:9 chr22:10
+#> rowData names(1): reference
+#> colnames(1): simulated
+#> colData names(0):
 #> 
 #> $target
-#>   position
-#> 1  chr22:1
-#> 2  chr22:2
-#> 3  chr22:4
-#> 4  chr22:9
+#> GRanges object with 4 ranges and 0 metadata columns:
+#>       seqnames    ranges strand
+#>          <Rle> <IRanges>  <Rle>
+#>   [1]    chr22         1      *
+#>   [2]    chr22         2      *
+#>   [3]    chr22         4      *
+#>   [4]    chr22         9      *
+#>   -------
+#>   seqinfo: 1 sequence from an unspecified genome; no seqlengths
 #> 
 ```

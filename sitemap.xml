@@ -15,6 +15,9 @@
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/addNoise.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/callSites.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Callers.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Pileup.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22SnpSample.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Snps.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/compareLaws.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/dropUnsupportedSnps.html</loc></url>
@@ -33,6 +36,7 @@
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/plotSnpDensity.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/saveModel.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/simulateSites.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/siteTable.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/summarisePileup.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/trainCallers.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/writeVcf.html</loc></url>

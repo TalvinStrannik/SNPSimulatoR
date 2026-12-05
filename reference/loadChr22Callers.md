@@ -31,16 +31,15 @@ to `callSites`.
 
 ``` r
 model <- loadChr22Callers("log_reg")
-pileup <- system.file(
-    "extdata", "chr22_pileup.txt",
-    package = "SNPSimulatoR"
-)
-head(callSites(pileup, model, probability = TRUE))
-#>         position reference  A  C  G  T ML_Prediction
-#> 1 chr22:20454899         A 10  0  0  0   0.006636926
-#> 2 chr22:20454900         G  0  0 10  0   0.006636926
-#> 3 chr22:20454901         T  0  0  0 10   0.006636926
-#> 4 chr22:20454902         G  0  0 10  0   0.006636926
-#> 5 chr22:20454903         A 10  0  0  0   0.006636926
-#> 6 chr22:20454904         C  0 11  0  0   0.006730447
+data(chr22Pileup, package = "SNPSimulatoR")
+head(callSites(chr22Pileup, model, probability = TRUE))
+#> class: RangedSummarizedExperiment 
+#> dim: 6 1 
+#> metadata(0):
+#> assays(4): A C G T
+#> rownames(6): chr22:20454899 chr22:20454900 ... chr22:20454903
+#>   chr22:20454904
+#> rowData names(2): reference ML_Prediction
+#> colnames(1): NA12878
+#> colData names(0):
 ```

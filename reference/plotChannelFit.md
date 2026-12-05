@@ -21,12 +21,12 @@ plotChannelFit(
 
 - data:
 
-  A frequency table, or a file path to one
+  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  or `callSites`
 
 - target:
 
-  SNP labels as a data.frame, or a file path to a table, with a
-  `position` column
+  SNP positions as a `GRanges`
 
 - fit:
 
@@ -88,10 +88,8 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:15],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 fit <- fitSimulation(sites, labels, minPositive = 5, verbose = FALSE)
 plotChannelFit(sites, labels, fit, n = 40, seed = 2)
 ```

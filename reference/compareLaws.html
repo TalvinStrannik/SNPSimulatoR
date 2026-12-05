@@ -48,7 +48,8 @@ information criterion.</p>
 <span>  laws <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"both"</span>, <span class="st">"snp"</span>, <span class="st">"non_snp"</span><span class="op">)</span>,</span>
 <span>  minPositive <span class="op">=</span> <span class="fl">30L</span>,</span>
-<span>  lower <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  lower <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  threads <span class="op">=</span> <span class="fl">1L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -57,12 +58,11 @@ information criterion.</p>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A frequency table, or a file path to one</p></dd>
+<dd><p>A site table from <code>siteTable</code>, <code>collectBasesPileup</code>, <code>simulateSites</code> or <code>callSites</code></p></dd>
 
 
 <dt id="arg-target">target<a class="anchor" aria-label="anchor" href="#arg-target"></a></dt>
-<dd><p>SNP labels as a data.frame, or a file path to a table, with
-a <code>position</code> column</p></dd>
+<dd><p>SNP positions as a <code>GRanges</code></p></dd>
 
 
 <dt id="arg-laws">laws<a class="anchor" aria-label="anchor" href="#arg-laws"></a></dt>
@@ -82,6 +82,11 @@ is fitted. Default is 30</p></dd>
 <dt id="arg-lower">lower<a class="anchor" aria-label="anchor" href="#arg-lower"></a></dt>
 <dd><p>Smallest total coverage kept in the sample. <code>NULL</code>
 detects a floor, and <code>0</code> turns truncation off</p></dd>
+
+
+<dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
+<dd><p>Workers used while the four channels are extracted.
+Default is 1</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -123,10 +128,8 @@ every law of a channel, and it is separate from the AIC.</p>
 <span class="r-in"><span>    T <span class="op">=</span> <span class="fl">0L</span>,</span></span>
 <span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    position <span class="op">=</span> <span class="va">sites</span><span class="op">$</span><span class="va">position</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="siteTable.html">siteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu">rowRanges</span><span class="op">(</span><span class="va">sites</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">compareLaws</span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="va">sites</span>, <span class="va">labels</span>,</span></span>
 <span class="r-in"><span>    laws <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gamma"</span>, <span class="st">"poisson"</span><span class="op">)</span>,</span></span>

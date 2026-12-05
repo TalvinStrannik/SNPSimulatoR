@@ -7,10 +7,9 @@
 plotSnpDensity(data, target = NULL, maxBins = 2000L)
 }
 \arguments{
-\item{data}{A frequency table, or a file path to one}
+\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
-\item{target}{Optional SNP labels as a data.frame, or a file path to a
-table}
+\item{target}{Optional SNP positions as a \code{GRanges}}
 
 \item{maxBins}{Maximum number of bins on one chromosome. Default is 2000}
 }
@@ -37,6 +36,9 @@ sites <- data.frame(
     T = c(0L, 0L, 1L),
     stringsAsFactors = FALSE
 )
-labels <- data.frame(position = "chr1:5000", stringsAsFactors = FALSE)
+sites <- siteTable(sites)
+labels <- GenomicRanges::GRanges(
+    "chr1", IRanges::IRanges(5000L, width = 1L)
+)
 plotSnpDensity(sites, labels, maxBins = 5)
 }

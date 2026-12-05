@@ -16,10 +16,9 @@ fitSimulation(
 )
 }
 \arguments{
-\item{data}{A frequency table, or a file path to one}
+\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
-\item{target}{SNP labels as a data.frame, or a file path to a table, with
-a \code{position} column}
+\item{target}{SNP positions as a \code{GRanges}}
 
 \item{method}{\code{parametric}, \code{empirical} or \code{bootstrap}}
 
@@ -83,9 +82,7 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:15],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 fitSimulation(sites, labels, minPositive = 5, verbose = FALSE)
 }

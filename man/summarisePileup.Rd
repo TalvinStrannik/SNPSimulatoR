@@ -7,12 +7,11 @@
 summarisePileup(data, target = NULL)
 }
 \arguments{
-\item{data}{A frequency table, or a file path to one. Columns are
-\code{position}, \code{reference}, \code{A}, \code{C}, \code{G} and
-\code{T}. \code{position} has the form \code{chrZ:coordinate}}
+\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup},
+\code{simulateSites} or \code{callSites}}
 
-\item{target}{Optional SNP labels as a data.frame, or a file path to a
-table, with a \code{position} column. \code{NULL} skips the SNP count}
+\item{target}{Optional SNP positions as a \code{GRanges}. \code{NULL}
+skips the SNP count}
 }
 \value{
 A data.frame with one row per chromosome. Columns are
@@ -29,7 +28,8 @@ The summary reports, for each chromosome, the number of sites, depth
 quantiles and the fraction of sites that carry at least one non-reference
 read. Pass \code{target} to also count labelled SNP positions.
 \code{n_snp} is \code{NA} when \code{target} is missing.
-Pass a frequency table or its file path. Build that table from a BAM
+Pass a site table from \code{siteTable}, \code{collectBasesPileup},
+\code{simulateSites} or \code{callSites}. Build that table from a BAM
 file with \code{collectBasesPileup}.
 }
 \examples{
@@ -42,5 +42,5 @@ sites <- data.frame(
     T = c(0L, 2L, 8L),
     stringsAsFactors = FALSE
 )
-summarisePileup(sites)
+summarisePileup(siteTable(sites))
 }

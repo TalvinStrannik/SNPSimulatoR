@@ -7,7 +7,7 @@
 extractFeatures(data, threads = 1L)
 }
 \arguments{
-\item{data}{A frequency table, or a file path to one}
+\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{threads}{Workers for the count. Default is 1}
 }
@@ -23,7 +23,8 @@ training and calling.
 \code{total} is the sum of the A, C, G and T nucleotide counts.
 \code{x_sum_norm} is the share of those counts that do not match the
 reference base. A site with no reads has \code{NA} for the fraction.
-Pass a frequency table or its file path. Build that table from a BAM
+Pass a site table from \code{siteTable}, \code{collectBasesPileup},
+\code{simulateSites} or \code{callSites}. Build that table from a BAM
 file with \code{collectBasesPileup}.
 \code{threads} is the number of RcppParallel workers. The default is 1,
 which keeps examples and the build system on a single core.
@@ -38,5 +39,5 @@ sites <- data.frame(
     T = c(0L, 0L),
     stringsAsFactors = FALSE
 )
-extractFeatures(sites)
+extractFeatures(siteTable(sites))
 }

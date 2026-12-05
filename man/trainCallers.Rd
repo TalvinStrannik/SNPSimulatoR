@@ -17,9 +17,9 @@ trainCallers(
 )
 }
 \arguments{
-\item{data}{A frequency table, or a file path to one}
+\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
-\item{target}{SNP labels as a data.frame, or a file path to a table}
+\item{target}{SNP positions as a \code{GRanges}}
 
 \item{models}{Character vector of model names. Default is every supported
 model}
@@ -73,9 +73,7 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:20],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 trainCallers(sites, labels, models = "rpart", tune = FALSE, verbose = FALSE)
 }

@@ -2,11 +2,11 @@
 % Please edit documentation in R/calling.R
 \name{writeVcf}
 \alias{writeVcf}
-\title{Write scored sites to a VCF file}
+\title{Write scored sites to a VCF object}
 \usage{
 writeVcf(
   calls,
-  outputVCF,
+  file = NULL,
   vcfDir = NULL,
   workDir = NULL,
   score = "ML_Prediction",
@@ -14,13 +14,16 @@ writeVcf(
 )
 }
 \arguments{
-\item{calls}{A call table from \code{callSites}, or a file path to one}
+\item{calls}{A site table from \code{callSites}. The score is a column of
+the row data}
 
-\item{outputVCF}{File name. \code{.vcf} is added when it is missing}
+\item{file}{File name or path. \code{NULL}, the default, does not write
+a file}
 
-\item{vcfDir}{Directory for the file. \code{NULL} uses \code{workDir}}
+\item{vcfDir}{Directory for a relative \code{file}. \code{NULL} uses
+\code{workDir}}
 
-\item{workDir}{Working directory. \code{NULL} uses the current directory
+\item{workDir}{Working directory. \code{NULL} uses the current directory.
 A relative \code{vcfDir} is resolved inside it}
 
 \item{score}{Name of the column copied into \code{QUAL}. Default is
@@ -30,11 +33,10 @@ A relative \code{vcfDir} is resolved inside it}
 If \code{FALSE}, copy the score as it is. Default is \code{FALSE}}
 }
 \value{
-The file path of the written VCF file. The value is invisible, so
-assign it or pass it to \code{print} to see the path
+A \code{CollapsedVCF}
 }
 \description{
-Write sites that carry an alternative allele to a VCFv4.0 file.
+Build a \code{CollapsedVCF} for sites that carry an alternative allele.
 }
 \details{
 Each site with at least one non-reference read becomes one record.
@@ -45,6 +47,10 @@ the Phred quality of the call, \eqn{-10 \log_{10}(1 - p)}. A score of 1,
 and any score whose complement is below \code{1e-10}, is written as 100.
 \code{INFO} carries \code{DP}, \code{MMsum} and \code{MM}. Sites with no
 alternative reads are skipped, because a VCF record needs an ALT allele.
+
+\code{file = NULL} returns the object and does not write a file. A file
+name is resolved in \code{vcfDir}, and \code{.vcf} is added when it is
+missing. An absolute \code{file} is used as given.
 }
 \examples{
 calls <- data.frame(
@@ -57,5 +63,5 @@ calls <- data.frame(
     ML_Prediction = c(0.9, 0.2),
     stringsAsFactors = FALSE
 )
-writeVcf(calls, "example", vcfDir = tempdir())
+writeVcf(siteTable(calls), "example", vcfDir = tempdir())
 }

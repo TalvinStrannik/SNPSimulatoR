@@ -29,9 +29,8 @@ utils::globalVariables(c(
 #' labelled SNP positions per kilobase. Without \code{target} that track is
 #' zero. \code{maxBins} is the maximum number of bins on one chromosome.
 #'
-#' @param data A frequency table, or a file path to one
-#' @param target Optional SNP labels as a data.frame, or a file path to a
-#'     table
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param target Optional SNP positions as a \code{GRanges}
 #' @param maxBins Maximum number of bins on one chromosome. Default is 2000
 #' @return A ggplot object with one column per chromosome and two rows,
 #'     mean depth and SNP density
@@ -45,7 +44,10 @@ utils::globalVariables(c(
 #'     T = c(0L, 0L, 1L),
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(position = "chr1:5000", stringsAsFactors = FALSE)
+#' sites <- siteTable(sites)
+#' labels <- GenomicRanges::GRanges(
+#'     "chr1", IRanges::IRanges(5000L, width = 1L)
+#' )
 #' plotSnpDensity(sites, labels, maxBins = 5)
 #' @export
 plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
@@ -295,9 +297,8 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
 #' rest, that share is printed on the panel and the bar is left off, so the
 #' positive counts keep their height.
 #'
-#' @param data A frequency table, or a file path to one
-#' @param target SNP labels as a data.frame, or a file path to a table, with
-#'     a \code{position} column
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param target SNP positions as a \code{GRanges}
 #' @param fit An \code{SNPSimFit} from \code{fitSimulation}
 #' @param group \code{snp} or \code{non_snp}. Default is \code{snp}
 #' @param n Number of sites sampled from the fit. \code{NULL} uses the
@@ -321,10 +322,8 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(
-#'     position = sites$position[1:15],
-#'     stringsAsFactors = FALSE
-#' )
+#' sites <- siteTable(sites)
+#' labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 #' fit <- fitSimulation(sites, labels, minPositive = 5, verbose = FALSE)
 #' plotChannelFit(sites, labels, fit, n = 40, seed = 2)
 #' @export
@@ -357,7 +356,7 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
     } else {
         simulateSites(fit, nSnp = 0L, nNonSnp = n, seed = seed)
     }
-    counted <- .channelFractions(observed, drawn$data)
+    counted <- .channelFractions(observed, .readPileup(drawn$data))
     shown <- .displayChannelCounts(counted$counts, counted$long, xmax)
     .channelFitPlot(shown, group)
 }
@@ -620,9 +619,8 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
 #' and left off the panel, because every law of a channel has that same zero
 #' mass and the Akaike information criterion compares the positive counts.
 #'
-#' @param data A frequency table, or a file path to one
-#' @param target SNP labels as a data.frame, or a file path to a table, with
-#'     a \code{position} column
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param target SNP positions as a \code{GRanges}
 #' @param laws Positive-count laws to plot. Default is \code{"all"}. Names
 #'     that are absent from \code{comparison} are skipped
 #' @param group \code{snp} or \code{non_snp}. Default is \code{non_snp}
@@ -649,10 +647,8 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(
-#'     position = sites$position[1:15],
-#'     stringsAsFactors = FALSE
-#' )
+#' sites <- siteTable(sites)
+#' labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 #' plotLawFit(
 #'     sites, labels,
 #'     laws = c("gamma", "poisson"),
@@ -709,7 +705,7 @@ plotLawFit <- function(data, target, laws = "all",
 #' \code{seed} is reused for every model. See \code{addNoise} for the
 #' definition of each model.
 #'
-#' @param data A frequency table, or a file path to one
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param sigma A numeric vector of length 1 or 4. It sets the non-negative
 #'     noise level. Default is 0.1
 #' @param types Noise models to plot. Default is every name in
@@ -730,7 +726,7 @@ plotLawFit <- function(data, target, laws = "all",
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' plotNoise(sites, sigma = 1, n = 20, seed = 1)
+#' plotNoise(siteTable(sites), sigma = 1, n = 20, seed = 1)
 #' @export
 plotNoise <- function(data, sigma = 0.1, types = SUPPORTED_NOISE,
     column = c("A", "C", "G", "T"),
@@ -746,25 +742,26 @@ plotNoise <- function(data, sigma = 0.1, types = SUPPORTED_NOISE,
             ". Choose from: ", paste(SUPPORTED_NOISE, collapse = ", ")
         )
     }
-    data <- .readPileup(data)
+    .readPileup(data)
     if (!is.null(n)) {
         if (!is.numeric(n) || length(n) != 1L || !is.finite(n) || n < 1) {
             stop("n must be a positive number or NULL")
         }
         if (nrow(data) > n) {
-            data <- data[seq_len(as.integer(n)), , drop = FALSE]
+            data <- data[seq_len(as.integer(n)), ]
         }
     }
+    original <- SummarizedExperiment::assay(data, column)[, 1L]
     pieces <- list(data.frame(
         type = "original",
-        value = data[[column]],
+        value = original,
         stringsAsFactors = FALSE
     ))
     for (kind in types) {
         noisy <- addNoise(data, sigma = sigma, type = kind, seed = seed)
         pieces[[length(pieces) + 1L]] <- data.frame(
             type = kind,
-            value = noisy[[column]],
+            value = SummarizedExperiment::assay(noisy, column)[, 1L],
             stringsAsFactors = FALSE
         )
     }

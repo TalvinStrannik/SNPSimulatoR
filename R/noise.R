@@ -33,7 +33,7 @@
 
 #' Add noise to nucleotide counts
 #'
-#' Add random noise to the A, C, G and T counts of a frequency table.
+#' Add random noise to the A, C, G and T counts of a site table.
 #'
 #' @details
 #' \code{sigma} is the noise parameter. Its meaning depends on the model.
@@ -62,14 +62,14 @@
 #' nucleotides, in that order. A \code{sigma} of 0 leaves that column
 #' unchanged.
 #'
-#' @param data A frequency table, or a file path to one
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param sigma A numeric vector of length 1 or 4. It sets the non-negative
 #'     noise level. Default is 0.1
 #' @param type The noise model. One name from \code{SUPPORTED_NOISE}.
 #'     Default is \code{lognormal}
 #' @param seed An optional seed for the random number generator. \code{NULL}
 #'     does not reset the generator
-#' @return The same frequency table, with noisy nucleotide counts added
+#' @return A site table with the same ranges and noisy nucleotide counts
 #' @examples
 #' sites <- data.frame(
 #'     position = c("chr1:1", "chr1:2"),
@@ -80,8 +80,8 @@
 #'     T = c(0L, 0L),
 #'     stringsAsFactors = FALSE
 #' )
-#' addNoise(sites, sigma = 0)
-#' addNoise(sites, sigma = 1, type = "poisson", seed = 1)
+#' addNoise(siteTable(sites), sigma = 0)
+#' addNoise(siteTable(sites), sigma = 1, type = "poisson", seed = 1)
 #' @export
 addNoise <- function(data,
     sigma = 0.1,
@@ -91,6 +91,7 @@ addNoise <- function(data,
     ),
     seed = NULL) {
     type <- match.arg(type)
+    sample <- .sampleName(data)
     data <- .readPileup(data)
     if (!is.numeric(sigma) || any(!is.finite(sigma)) || any(sigma < 0)) {
         stop("sigma must contain non-negative finite numbers")
@@ -101,7 +102,7 @@ addNoise <- function(data,
     if (length(sigma) != 4L) {
         stop("sigma must have length 1 or 4")
     }
-    .withOptionalSeed(seed, {
+    noisy <- .withOptionalSeed(seed, {
         n <- nrow(data)
         for (i in seq_along(BASES)) {
             level <- sigma[[i]]
@@ -132,4 +133,5 @@ addNoise <- function(data,
         }
         data
     })
+    .asSites(noisy, sample = sample)
 }

@@ -85,10 +85,8 @@ utils::globalVariables(c("fpr", "tpr", "model"))
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(
-#'     position = sites$position[1:20],
-#'     stringsAsFactors = FALSE
-#' )
+#' sites <- siteTable(sites)
+#' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,
 #'     models = "log_reg", tune = FALSE, verbose = FALSE
@@ -143,10 +141,8 @@ evaluateCallers <- function(trained, metrics = SUPPORTED_ACCURACY_METRICS) {
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(
-#'     position = sites$position[1:20],
-#'     stringsAsFactors = FALSE
-#' )
+#' sites <- siteTable(sites)
+#' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,
 #'     models = "log_reg", tune = FALSE, verbose = FALSE
@@ -223,10 +219,8 @@ plotRoc <- function(trained) {
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(
-#'     position = sites$position[1:20],
-#'     stringsAsFactors = FALSE
-#' )
+#' sites <- siteTable(sites)
+#' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,
 #'     models = "log_reg", tune = FALSE, verbose = FALSE

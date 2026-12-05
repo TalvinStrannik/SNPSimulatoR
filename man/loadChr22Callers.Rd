@@ -24,9 +24,6 @@ Pass the result to \code{callSites}.
 }
 \examples{
 model <- loadChr22Callers("log_reg")
-pileup <- system.file(
-    "extdata", "chr22_pileup.txt",
-    package = "SNPSimulatoR"
-)
-head(callSites(pileup, model, probability = TRUE))
+data(chr22Pileup, package = "SNPSimulatoR")
+head(callSites(chr22Pileup, model, probability = TRUE))
 }

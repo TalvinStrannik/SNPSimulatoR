@@ -1,4 +1,4 @@
-test_that("collectBasesPileup writes A C G T counts from a BAM file", {
+test_that("collectBasesPileup returns base assays and can write a CSV", {
     bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
     skip_if(!nzchar(bam))
     workDir <- tempfile("pileup")
@@ -8,31 +8,50 @@ test_that("collectBasesPileup writes A C G T counts from a BAM file", {
         file.path(workDir, c("ex1.bam", "ex1.bam.bai"))
     )
     bamPath <- file.path(workDir, "ex1.bam")
-    info <- Rsamtools::seqinfo(Rsamtools::BamFile(bamPath))
+    link <- Rsamtools::BamFile(bamPath)
+    info <- Rsamtools::seqinfo(link)
     ref <- Biostrings::DNAStringSet(vapply(
         Seqinfo::seqlengths(info),
         function(n) paste(rep("A", n), collapse = ""),
         character(1)
     ))
     names(ref) <- as.character(Seqinfo::seqnames(info))
-    csv <- collectBasesPileup(
-        bamFile = "ex1.bam",
+    regions <- GenomicRanges::GRanges(
+        seqnames = Seqinfo::seqnames(info),
+        ranges = IRanges::IRanges(1, Seqinfo::seqlengths(info))
+    )
+    sites <- collectBasesPileup(
+        bamFile = link,
+        gr = regions,
+        canChr = FALSE,
+        baseq = 0,
+        mapq = 0,
+        genome = ref,
+        threads = 1,
+        workDir = workDir
+    )
+    expect_s4_class(sites, "RangedSummarizedExperiment")
+    expect_equal(SummarizedExperiment::assayNames(sites), c("A", "C", "G", "T"))
+    expect_equal(colnames(sites), "ex1")
+    expect_gt(nrow(sites), 0)
+    expect_true(all(as.character(SummarizedExperiment::rowData(sites)$reference) == "A"))
+    expect_false(file.exists(sub("\\.bam$", ".PileupResults.csv", bamPath)))
+    csv <- file.path(workDir, "counts.csv")
+    written <- collectBasesPileup(
+        bamFile = bamPath,
         gr = "SeqInfo",
         canChr = FALSE,
         baseq = 0,
         mapq = 0,
         genome = ref,
         threads = 1,
-        postfix = "example",
+        file = csv,
         workDir = workDir
     )
     expect_true(file.exists(csv))
-    counts <- data.table::fread(csv, data.table = FALSE)
-    expect_true(all(PILEUP_COLUMNS %in% colnames(counts)))
-    expect_gt(nrow(counts), 0)
-    expect_true(all(counts$reference == "A"))
-    summary <- summarisePileup(csv)
-    expect_equal(sum(summary$n_sites), nrow(counts))
+    expect_equal(nrow(written), nrow(sites))
+    summary <- summarisePileup(sites)
+    expect_equal(sum(summary$n_sites), nrow(sites))
     expect_error(
         collectBasesPileup(
             bamFile = "ex1.bam",

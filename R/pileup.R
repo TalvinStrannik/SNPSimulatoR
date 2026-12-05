@@ -1,26 +1,31 @@
-#' Read a frequency table or reject a BAM path
+#' Read a site table
 #'
-#' @param data A data.frame or a path to a delimited frequency table
+#' A data.frame or a file is accepted only by \code{siteTable}
+#'
+#' @param data A \code{RangedSummarizedExperiment} site table
 #' @return A data.frame with the pileup columns coerced to the expected types
 #' @keywords internal
 #' @noRd
 .readPileup <- function(data) {
-    if (is.character(data)) {
-        if (length(data) != 1L) {
-            stop("Pass one file path or a frequency table")
-        }
-        if (grepl("\\.bam$", data, ignore.case = TRUE)) {
-            stop(
-                "A BAM path is not a frequency table. ",
-                "Build one with collectBasesPileup and pass that table here"
-            )
-        }
-        if (!file.exists(data)) {
-            stop("File not found: ", data)
-        }
-        data <- data.table::fread(data, data.table = FALSE)
+    if (inherits(data, "BamFile") ||
+        (is.character(data) && length(data) == 1L &&
+            grepl("\\.bam$", data, ignore.case = TRUE))) {
+        stop(
+            "A BAM file is not a site table. ",
+            "Build one with collectBasesPileup"
+        )
     }
-    .validatePileup(data)
+    if (inherits(data, "VCF")) {
+        stop("A VCF is not a site count table")
+    }
+    if (!inherits(data, "SummarizedExperiment")) {
+        stop(
+            "Pass a site table from siteTable, collectBasesPileup, ",
+            "simulateSites or callSites. ",
+            "A data.frame or a file goes through siteTable"
+        )
+    }
+    .validatePileup(.tableFromSites(data))
 }
 
 #' Check pileup columns and count values
@@ -74,32 +79,23 @@
     data
 }
 
-#' Read SNP position labels
+#' Read SNP positions
 #'
-#' @param target A data.frame or a path with a position column
+#' @param target A GRanges of SNP sites
 #' @return A data.frame with character positions
 #' @keywords internal
 #' @noRd
 .readTarget <- function(target) {
-    if (is.character(target)) {
-        if (length(target) != 1L || !file.exists(target)) {
-            stop("Target file not found: ", target)
-        }
-        target <- data.table::fread(target, data.table = FALSE)
+    if (!inherits(target, "GRanges")) {
+        stop("Target labels must be a GRanges of SNP positions")
     }
-    if (!is.data.frame(target)) {
-        stop("Target labels must be a data.frame or a file path")
-    }
-    target <- as.data.frame(target, stringsAsFactors = FALSE)
-    if (!"position" %in% colnames(target)) {
-        stop("Target table must contain a position column")
-    }
-    target$position <- as.character(target$position)
-    if (anyNA(target$position) || any(!nzchar(target$position))) {
-        stop("Target positions must be non-empty strings")
-    }
-    rownames(target) <- NULL
-    target
+    data.frame(
+        position = .positionKey(
+            GenomicRanges::seqnames(target),
+            GenomicRanges::start(target)
+        ),
+        stringsAsFactors = FALSE
+    )
 }
 
 #' Split chr:coordinate labels
@@ -147,14 +143,14 @@
 #' quantiles and the fraction of sites that carry at least one non-reference
 #' read. Pass \code{target} to also count labelled SNP positions.
 #' \code{n_snp} is \code{NA} when \code{target} is missing.
-#' Pass a frequency table or its file path. Build that table from a BAM
+#' Pass a site table from \code{siteTable}, \code{collectBasesPileup},
+#' \code{simulateSites} or \code{callSites}. Build that table from a BAM
 #' file with \code{collectBasesPileup}.
 #'
-#' @param data A frequency table, or a file path to one. Columns are
-#'     \code{position}, \code{reference}, \code{A}, \code{C}, \code{G} and
-#'     \code{T}. \code{position} has the form \code{chrZ:coordinate}
-#' @param target Optional SNP labels as a data.frame, or a file path to a
-#'     table, with a \code{position} column. \code{NULL} skips the SNP count
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup},
+#'     \code{simulateSites} or \code{callSites}
+#' @param target Optional SNP positions as a \code{GRanges}. \code{NULL}
+#'     skips the SNP count
 #' @return A data.frame with one row per chromosome. Columns are
 #'     \code{chromosome}, \code{n_sites}, \code{n_snp}, \code{depth_min},
 #'     \code{depth_q1}, \code{depth_median}, \code{depth_q3},
@@ -169,7 +165,7 @@
 #'     T = c(0L, 2L, 8L),
 #'     stringsAsFactors = FALSE
 #' )
-#' summarisePileup(sites)
+#' summarisePileup(siteTable(sites))
 #' @export
 summarisePileup <- function(data, target = NULL) {
     data <- .readPileup(data)
@@ -217,17 +213,16 @@ summarisePileup <- function(data, target = NULL) {
 #'
 #' @details
 #' A labelled site with no non-reference reads cannot support an alternative
-#' allele, so those labels are removed. The frequency table itself is left
-#' unchanged. The attribute \code{n_dropped} on the returned table is the
-#' number of removed labels.
+#' allele, so those labels are removed. The site table itself is left
+#' unchanged. \code{metadata(kept)$n_dropped} is the number of removed labels.
 #'
-#' @param data A frequency table, or a file path to one
-#' @param target SNP labels as a data.frame, or a file path to a table, with
-#'     a \code{position} column
-#' @return The target table without unsupported SNP positions. The attribute
-#'     \code{n_dropped} is the number of removed labels
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup},
+#'     \code{simulateSites} or \code{callSites}
+#' @param target SNP positions as a \code{GRanges}
+#' @return The \code{GRanges} of labels that still have an alternative read.
+#'     \code{metadata(kept)$n_dropped} is the number of removed labels
 #' @examples
-#' sites <- data.frame(
+#' sites <- siteTable(data.frame(
 #'     position = c("chr1:10", "chr1:20"),
 #'     reference = c("A", "C"),
 #'     A = c(10L, 0L),
@@ -235,21 +230,26 @@ summarisePileup <- function(data, target = NULL) {
 #'     G = c(0L, 3L),
 #'     T = c(0L, 0L),
 #'     stringsAsFactors = FALSE
-#' )
-#' labels <- data.frame(
-#'     position = c("chr1:10", "chr1:20"),
-#'     stringsAsFactors = FALSE
+#' ))
+#' labels <- GenomicRanges::GRanges(
+#'     c("chr1", "chr1"),
+#'     IRanges::IRanges(c(10L, 20L), width = 1L)
 #' )
 #' dropUnsupportedSnps(sites, labels)
 #' @export
 dropUnsupportedSnps <- function(data, target) {
-    data <- .readPileup(data)
-    target <- .readTarget(target)
-    depth <- .depthAndAlt(data)
-    unsupported <- data$position[data$position %in% target$position &
-        depth$alt == 0]
-    kept <- target[!target$position %in% unsupported, , drop = FALSE]
-    rownames(kept) <- NULL
-    attr(kept, "n_dropped") <- length(unique(unsupported))
+    if (!inherits(target, "GRanges")) {
+        stop("target must be a GRanges of SNP positions")
+    }
+    table <- .readPileup(data)
+    labels <- .readTarget(target)$position
+    depth <- .depthAndAlt(table)
+    unsupported <- table$position[table$position %in% labels & depth$alt == 0]
+    keys <- .positionKey(
+        GenomicRanges::seqnames(target),
+        GenomicRanges::start(target)
+    )
+    kept <- target[!keys %in% unique(unsupported)]
+    S4Vectors::metadata(kept)$n_dropped <- length(unique(unsupported))
     kept
 }

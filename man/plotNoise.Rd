@@ -14,7 +14,7 @@ plotNoise(
 )
 }
 \arguments{
-\item{data}{A frequency table, or a file path to one}
+\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{sigma}{A numeric vector of length 1 or 4. It sets the non-negative
 noise level. Default is 0.1}
@@ -53,5 +53,5 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-plotNoise(sites, sigma = 1, n = 20, seed = 1)
+plotNoise(siteTable(sites), sigma = 1, n = 20, seed = 1)
 }

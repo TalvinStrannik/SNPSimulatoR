@@ -1,4 +1,12 @@
 Changes in version 0.99.0 (2026-11-29)
++ Site tables are RangedSummarizedExperiment objects with one assay per
+  base. A data.frame or a count file is read only by siteTable. SNP
+  positions are a GRanges. collectBasesPileup accepts a BamFile and a
+  GRanges and writes a CSV only when file or postfix is set. writeVcf
+  returns a CollapsedVCF and writes a file only when a path is given.
+  simulateSites returns the site table and a GRanges of SNP positions.
+  The chromosome 22 window, its SNP positions and the extra SNP sample are
+  package data objects
 + Feature extraction, channel counts, simulation and xgboost training use
   one thread unless threads is raised. Loading the package no longer claims
   every core for RcppParallel

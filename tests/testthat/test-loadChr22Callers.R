@@ -11,15 +11,12 @@ test_that("chromosome 22 callers score the bundled window", {
         expect_equal(models[[name]]$threshold, 0.5)
     }
     expect_equal(loadChr22Callers("rand_forest")$parameters$nodesize, 300L)
-    pileup <- system.file(
-        "extdata", "chr22_pileup.txt",
-        package = "SNPSimulatoR"
-    )
+    data(chr22Pileup, package = "SNPSimulatoR")
     for (name in SUPPORTED_ML_MODELS) {
-        scores <- callSites(pileup, models[[name]], probability = TRUE)
+        scores <- callSites(chr22Pileup, models[[name]], probability = TRUE)
         expect_equal(nrow(scores), 20000L)
-        expect_true(all(scores$ML_Prediction >= 0))
-        expect_true(all(scores$ML_Prediction <= 1))
+        expect_true(all(site_meta(scores, "ML_Prediction") >= 0))
+        expect_true(all(site_meta(scores, "ML_Prediction") <= 1))
     }
     expect_error(loadChr22Callers("ctree"), "Unknown models")
 })

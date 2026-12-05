@@ -19,7 +19,7 @@ Description: A package for generative modelling and intelligent
     identification of single nucleotide polymorphisms (SNPs) in the human
     genome. It counts bases from a BAM file, simulates SNP and non-SNP read
     counts, trains classifiers on coverage and the alternative-allele
-    fraction, and writes the calls to a VCF file.
+    fraction, and returns the calls as a VCF object.
 License: MIT + file LICENSE
 Encoding: UTF-8
 biocViews: Software, SNP, Sequencing, Alignment, GeneticVariability,
@@ -28,9 +28,11 @@ Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.6.0)
 Imports:
     BiocParallel,
+    BiocGenerics,
     BSgenome,
     data.table,
     GenomicRanges,
+    Biostrings,
     ggplot2,
     IRanges,
     LiblineaR,
@@ -43,8 +45,11 @@ Imports:
     RcppParallel,
     Rsamtools,
     rpart,
+    S4Vectors,
     Seqinfo,
     stats,
+    SummarizedExperiment,
+    VariantAnnotation,
     withr,
     xgboost
 LinkingTo:
@@ -53,7 +58,6 @@ LinkingTo:
     RcppParallel
 Suggests:
     BiocStyle,
-    Biostrings,
     BSgenome.Hsapiens.UCSC.hg38,
     knitr,
     rmarkdown,

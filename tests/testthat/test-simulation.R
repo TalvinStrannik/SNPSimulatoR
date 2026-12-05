@@ -21,10 +21,10 @@ test_that("a gamma margin reproduces its mean", {
         class = "SNPSimFit"
     )
     drawn <- simulateSites(fit, nSnp = 3000, nNonSnp = 0, seed = 7)
-    expect_gt(mean(drawn$data$A), 3)
-    expect_lt(mean(drawn$data$A), 6)
-    expect_true(all(drawn$data$C == 0))
-    expect_equal(nrow(drawn$target), 3000)
+    expect_gt(mean(site_base(drawn$data, "A")), 3)
+    expect_lt(mean(site_base(drawn$data, "A")), 6)
+    expect_true(all(site_base(drawn$data, "C") == 0))
+    expect_equal(length(drawn$target), 3000)
 })
 
 test_that("one worker repeats a seeded draw", {
@@ -80,17 +80,20 @@ test_that("empirical sampling stays on the stored values", {
         class = "SNPSimFit"
     )
     drawn <- simulateSites(fit, nSnp = 400, nNonSnp = 0, seed = 8)
-    expect_true(all(drawn$data$A %in% c(0, 5, 10)))
+    expect_true(all(site_base(drawn$data, "A") %in% c(0, 5, 10)))
 })
 
 test_that("bootstrap keeps the requested class sizes", {
     sites <- toy_sites(12, 20)
+    sites <- siteTable(sites)
     labels <- toy_labels(sites, 12)
     fit <- fitSimulation(sites, labels, method = "bootstrap", verbose = FALSE)
     drawn <- simulateSites(fit, nSnp = 7, nNonSnp = 9, seed = 3)
     expect_equal(nrow(drawn$data), 16)
-    expect_equal(nrow(drawn$target), 7)
-    expect_true(all(drawn$target$position %in% drawn$data$position))
+    expect_equal(length(drawn$target), 7)
+    expect_true(all(
+        drawn$target %in% SummarizedExperiment::rowRanges(drawn$data)
+    ))
 })
 
 test_that("an empty channel is a point mass", {
@@ -104,6 +107,7 @@ test_that("an empty channel is a point mass", {
         T = 0L,
         stringsAsFactors = FALSE
     )
+    sites <- siteTable(sites)
     labels <- toy_labels(sites, 15)
     fit <- fitSimulation(
         sites, labels,
@@ -113,7 +117,10 @@ test_that("an empty channel is a point mass", {
     expect_equal(fit$snp$margins$x3$family, "point")
     expect_equal(fit$snp$margins$x4$family, "point")
     drawn <- simulateSites(fit, 10, 10, seed = 2)
-    expect_true(all(drawn$data[, c("A", "C", "G", "T")] >= 0))
+    counts <- sapply(c("A", "C", "G", "T"), function(base) {
+        site_base(drawn$data, base)
+    })
+    expect_true(all(counts >= 0))
 })
 
 test_that("the default parametric law is gamma", {
@@ -121,14 +128,15 @@ test_that("the default parametric law is gamma", {
     sites <- data.frame(
         position = paste0("chr1:", 1:80),
         reference = "A",
-        A = c(rgamma(30, 4, 0.2), rgamma(50, 6, 0.3)),
-        C = c(rgamma(30, 2, 0.4), rgamma(50, 1, 0.5)),
+        A = as.integer(round(c(rgamma(30, 4, 0.2), rgamma(50, 6, 0.3)))),
+        C = as.integer(round(c(rgamma(30, 2, 0.4), rgamma(50, 1, 0.5)))),
         G = 0L,
         T = 0L,
         stringsAsFactors = FALSE
     )
     sites$A <- pmax(1L, as.integer(round(sites$A)))
     sites$C <- pmax(1L, as.integer(round(sites$C)))
+    sites <- siteTable(sites)
     labels <- toy_labels(sites, 30)
     fit <- fitSimulation(sites, labels, minPositive = 10, verbose = FALSE)
     expect_equal(fit$laws, "gamma")
@@ -163,13 +171,14 @@ test_that("a coverage floor is fitted as a left-truncated law", {
         T = 0L,
         stringsAsFactors = FALSE
     )
+    sites <- siteTable(sites)
     labels <- toy_labels(sites, 40)
     fit <- fitSimulation(sites, labels, minPositive = 10, verbose = FALSE)
     expect_equal(fit$non_snp$margins$x1$family, "gamma")
     expect_equal(fit$non_snp$margins$x1$lower, bound)
     expect_equal(fit$non_snp$margins$x2$lower, 0)
     drawn <- simulateSites(fit, nSnp = 0, nNonSnp = 300, seed = 3)
-    expect_gte(min(drawn$data$A), bound)
+    expect_gte(min(site_base(drawn$data, "A")), bound)
     plain <- fitSimulation(
         sites, labels,
         minPositive = 10, lower = 0, verbose = FALSE
@@ -205,26 +214,26 @@ test_that("extra positive laws can be sampled", {
         one("lognormal", 1.5, 0.2),
         nSnp = 2000, nNonSnp = 0, seed = 1
     )
-    expect_gt(mean(lognormal$data$A), 3)
-    expect_lt(mean(lognormal$data$A), 8)
+    expect_gt(mean(site_base(lognormal$data, "A")), 3)
+    expect_lt(mean(site_base(lognormal$data, "A")), 8)
     exponential <- simulateSites(
         one("exponential", 0.25, 0),
         nSnp = 2000, nNonSnp = 0, seed = 1
     )
-    expect_gt(mean(exponential$data$A), 2)
-    expect_lt(mean(exponential$data$A), 7)
+    expect_gt(mean(site_base(exponential$data, "A")), 2)
+    expect_lt(mean(site_base(exponential$data, "A")), 7)
     poisson <- simulateSites(
         one("poisson", 5, 0),
         nSnp = 2000, nNonSnp = 0, seed = 1
     )
-    expect_gt(mean(poisson$data$A), 3)
-    expect_lt(mean(poisson$data$A), 8)
+    expect_gt(mean(site_base(poisson$data, "A")), 3)
+    expect_lt(mean(site_base(poisson$data, "A")), 8)
     nbinom <- simulateSites(
         one("nbinom", 5, 0.4),
         nSnp = 2000, nNonSnp = 0, seed = 1
     )
-    expect_true(all(nbinom$data$A >= 1))
-    expect_gt(mean(nbinom$data$A), 3)
+    expect_true(all(site_base(nbinom$data, "A") >= 1))
+    expect_gt(mean(site_base(nbinom$data, "A")), 3)
 })
 
 test_that("a channel histogram can be drawn from a fit", {
@@ -238,6 +247,7 @@ test_that("a channel histogram can be drawn from a fit", {
         T = 0L,
         stringsAsFactors = FALSE
     )
+    sites <- siteTable(sites)
     labels <- toy_labels(sites, 15)
     fit <- fitSimulation(
         sites, labels,
@@ -259,6 +269,7 @@ test_that("channel panels drop a deep tail and a minority zero bar", {
         T = 0L,
         stringsAsFactors = FALSE
     )
+    sites <- siteTable(sites)
     labels <- toy_labels(sites, n - 1L)
     fit <- fitSimulation(sites, labels, minPositive = 20, verbose = FALSE)
     body <- plotChannelFit(sites, labels, fit, n = 200, seed = 2)
@@ -288,20 +299,20 @@ test_that("channel panels drop a deep tail and a minority zero bar", {
 test_that("log-normal noise does not create negative counts", {
     sites <- toy_sites(4, 4)
     quiet <- addNoise(sites, sigma = 0)
-    expect_equal(quiet$A, sites$A)
+    expect_equal(site_base(quiet, "A"), site_base(sites, "A"))
     noisy <- addNoise(sites, sigma = c(1, 1, 1, 1), seed = 1)
-    expect_true(all(noisy[, c("A", "C", "G", "T")] >= 0))
-    expect_true(all(noisy$G == 0))
-    expect_true(all(noisy$T == 0))
+    expect_true(all(site_counts(noisy) >= 0))
+    expect_true(all(site_base(noisy, "G") == 0))
+    expect_true(all(site_base(noisy, "T") == 0))
 })
 
 test_that("every noise model stays non-negative and sigma 0 is a copy", {
     sites <- toy_sites(4, 4)
     for (kind in SUPPORTED_NOISE) {
         quiet <- addNoise(sites, sigma = 0, type = kind)
-        expect_equal(quiet[, c("A", "C", "G", "T")], sites[, c("A", "C", "G", "T")])
+        expect_equal(site_counts(quiet), site_counts(sites))
         noisy <- addNoise(sites, sigma = 1, type = kind, seed = 1)
-        expect_true(all(noisy[, c("A", "C", "G", "T")] >= 0))
+        expect_true(all(site_counts(noisy) >= 0))
     }
     expect_error(addNoise(sites, type = "beta"))
 })
@@ -310,8 +321,8 @@ test_that("right-tailed noise does not shrink a count", {
     sites <- toy_sites(4, 4)
     for (kind in c("normal_right", "poisson", "exponential")) {
         noisy <- addNoise(sites, sigma = 1, type = kind, seed = 3)
-        expect_true(all(noisy$A >= sites$A))
-        expect_true(all(noisy$G >= sites$G))
+        expect_true(all(site_base(noisy, "A") >= site_base(sites, "A")))
+        expect_true(all(site_base(noisy, "G") >= site_base(sites, "G")))
     }
     plotted <- plotNoise(sites, sigma = 1, seed = 1)
     expect_s3_class(plotted, "ggplot")
@@ -330,6 +341,7 @@ test_that("compareLaws marks the same winner fitSimulation stores", {
         T = 0L,
         stringsAsFactors = FALSE
     )
+    sites <- siteTable(sites)
     labels <- toy_labels(sites, nSnp)
     laws <- c("gamma", "poisson", "nbinom")
     fit <- fitSimulation(

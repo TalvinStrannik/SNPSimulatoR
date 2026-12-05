@@ -7,26 +7,25 @@
 dropUnsupportedSnps(data, target)
 }
 \arguments{
-\item{data}{A frequency table, or a file path to one}
+\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup},
+\code{simulateSites} or \code{callSites}}
 
-\item{target}{SNP labels as a data.frame, or a file path to a table, with
-a \code{position} column}
+\item{target}{SNP positions as a \code{GRanges}}
 }
 \value{
-The target table without unsupported SNP positions. The attribute
-\code{n_dropped} is the number of removed labels
+The \code{GRanges} of labels that still have an alternative read.
+\code{metadata(kept)$n_dropped} is the number of removed labels
 }
 \description{
 Drop labelled SNP positions whose non-reference count is zero.
 }
 \details{
 A labelled site with no non-reference reads cannot support an alternative
-allele, so those labels are removed. The frequency table itself is left
-unchanged. The attribute \code{n_dropped} on the returned table is the
-number of removed labels.
+allele, so those labels are removed. The site table itself is left
+unchanged. \code{metadata(kept)$n_dropped} is the number of removed labels.
 }
 \examples{
-sites <- data.frame(
+sites <- siteTable(data.frame(
     position = c("chr1:10", "chr1:20"),
     reference = c("A", "C"),
     A = c(10L, 0L),
@@ -34,10 +33,10 @@ sites <- data.frame(
     G = c(0L, 3L),
     T = c(0L, 0L),
     stringsAsFactors = FALSE
-)
-labels <- data.frame(
-    position = c("chr1:10", "chr1:20"),
-    stringsAsFactors = FALSE
+))
+labels <- GenomicRanges::GRanges(
+    c("chr1", "chr1"),
+    IRanges::IRanges(c(10L, 20L), width = 1L)
 )
 dropUnsupportedSnps(sites, labels)
 }

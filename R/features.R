@@ -31,12 +31,13 @@
 #' \code{total} is the sum of the A, C, G and T nucleotide counts.
 #' \code{x_sum_norm} is the share of those counts that do not match the
 #' reference base. A site with no reads has \code{NA} for the fraction.
-#' Pass a frequency table or its file path. Build that table from a BAM
+#' Pass a site table from \code{siteTable}, \code{collectBasesPileup},
+#' \code{simulateSites} or \code{callSites}. Build that table from a BAM
 #' file with \code{collectBasesPileup}.
 #' \code{threads} is the number of RcppParallel workers. The default is 1,
 #' which keeps examples and the build system on a single core.
 #'
-#' @param data A frequency table, or a file path to one
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param threads Workers for the count. Default is 1
 #' @return A data.frame with columns \code{x_sum_norm} and \code{total}, in
 #'     that order, and one row per input site
@@ -50,11 +51,21 @@
 #'     T = c(0L, 0L),
 #'     stringsAsFactors = FALSE
 #' )
-#' extractFeatures(sites)
+#' extractFeatures(siteTable(sites))
 #' @export
 extractFeatures <- function(data, threads = 1L) {
     threads <- .checkThreads(threads)
-    data <- .readPileup(data)
+    .featuresFromTable(.readPileup(data), threads)
+}
+
+#' Coverage and allele fraction for a validated count table
+#'
+#' @param data A validated count table
+#' @param threads Worker count already checked by the caller
+#' @return A data.frame with \code{x_sum_norm} and \code{total}
+#' @keywords internal
+#' @noRd
+.featuresFromTable <- function(data, threads) {
     feat <- extract_features_cpp(
         data$A, data$C, data$G, data$T, .refIndex(data$reference), threads
     )

@@ -21,7 +21,7 @@ simulateSites(
 
 \item{nNonSnp}{Number of non-SNP sites to sample}
 
-\item{seqname}{Chromosome name used in \code{position}. Default is
+\item{seqname}{Chromosome name of the simulated sites. Default is
 \code{chr22}}
 
 \item{start}{First genomic coordinate. Default is 1}
@@ -34,17 +34,16 @@ The bootstrap generator does not use them. The same seed can still
 draw different sites when \code{threads} changes}
 }
 \value{
-A list with \code{data}, the frequency table, and \code{target},
-the SNP positions
+A list with \code{data}, a \code{RangedSummarizedExperiment}, and
+\code{target}, a \code{GRanges} of the SNP sites
 }
 \description{
 Simulate SNP and non-SNP nucleotide counts from a fitted generator.
 }
 \details{
 SNP sites and non-SNP sites are sampled separately and then shuffled.
-Positions are written as \code{seqname:coordinate} starting at
-\code{start}. The returned \code{target} table lists the simulated SNP
-positions, and \code{data} is the frequency table.
+Positions start at \code{start} on \code{seqname}. \code{data} is a site
+table and \code{target} is a \code{GRanges} of the simulated SNP sites.
 }
 \examples{
 set.seed(1)
@@ -58,10 +57,8 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:15],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 fit <- fitSimulation(
     sites, labels,
     method = "bootstrap", verbose = FALSE

@@ -34,13 +34,7 @@ utils::globalVariables(c(
 #' @keywords internal
 #' @noRd
 .asCallTable <- function(calls, score) {
-    if (is.character(calls)) {
-        if (length(calls) != 1L || !file.exists(calls)) {
-            stop("Call table not found: ", calls)
-        }
-        calls <- data.table::fread(calls, data.table = FALSE)
-    }
-    calls <- .validatePileup(calls)
+    calls <- .readPileup(calls)
     if (length(score) != 1L || !score %in% colnames(calls)) {
         stop("Call table must contain a score column named ", score)
     }
@@ -170,30 +164,97 @@ utils::globalVariables(c(
     .finishVcf(collapsed, phred)
 }
 
-#' VCF header lines
+#' Resolve an optional VCF path
 #'
-#' @return A character vector
+#' @param file File name, absolute path, or NULL
+#' @param vcfDir Directory for a relative file
+#' @param workDir Working directory
+#' @return A path, or NULL when nothing should be written
 #' @keywords internal
 #' @noRd
-.vcfHeader <- function() {
-    c(
-        "##fileformat=VCFv4.0",
-        paste0(
-            "##INFO=<ID=DP,Number=1,Type=Integer,",
-            "Description=\"Read Depth\">"
+.resolveVcfPath <- function(file, vcfDir, workDir) {
+    if (is.null(file)) {
+        return(NULL)
+    }
+    absolute <- grepl("^[A-Za-z]:[/\\\\]", file) ||
+        startsWith(file, "/") ||
+        startsWith(file, "\\")
+    if (!absolute) {
+        if (is.null(workDir)) {
+            workDir <- getwd()
+        }
+        if (is.null(vcfDir)) {
+            vcfDir <- workDir
+        } else if (!grepl("^([A-Za-z]:)?[/\\\\]", vcfDir)) {
+            vcfDir <- file.path(workDir, vcfDir)
+        }
+        file <- file.path(vcfDir, file)
+    }
+    if (!grepl("\\.vcf$", file, ignore.case = TRUE)) {
+        file <- paste0(file, ".vcf")
+    }
+    file
+}
+
+#' Header for the depth and allele-support fields
+#'
+#' @return A VCFHeader
+#' @keywords internal
+#' @noRd
+.siteVcfHeader <- function() {
+    info <- S4Vectors::DataFrame(
+        Number = c("1", "1", "A"),
+        Type = c("Integer", "Integer", "Integer"),
+        Description = c(
+            "Read depth",
+            "Number of supporting reads for alternative alleles",
+            "Number of supporting reads for each alternative allele"
         ),
-        paste0(
-            "##INFO=<ID=MMsum,Number=1,Type=Integer,",
-            "Description=\"Number of supporting reads",
-            " for alternative allele(-s)\">"
-        ),
-        paste0(
-            "##INFO=<ID=MM,Number=A,Type=Integer,",
-            "Description=\"Number of supporting reads",
-            " for each alternative allele\">"
-        ),
-        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"
+        row.names = c("DP", "MMsum", "MM")
     )
+    header <- VariantAnnotation::VCFHeader()
+    VariantAnnotation::info(header) <- info
+    header
+}
+
+#' CollapsedVCF from the eight text columns
+#'
+#' @param table Data.frame from \code{.prepareVcfTable}
+#' @return A CollapsedVCF
+#' @keywords internal
+#' @noRd
+.asVcf <- function(table) {
+    header <- .siteVcfHeader()
+    if (nrow(table) == 0L) {
+        vcf <- VariantAnnotation::VCF(exptData = list(header = header))
+        VariantAnnotation::header(vcf) <- header
+        return(vcf)
+    }
+    alt <- strsplit(table$ALT, ",", fixed = TRUE)
+    mmText <- sub(".*MM=([0-9,]+)$", "\\1", table$INFO)
+    mm <- lapply(strsplit(mmText, ",", fixed = TRUE), as.integer)
+    depth <- as.integer(sub("^DP=([0-9]+);.*", "\\1", table$INFO))
+    mmsum <- as.integer(sub(".*MMsum=([0-9]+);.*", "\\1", table$INFO))
+    ranges <- GenomicRanges::GRanges(
+        seqnames = table$CHROM,
+        ranges = IRanges::IRanges(
+            start = table$POS,
+            width = nchar(table$REF)
+        )
+    )
+    names(ranges) <- table$ID
+    vcf <- VariantAnnotation::VCF(rowRanges = ranges)
+    VariantAnnotation::header(vcf) <- header
+    VariantAnnotation::ref(vcf) <- Biostrings::DNAStringSet(table$REF)
+    VariantAnnotation::alt(vcf) <- Biostrings::DNAStringSetList(alt)
+    VariantAnnotation::qual(vcf) <- as.numeric(table$QUAL)
+    VariantAnnotation::filt(vcf) <- table$FILTER
+    VariantAnnotation::info(vcf) <- S4Vectors::DataFrame(
+        DP = depth,
+        MMsum = mmsum,
+        MM = IRanges::IntegerList(mm)
+    )
+    vcf
 }
 
 #' Compute a classifier score for each site
@@ -202,8 +263,8 @@ utils::globalVariables(c(
 #' class label.
 #'
 #' @details
-#' The function returns a frequency table. The score is stored in the column
-#' \code{ML_Prediction}. Sites with no reads are omitted, because their
+#' The function returns a site table. The score is stored in the rowData
+#' column \code{ML_Prediction}. Sites with no reads are omitted, because their
 #' allele fraction is undefined.
 #'
 #' \code{probability = FALSE} stores a class label in \code{ML_Prediction}.
@@ -213,7 +274,7 @@ utils::globalVariables(c(
 #' \code{probability = TRUE} stores the SNP probability in
 #' \code{ML_Prediction}. The probability is a number from 0 to 1.
 #'
-#' @param data A frequency table, or a file path to one
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param model An \code{SNPModel} from \code{trainCallers}
 #' @param probability If \code{TRUE}, \code{ML_Prediction} is the SNP
 #'     probability. If \code{FALSE}, \code{ML_Prediction} is the class label
@@ -223,7 +284,7 @@ utils::globalVariables(c(
 #'     \code{trainCallers} stores 0.5
 #' @param threads Workers used while the two features are extracted.
 #'     Default is 1
-#' @return The frequency table of the sites that were scored. The column
+#' @return A \code{RangedSummarizedExperiment}. The rowData column
 #'     \code{ML_Prediction} holds the probability or the class label
 #' @examples
 #' set.seed(1)
@@ -236,10 +297,8 @@ utils::globalVariables(c(
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(
-#'     position = sites$position[1:20],
-#'     stringsAsFactors = FALSE
-#' )
+#' sites <- siteTable(sites)
+#' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,
 #'     models = "rpart", tune = FALSE, verbose = FALSE
@@ -262,8 +321,10 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
         !is.finite(threshold) || threshold < 0 || threshold > 1) {
         stop("threshold must be a single number between 0 and 1")
     }
+    threads <- .checkThreads(threads)
+    sample <- .sampleName(data)
     data <- .readPileup(data)
-    features <- extractFeatures(data, threads = threads)
+    features <- .featuresFromTable(data, threads)
     ok <- is.finite(features$x_sum_norm) & is.finite(features$total)
     if (!any(ok)) {
         stop("No sites have a finite coverage and allele fraction")
@@ -278,12 +339,12 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
         out$ML_Prediction <- as.integer(prob >= threshold)
     }
     rownames(out) <- NULL
-    out
+    .asSites(out, sample = sample)
 }
 
-#' Write scored sites to a VCF file
+#' Write scored sites to a VCF object
 #'
-#' Write sites that carry an alternative allele to a VCFv4.0 file.
+#' Build a \code{CollapsedVCF} for sites that carry an alternative allele.
 #'
 #' @details
 #' Each site with at least one non-reference read becomes one record.
@@ -295,17 +356,23 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
 #' \code{INFO} carries \code{DP}, \code{MMsum} and \code{MM}. Sites with no
 #' alternative reads are skipped, because a VCF record needs an ALT allele.
 #'
-#' @param calls A call table from \code{callSites}, or a file path to one
-#' @param outputVCF File name. \code{.vcf} is added when it is missing
-#' @param vcfDir Directory for the file. \code{NULL} uses \code{workDir}
-#' @param workDir Working directory. \code{NULL} uses the current directory
+#' \code{file = NULL} returns the object and does not write a file. A file
+#' name is resolved in \code{vcfDir}, and \code{.vcf} is added when it is
+#' missing. An absolute \code{file} is used as given.
+#'
+#' @param calls A site table from \code{callSites}. The score is a column of
+#'     the row data
+#' @param file File name or path. \code{NULL}, the default, does not write
+#'     a file
+#' @param vcfDir Directory for a relative \code{file}. \code{NULL} uses
+#'     \code{workDir}
+#' @param workDir Working directory. \code{NULL} uses the current directory.
 #'     A relative \code{vcfDir} is resolved inside it
 #' @param score Name of the column copied into \code{QUAL}. Default is
 #'     \code{ML_Prediction}
 #' @param phred If \code{TRUE}, convert \code{score} to a Phred quality.
 #'     If \code{FALSE}, copy the score as it is. Default is \code{FALSE}
-#' @return The file path of the written VCF file. The value is invisible, so
-#'     assign it or pass it to \code{print} to see the path
+#' @return A \code{CollapsedVCF}
 #' @examples
 #' calls <- data.frame(
 #'     position = c("chr1:100", "chr1:200"),
@@ -317,49 +384,23 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
 #'     ML_Prediction = c(0.9, 0.2),
 #'     stringsAsFactors = FALSE
 #' )
-#' writeVcf(calls, "example", vcfDir = tempdir())
+#' writeVcf(siteTable(calls), "example", vcfDir = tempdir())
 #' @export
-writeVcf <- function(calls, outputVCF, vcfDir = NULL, workDir = NULL,
+writeVcf <- function(calls, file = NULL, vcfDir = NULL, workDir = NULL,
     score = "ML_Prediction", phred = FALSE) {
-    if (!is.character(outputVCF) || length(outputVCF) != 1L ||
-        !nzchar(outputVCF)) {
-        stop("outputVCF must be a file name")
+    if (!is.null(file) && (!is.character(file) || length(file) != 1L ||
+        !nzchar(file))) {
+        stop("file must be a file name or NULL")
     }
     if (!is.logical(phred) || length(phred) != 1L || is.na(phred)) {
         stop("phred must be TRUE or FALSE")
     }
     calls <- .asCallTable(calls, score)
-    if (is.null(workDir)) {
-        workDir <- getwd()
+    vcf <- .asVcf(.prepareVcfTable(calls, score, phred))
+    path <- .resolveVcfPath(file, vcfDir, workDir)
+    if (!is.null(path)) {
+        dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+        VariantAnnotation::writeVcf(vcf, path)
     }
-    if (is.null(vcfDir)) {
-        vcfDir <- workDir
-    } else if (!grepl("^([A-Za-z]:)?[/\\\\]", vcfDir)) {
-        vcfDir <- file.path(workDir, vcfDir)
-    }
-    if (!dir.exists(vcfDir)) {
-        dir.create(vcfDir, recursive = TRUE, showWarnings = FALSE)
-    }
-    vcf <- .prepareVcfTable(calls, score, phred)
-    file <- file.path(vcfDir, outputVCF)
-    if (!grepl("\\.vcf$", file, ignore.case = TRUE)) {
-        file <- paste0(file, ".vcf")
-    }
-    connection <- file(file, open = "wt")
-    writeLines(.vcfHeader(), connection)
-    close(connection)
-    if (nrow(vcf) > 0L) {
-        utils::write.table(
-            vcf[, c(
-                "CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO"
-            )],
-            file = file,
-            sep = "\t",
-            quote = FALSE,
-            col.names = FALSE,
-            row.names = FALSE,
-            append = TRUE
-        )
-    }
-    invisible(file)
+    vcf
 }

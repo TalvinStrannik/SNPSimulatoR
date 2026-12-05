@@ -7,7 +7,7 @@
 callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 }
 \arguments{
-\item{data}{A frequency table, or a file path to one}
+\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{model}{An \code{SNPModel} from \code{trainCallers}}
 
@@ -23,7 +23,7 @@ probability. If \code{FALSE}, \code{ML_Prediction} is the class label
 Default is 1}
 }
 \value{
-The frequency table of the sites that were scored. The column
+A \code{RangedSummarizedExperiment}. The rowData column
 \code{ML_Prediction} holds the probability or the class label
 }
 \description{
@@ -31,8 +31,8 @@ Score each site that has reads and return the SNP probability or the
 class label.
 }
 \details{
-The function returns a frequency table. The score is stored in the column
-\code{ML_Prediction}. Sites with no reads are omitted, because their
+The function returns a site table. The score is stored in the rowData
+column \code{ML_Prediction}. Sites with no reads are omitted, because their
 allele fraction is undefined.
 
 \code{probability = FALSE} stores a class label in \code{ML_Prediction}.
@@ -53,10 +53,8 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-labels <- data.frame(
-    position = sites$position[1:20],
-    stringsAsFactors = FALSE
-)
+sites <- siteTable(sites)
+labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 trained <- trainCallers(
     sites, labels,
     models = "rpart", tune = FALSE, verbose = FALSE

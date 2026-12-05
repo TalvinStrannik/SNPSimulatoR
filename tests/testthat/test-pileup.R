@@ -8,11 +8,17 @@ test_that("feature extraction matches coverage and the alt fraction", {
         T = c(0L, 0L, 0L),
         stringsAsFactors = FALSE
     )
-    features <- extractFeatures(sites)
+    features <- extractFeatures(siteTable(sites))
     expect_equal(features$total, c(9, 10, 0))
     expect_equal(features$x_sum_norm, c(1 / 9, 0.1, NA_real_))
-    expect_equal(extractFeatures(sites, threads = 1L), features)
-    expect_error(extractFeatures(sites, threads = 0), "threads")
+    expect_equal(extractFeatures(siteTable(sites), threads = 1L), features)
+    expect_error(extractFeatures(siteTable(sites), threads = 0), "threads")
+    expect_error(extractFeatures(sites), "siteTable")
+    ranged <- GenomicRanges::GRanges(
+        seqnames = c("chr1", "chr1", "chr1"),
+        ranges = IRanges::IRanges(c(1L, 2L, 3L), width = 1L)
+    )
+    expect_error(extractFeatures(ranged), "siteTable")
 })
 
 test_that("a BAM path is refused", {
@@ -32,13 +38,17 @@ test_that("unsupported SNP labels are removed", {
         T = c(0L, 0L),
         stringsAsFactors = FALSE
     )
-    labels <- data.frame(
-        position = c("chr1:10", "chr1:20"),
-        stringsAsFactors = FALSE
+    sites <- siteTable(sites)
+    labels <- GenomicRanges::GRanges(
+        c("chr1", "chr1"),
+        IRanges::IRanges(c(10L, 20L), width = 1L)
     )
     kept <- dropUnsupportedSnps(sites, labels)
-    expect_equal(kept$position, "chr1:20")
-    expect_equal(attr(kept, "n_dropped"), 1L)
+    expect_equal(
+        paste0(GenomicRanges::seqnames(kept), ":", GenomicRanges::start(kept)),
+        "chr1:20"
+    )
+    expect_equal(S4Vectors::metadata(kept)$n_dropped, 1L)
 })
 
 test_that("the summary reports depth and labelled SNPs", {
@@ -51,7 +61,10 @@ test_that("the summary reports depth and labelled SNPs", {
         T = c(0L, 0L, 0L),
         stringsAsFactors = FALSE
     )
-    labels <- data.frame(position = "chr1:20", stringsAsFactors = FALSE)
+    sites <- siteTable(sites)
+    labels <- GenomicRanges::GRanges(
+        "chr1", IRanges::IRanges(20L, width = 1L)
+    )
     summary <- summarisePileup(sites, labels)
     expect_equal(summary$chromosome, c("chr1", "chr2"))
     expect_equal(summary$n_sites, c(2L, 1L))
@@ -64,45 +77,41 @@ test_that("the density plot is a ggplot", {
     expect_s3_class(plot, "gg")
 })
 
-test_that("the bundled chr22 window has labelled and unsupported SNPs", {
-    pileup <- system.file(
-        "extdata", "chr22_pileup.txt",
-        package = "SNPSimulatoR"
-    )
-    snp <- system.file(
-        "extdata", "chr22_snp.txt",
-        package = "SNPSimulatoR"
-    )
-    skip_if(pileup == "", "example pileup is not installed")
-    summary <- summarisePileup(pileup, snp)
+test_that("the chromosome 22 window has labelled and unsupported SNPs", {
+    data(chr22Pileup, package = "SNPSimulatoR")
+    data(chr22Snps, package = "SNPSimulatoR")
+    summary <- summarisePileup(chr22Pileup, chr22Snps)
     expect_equal(summary$n_sites, 20000L)
     expect_gt(summary$n_snp, 0)
-    kept <- dropUnsupportedSnps(pileup, snp)
-    expect_gt(attr(kept, "n_dropped"), 0)
+    kept <- dropUnsupportedSnps(chr22Pileup, chr22Snps)
+    expect_gt(S4Vectors::metadata(kept)$n_dropped, 0)
 })
 
-test_that("the bundled SNP sample is outside the window and has an alt read", {
-    samplePath <- system.file(
-        "extdata", "chr22_snp_sample.txt",
-        package = "SNPSimulatoR"
+test_that("the chromosome 22 SNP sample is outside the window", {
+    data(chr22SnpSample, package = "SNPSimulatoR")
+    data(chr22Pileup, package = "SNPSimulatoR")
+    sampleRanges <- SummarizedExperiment::rowRanges(chr22SnpSample)
+    windowRanges <- SummarizedExperiment::rowRanges(chr22Pileup)
+    sampleAt <- paste0(
+        GenomicRanges::seqnames(sampleRanges), ":",
+        GenomicRanges::start(sampleRanges)
     )
-    windowPath <- system.file(
-        "extdata", "chr22_pileup.txt",
-        package = "SNPSimulatoR"
+    windowAt <- paste0(
+        GenomicRanges::seqnames(windowRanges), ":",
+        GenomicRanges::start(windowRanges)
     )
-    skip_if(samplePath == "", "SNP sample is not installed")
-    sample <- data.table::fread(samplePath, data.table = FALSE)
-    window <- data.table::fread(windowPath, select = "position", data.table = FALSE)
-    expect_equal(nrow(sample), 2000L)
-    expect_equal(length(unique(sample$position)), 2000L)
-    expect_true(all(startsWith(sample$position, "chr22:")))
-    expect_length(intersect(sample$position, window$position), 0L)
-    refCount <- ifelse(
-        sample$reference == "A", sample$A,
-        ifelse(sample$reference == "C", sample$C,
-            ifelse(sample$reference == "G", sample$G, sample$T)
-        )
+    expect_equal(nrow(chr22SnpSample), 2000L)
+    expect_equal(length(unique(sampleAt)), 2000L)
+    expect_true(all(startsWith(sampleAt, "chr22:")))
+    expect_length(intersect(sampleAt, windowAt), 0L)
+    reference <- as.character(
+        SummarizedExperiment::rowData(chr22SnpSample)$reference
     )
-    alt <- sample$A + sample$C + sample$G + sample$T - refCount
+    refCount <- site_base(chr22SnpSample, "A")
+    refCount[reference == "C"] <- site_base(chr22SnpSample, "C")[reference == "C"]
+    refCount[reference == "G"] <- site_base(chr22SnpSample, "G")[reference == "G"]
+    refCount[reference == "T"] <- site_base(chr22SnpSample, "T")[reference == "T"]
+    alt <- site_base(chr22SnpSample, "A") + site_base(chr22SnpSample, "C") +
+        site_base(chr22SnpSample, "G") + site_base(chr22SnpSample, "T") - refCount
     expect_true(all(alt > 0))
 })

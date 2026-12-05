@@ -17,21 +17,24 @@ collectBasesPileup(
   tmpDir = tempdir(),
   postfix = NULL,
   threads = 1L,
-  workDir = NULL
+  workDir = NULL,
+  file = NULL
 )
 }
 \arguments{
 \item{bamDir}{Directory of the BAM file, relative to \code{workDir}.
 The file is read from \code{file.path(workDir, bamDir, bamFile)}.
 \code{NULL} reads the file from \code{workDir}.
-This argument is not used when \code{bamFile} is an absolute path}
+This argument is not used when \code{bamFile} is an absolute path
+or a \code{BamFile}}
 
-\item{bamFile}{File name of the BAM file.
+\item{bamFile}{A \code{BamFile}, or the file name of a BAM file.
 A file name is resolved from \code{workDir} and \code{bamDir}.
 An absolute path names the file directly, and then \code{workDir} and
 \code{bamDir} are not used to find it}
 
 \item{gr}{\code{"SeqInfo"} uses every contig in the BAM header.
+A \code{GRanges} supplies the regions directly.
 Any other string is the file path of a region file.
 A relative path is resolved from \code{workDir}.
 An absolute path is used as given}
@@ -54,8 +57,8 @@ sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg38}}
 
 \item{tmpDir}{Directory for chunk files. Default is \code{tempdir}}
 
-\item{postfix}{Text inserted before the \code{.csv} extension. \code{NULL}
-uses \code{PileupResults}}
+\item{postfix}{Text used when writing \code{<bam>.<postfix>.csv} beside
+the BAM file. \code{NULL}, the default, does not write that file}
 
 \item{threads}{Workers for the pileup. Default is 1, which stays in the
 current process. A larger value uses a PSOCK cluster and needs this
@@ -63,31 +66,33 @@ package to be installed}
 
 \item{workDir}{Directory used to resolve a relative BAM file name and a
 relative region file. \code{NULL} uses the current directory}
+
+\item{file}{Optional CSV path. \code{NULL}, the default, does not write
+a file}
 }
 \value{
-The file path of the written CSV. The value is invisible, so
-assign it or pass it to \code{print} to see the path
+A \code{RangedSummarizedExperiment} with assays \code{A},
+\code{C}, \code{G} and \code{T}
 }
 \description{
-Count A, C, G and T read coverage at piled positions and write the counts
-to a CSV file.
+Count A, C, G and T read coverage at piled positions.
 }
 \details{
-Alignments in \code{bamFile} are piled up.
+Alignments in \code{bamFile} are piled up. \code{bamFile} may be a file
+name or a \code{BamFile}.
 \code{gr = "SeqInfo"} uses every contig in the BAM header.
+A \code{GRanges} is used as the scan regions.
 Any other value of \code{gr} is a tab-separated region file with columns
 \code{seqnames}, \code{start} and \code{end}.
 
 A position is kept when it passes the base-quality, mapping-quality and
-coverage filters. Each kept position is one row of the table.
-The columns are \code{position}, \code{reference}, \code{A}, \code{C},
-\code{G} and \code{T}. The last four columns are nucleotide counts.
+coverage filters. The result is a one-sample site table: one assay for
+each of A, C, G and T, and the reference base on the row ranges.
 
-The table is written as a CSV file in the same directory as the BAM file.
-The function returns that file path. The value is invisible, so assign
-the path or pass the call to \code{print}.
-Pass the returned path to \code{summarisePileup}, \code{fitSimulation} or
-\code{callSites}.
+The table is kept in memory. \code{file} writes that table to a CSV path.
+A \code{postfix} without \code{file} writes
+\code{<bam>.<postfix>.csv} beside the BAM file, which is the previous
+location of the count file.
 
 \code{genome} is the name of a BSgenome package, a BSgenome object, or any
 named set of sequences whose names match the BAM contigs.
@@ -104,24 +109,26 @@ if (nzchar(bam)) {
         c(bam, paste0(bam, ".bai")),
         file.path(workDir, c("ex1.bam", "ex1.bam.bai"))
     )
-    info <- Rsamtools::seqinfo(Rsamtools::BamFile(
-        file.path(workDir, "ex1.bam")
-    ))
+    link <- Rsamtools::BamFile(file.path(workDir, "ex1.bam"))
+    info <- Rsamtools::seqinfo(link)
     ref <- Biostrings::DNAStringSet(vapply(
         Seqinfo::seqlengths(info),
         function(n) paste(rep("A", n), collapse = ""),
         character(1)
     ))
     names(ref) <- Seqinfo::seqnames(info)
+    regions <- GenomicRanges::GRanges(
+        seqnames = Seqinfo::seqnames(info),
+        ranges = IRanges::IRanges(1, Seqinfo::seqlengths(info))
+    )
     collectBasesPileup(
-        bamFile = "ex1.bam",
-        gr = "SeqInfo",
+        bamFile = link,
+        gr = regions,
         canChr = FALSE,
         baseq = 0,
         mapq = 0,
         genome = ref,
         threads = 1,
-        postfix = "example",
         workDir = workDir
     )
 }

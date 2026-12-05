@@ -1058,9 +1058,8 @@ print.SNPSimFit <- function(x, ...) {
 #' or above that floor, so a rare alternate allele that starts at one stays
 #' untruncated.
 #'
-#' @param data A frequency table, or a file path to one
-#' @param target SNP labels as a data.frame, or a file path to a table, with
-#'     a \code{position} column
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param target SNP positions as a \code{GRanges}
 #' @param method \code{parametric}, \code{empirical} or \code{bootstrap}
 #' @param laws Positive-count laws the parametric generator may use. Default
 #'     is \code{"gamma"}. \code{"all"} uses \code{SUPPORTED_SIM_LAWS}. Ignored
@@ -1085,10 +1084,8 @@ print.SNPSimFit <- function(x, ...) {
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(
-#'     position = sites$position[1:15],
-#'     stringsAsFactors = FALSE
-#' )
+#' sites <- siteTable(sites)
+#' labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 #' fitSimulation(sites, labels, minPositive = 5, verbose = FALSE)
 #' @export
 fitSimulation <- function(data, target,
@@ -1332,9 +1329,8 @@ fitSimulation <- function(data, target,
 #' The zero probability is the observed share of zeros. It is the same for
 #' every law of a channel, and it is separate from the AIC.
 #'
-#' @param data A frequency table, or a file path to one
-#' @param target SNP labels as a data.frame, or a file path to a table, with
-#'     a \code{position} column
+#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param target SNP positions as a \code{GRanges}
 #' @param laws Positive-count laws to compare. Default is \code{"all"}
 #' @param group \code{both}, \code{snp} or \code{non_snp}. Default is
 #'     \code{both}
@@ -1361,10 +1357,8 @@ fitSimulation <- function(data, target,
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(
-#'     position = sites$position[1:15],
-#'     stringsAsFactors = FALSE
-#' )
+#' sites <- siteTable(sites)
+#' labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 #' compareLaws(
 #'     sites, labels,
 #'     laws = c("gamma", "poisson"),
@@ -1546,14 +1540,13 @@ compareLaws <- function(data, target, laws = "all",
 #'
 #' @details
 #' SNP sites and non-SNP sites are sampled separately and then shuffled.
-#' Positions are written as \code{seqname:coordinate} starting at
-#' \code{start}. The returned \code{target} table lists the simulated SNP
-#' positions, and \code{data} is the frequency table.
+#' Positions start at \code{start} on \code{seqname}. \code{data} is a site
+#' table and \code{target} is a \code{GRanges} of the simulated SNP sites.
 #'
 #' @param fit An \code{SNPSimFit} object from \code{fitSimulation}
 #' @param nSnp Number of SNP sites to sample
 #' @param nNonSnp Number of non-SNP sites to sample
-#' @param seqname Chromosome name used in \code{position}. Default is
+#' @param seqname Chromosome name of the simulated sites. Default is
 #'     \code{chr22}
 #' @param start First genomic coordinate. Default is 1
 #' @param seed An optional seed for the random number generator. \code{NULL}
@@ -1561,8 +1554,8 @@ compareLaws <- function(data, target, laws = "all",
 #' @param threads Workers used by the copula sampler. Default is 1.
 #'     The bootstrap generator does not use them. The same seed can still
 #'     draw different sites when \code{threads} changes
-#' @return A list with \code{data}, the frequency table, and \code{target},
-#'     the SNP positions
+#' @return A list with \code{data}, a \code{RangedSummarizedExperiment}, and
+#'     \code{target}, a \code{GRanges} of the SNP sites
 #' @examples
 #' set.seed(1)
 #' n <- 40
@@ -1575,10 +1568,8 @@ compareLaws <- function(data, target, laws = "all",
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' labels <- data.frame(
-#'     position = sites$position[1:15],
-#'     stringsAsFactors = FALSE
-#' )
+#' sites <- siteTable(sites)
+#' labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 #' fit <- fitSimulation(
 #'     sites, labels,
 #'     method = "bootstrap", verbose = FALSE
@@ -1625,10 +1616,7 @@ simulateSites <- function(fit, nSnp, nNonSnp, seqname = "chr22",
         }
         data <- data[, PILEUP_COLUMNS, drop = FALSE]
         rownames(data) <- NULL
-        target <- data.frame(
-            position = data$position[label == 1L],
-            stringsAsFactors = FALSE
-        )
-        list(data = data, target = target)
+        target <- .grangesFromPositions(data$position[label == 1L])
+        list(data = .asSites(data, sample = "simulated"), target = target)
     })
 }

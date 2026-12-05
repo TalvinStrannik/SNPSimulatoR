@@ -1,5 +1,5 @@
 toy_sites <- function(n_snp = 20L, n_non = 40L) {
-    data.frame(
+    siteTable(data.frame(
         position = paste0("chr1:", seq_len(n_snp + n_non)),
         reference = "A",
         A = c(rep(20L, n_snp), rep(40L, n_non)),
@@ -7,12 +7,29 @@ toy_sites <- function(n_snp = 20L, n_non = 40L) {
         G = 0L,
         T = 0L,
         stringsAsFactors = FALSE
-    )
+    ))
 }
 
 toy_labels <- function(sites, n_snp) {
-    data.frame(
-        position = sites$position[seq_len(n_snp)],
-        stringsAsFactors = FALSE
+    if (!inherits(sites, "SummarizedExperiment")) {
+        sites <- siteTable(sites)
+    }
+    SummarizedExperiment::rowRanges(sites)[seq_len(n_snp)]
+}
+
+site_counts <- function(sites) {
+    cbind(
+        A = site_base(sites, "A"),
+        C = site_base(sites, "C"),
+        G = site_base(sites, "G"),
+        T = site_base(sites, "T")
     )
+}
+
+site_base <- function(sites, base) {
+    SummarizedExperiment::assay(sites, base)[, 1L]
+}
+
+site_meta <- function(sites, column) {
+    SummarizedExperiment::rowData(sites)[[column]]
 }

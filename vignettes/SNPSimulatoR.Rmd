@@ -9,8 +9,8 @@ abstract: |
   identification of single nucleotide polymorphisms (SNPs) in the human
   genome. It counts the coverage of the nucleotides A, C, G and T from a
   BAM file, simulates SNP and non-SNP read counts, trains classifiers on
-  coverage and the alternative-allele fraction, and saves the calls to a
-  VCF file.
+  coverage and the alternative-allele fraction, and returns the calls as a
+  VCF object.
 vignette: |
   %\VignetteEncoding{UTF-8}
   %\VignetteIndexEntry{The SNPSimulatoR package: User's manual}
@@ -38,18 +38,19 @@ SNPSimulatoR (an SNP simulator; SNP stands for single nucleotide polymorphism)
 is a package for generative modelling and intelligent identification of single
 nucleotide polymorphisms (SNPs) in the human genome. It can count the coverage
 of the nucleotides A, C, G and T from a BAM file, simulate new SNP and non-SNP
-sites from a fitted generator, train several classifiers, and save the calls
-to a VCF file.
+sites from a fitted generator, train several classifiers, and return the
+calls as a VCF object.
 
 The example of the analysis pipeline has two parts. First, a BAM file shipped
 with Rsamtools is counted with `collectBasesPileup()`, using a stand-in
 reference made of A bases, so the call can be run without a predefined genome
 package. Second, the manual uses a 20,000-site window of an NA12878 GRCh37
 pile-up on chromosome 22, together with the HG001 SNP labels that fall in that
-window. A third file holds 2,000 further labelled SNP sites from the same
+window. A third site table holds 2,000 further labelled SNP sites from the same
 chromosome. Those sites lie outside the window, so the SNP margins can be
-checked on more labels than the few dozen inside the window. The files are in
-`inst/extdata/` and are reached with `system.file()`. Output files are written
+checked on more labels than the few dozen inside the window. The window, the
+labels and the extra SNP sites are the package data objects `chr22Pileup`,
+`chr22Snps` and `chr22SnpSample`. Output files are written
 under `tempdir()`.
 
 # Installing and loading the package
@@ -82,11 +83,12 @@ BiocManager::install("BSgenome.Hsapiens.UCSC.hg38")
 # Counting nucleotide bases from a BAM file
 
 `collectBasesPileup()` is the start of the analysis pipeline. It piles
-alignments over the contigs in the BAM header, or over intervals from a
-tab-separated file with columns `seqnames`, `start` and `end`. Each kept
-position is one table row: `position`, `reference`, `A`, `C`, `G` and `T`.
-The CSV is written in the same directory as the BAM file, and the path of
-that CSV is returned.
+alignments over the contigs in the BAM header, over a `GRanges`, or over
+intervals from a tab-separated file with columns `seqnames`, `start` and
+`end`. `bamFile` may be a file name or a `BamFile`. The return value is a
+one-sample `RangedSummarizedExperiment`: assays `A`, `C`, `G` and `T`, and
+the reference base on the row ranges. Nothing is written to disk unless
+`file` or `postfix` is set.
 
 In the call below, `bamFile` is only a file name. `workDir` is the directory
 that contains that file. `gr = "SeqInfo"` means "use every contig in the BAM
@@ -98,10 +100,10 @@ stores base qualities of 0. A typical experiment keeps the defaults of 20.
 `genome` is the reference genome used to fill the reference base: a BSgenome
 package name, a BSgenome object, or any named set of sequences. `threads = 1`
 keeps the pileup in the current R process. A larger value starts a PSOCK
-cluster, and that cluster needs this package to be installed. `postfix` is
-the text inserted before `.csv`. `coverage` is the minimum total of A, C, G
-and T. It is omitted here, so every piled position is kept. A positive number
-drops sites whose A+C+G+T sum is below that number.
+cluster, and that cluster needs this package to be installed. `coverage` is
+the minimum total of A, C, G and T. It is omitted here, so every piled
+position is kept. A positive number drops sites whose A+C+G+T sum is below
+that number. `file` would write the same counts to a CSV path.
 
 ```{r bam}
 bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
@@ -119,14 +121,13 @@ reference <- Biostrings::DNAStringSet(vapply(
 ))
 names(reference) <- as.character(Seqinfo::seqnames(info))
 counted <- collectBasesPileup(
-    bamFile = "ex1.bam",
+    bamFile = Rsamtools::BamFile(file.path(workDir, "ex1.bam")),
     gr = "SeqInfo",
     canChr = FALSE,
     baseq = 0,
     mapq = 0,
     genome = reference,
     threads = 1,
-    postfix = "example",
     workDir = workDir
 )
 counted
@@ -151,26 +152,22 @@ collectBasesPileup(
 )
 ```
 
-The following functions accept either the CSV path returned above, in
-`counted`, or a data.frame with the same six columns. Passing a BAM path to
-those functions is an error: the count table has to be built first.
+The following functions take that site table. A `data.frame` or a count file
+is read only by `siteTable()`. A `GRanges` is used for the regions passed to
+`collectBasesPileup()` and for SNP positions, not as another copy of the
+count table. Passing a BAM path to the later functions is an error: the
+count table has to be built first.
 
-# Frequency table
+# Site table
 
-The chromosome 22 window is a frequency table: one site per record, with the
-reference base and the counts of A, C, G and T. SNP labels are a second table
-with a `position` column.
+The chromosome 22 window is the site table `chr22Pileup`: one site per row,
+with the reference base and one assay each for A, C, G and T. SNP positions
+are the `GRanges` `chr22Snps`.
 
 ```{r files}
-pileupFile <- system.file(
-    "extdata", "chr22_pileup.txt",
-    package = "SNPSimulatoR"
-)
-snpFile <- system.file(
-    "extdata", "chr22_snp.txt",
-    package = "SNPSimulatoR"
-)
-summarisePileup(pileupFile, snpFile)
+data(chr22Pileup)
+data(chr22Snps)
+summarisePileup(chr22Pileup, chr22Snps)
 ```
 
 `plotSnpDensity()` plots mean depth and SNP labels in bins, so a long
@@ -179,19 +176,18 @@ bound on the number of bins along this window. The default is 2000. Without
 `target` the SNP track is zero.
 
 ```{r density, fig.width=7, fig.height=5}
-plotSnpDensity(pileupFile, snpFile, maxBins = 400)
+plotSnpDensity(chr22Pileup, chr22Snps, maxBins = 400)
 ```
 
 `dropUnsupportedSnps()` removes labelled SNP positions that have no
 non-reference read, because those sites cannot support an ALT allele. The
-frequency table itself is unchanged. The returned table keeps the columns of
-the label file. `attr(kept, "n_dropped")` is the number of labels that were
-removed.
+site table itself is unchanged. The return value is a `GRanges`.
+`metadata(kept)$n_dropped` is the number of labels that were removed.
 
 ```{r labels}
-kept <- dropUnsupportedSnps(pileupFile, snpFile)
-attr(kept, "n_dropped")
-nrow(kept)
+kept <- dropUnsupportedSnps(chr22Pileup, chr22Snps)
+S4Vectors::metadata(kept)$n_dropped
+length(kept)
 ```
 
 # Simulation modelling
@@ -228,21 +224,21 @@ to smallest.
 
 ```{r fit}
 parametric <- fitSimulation(
-    pileupFile, kept,
+    chr22Pileup, kept,
     method = "parametric", laws = "gamma", verbose = FALSE
 )
 compared <- fitSimulation(
-    pileupFile, kept,
+    chr22Pileup, kept,
     method = "parametric",
     laws = c("gamma", "weibull", "lognormal", "poisson"),
     verbose = FALSE
 )
 empirical <- fitSimulation(
-    pileupFile, kept,
+    chr22Pileup, kept,
     method = "empirical", verbose = FALSE
 )
 bootstrap <- fitSimulation(
-    pileupFile, kept,
+    chr22Pileup, kept,
     method = "bootstrap", verbose = FALSE
 )
 parametric
@@ -289,7 +285,7 @@ fitted again. `xmax` is omitted, so the axis stops at the 99th percentile.
 
 ```{r aic-window}
 lawComparison <- compareLaws(
-    pileupFile, kept,
+    chr22Pileup, kept,
     laws = "all", group = "non_snp"
 )
 lawComparison[
@@ -300,7 +296,7 @@ lawComparison[
 
 ```{r laws-x1, fig.width=7, fig.height=4.5}
 plotLawFit(
-    pileupFile, kept,
+    chr22Pileup, kept,
     comparison = lawComparison,
     laws = c("nbinom", "gamma", "weibull"),
     group = "non_snp", channels = "x1"
@@ -315,24 +311,25 @@ see after the continuous law has been rounded to an integer.
 
 ```{r channels-gamma, fig.width=7, fig.height=6}
 plotChannelFit(
-    pileupFile, kept, parametric,
+    chr22Pileup, kept, parametric,
     group = "non_snp", n = 2000, seed = 4
 )
 ```
 
 ```{r channels-compared, fig.width=7, fig.height=6}
 plotChannelFit(
-    pileupFile, kept, compared,
+    chr22Pileup, kept, compared,
     group = "non_snp", n = 2000, seed = 4
 )
 ```
 
 The window keeps only a few dozen SNP labels, which is too few for a
-histogram. `chr22_snp_sample.txt` holds 2,000 other chromosome 22 sites from
-the same NA12878 pile-up. Each one is an HG001 single-nucleotide variant with
+histogram. `chr22SnpSample` holds 2,000 other chromosome 22 sites from the
+same NA12878 pile-up. Each one is an HG001 single-nucleotide variant with
 at least one non-reference read, and none of them falls inside the window. The
 fit below keeps every non-SNP site of the window and adds these sites, together
-with the labels kept above, to the SNP class. `n = 2000` samples a simulated
+with the labels kept above, to the SNP class. The two site tables are row-bound
+with `BiocGenerics::rbind()`. `n = 2000` samples a simulated
 SNP set of about that size. The observed bars still use every labelled site.
 
 On the SNP panels, `x1` is the reference count. About a quarter of the labelled
@@ -345,17 +342,11 @@ stored as a point mass at zero. A few observed non-zeros can be placed beside
 that bar.
 
 ```{r snp-sample}
-snpSample <- system.file(
-    "extdata", "chr22_snp_sample.txt",
-    package = "SNPSimulatoR"
-)
-windowCounts <- data.table::fread(pileupFile, data.table = FALSE)
-sampleCounts <- data.table::fread(snpSample, data.table = FALSE)
-countCols <- c("position", "reference", "A", "C", "G", "T")
-snpCounts <- rbind(windowCounts[, countCols], sampleCounts[, countCols])
-snpLabels <- data.frame(
-    position = c(kept$position, sampleCounts$position),
-    stringsAsFactors = FALSE
+data(chr22SnpSample)
+snpCounts <- BiocGenerics::rbind(chr22Pileup, chr22SnpSample)
+snpLabels <- c(
+    GenomicRanges::granges(kept),
+    GenomicRanges::granges(SummarizedExperiment::rowRanges(chr22SnpSample))
 )
 snpFit <- fitSimulation(
     snpCounts, snpLabels,
@@ -400,10 +391,11 @@ Negative binomial is the lowest AIC. Gamma stays close to it on the histogram.
 The log-normal curve is taller and shorter than the observed bars.
 
 `simulateSites()` samples new sites from any of the three fits. `nSnp` and
-`nNonSnp` are the class sizes. `seqname` and `start` are omitted, so positions
-are `chr22:1`, `chr22:2` and so on. `seed` fixes the shuffle and the bootstrap
-or copula samples. The summary of the simulated table should follow the summary
-of the window the generator was fitted on.
+`nNonSnp` are the class sizes. `seqname` and `start` are omitted, so the
+sites lie on `chr22` from coordinate 1 upward. `data` is a site table and
+`target` is a `GRanges` of the simulated SNP sites. `seed` fixes the shuffle
+and the bootstrap or copula samples. The summary of the simulated table
+should follow the summary of the window the generator was fitted on.
 
 ```{r simulate}
 simulated <- simulateSites(
@@ -435,7 +427,10 @@ log-normal sigma and, separately, an additive sigma of 2.
 ```{r noise-names}
 SUPPORTED_NOISE
 noisy <- addNoise(simulated$data, sigma = 0.05, type = "lognormal", seed = 11)
-range(as.matrix(noisy[, c("A", "C", "G", "T")]))
+counts <- sapply(c("A", "C", "G", "T"), function(base) {
+    SummarizedExperiment::assay(noisy, base)[, 1L]
+})
+range(counts)
 summarisePileup(noisy, simulated$target)
 ```
 
@@ -470,10 +465,16 @@ classifiers are asked to learn.
 
 ```{r features, fig.width=7, fig.height=4}
 features <- extractFeatures(noisy)
-features$position <- noisy$position
-features$class <- ifelse(
-    features$position %in% simulated$target$position, "SNP", "non-SNP"
+noisyRanges <- SummarizedExperiment::rowRanges(noisy)
+features$position <- paste0(
+    GenomicRanges::seqnames(noisyRanges), ":",
+    GenomicRanges::start(noisyRanges)
 )
+snpAt <- paste0(
+    GenomicRanges::seqnames(simulated$target), ":",
+    GenomicRanges::start(simulated$target)
+)
+features$class <- ifelse(features$position %in% snpAt, "SNP", "non-SNP")
 head(features)
 ggplot2::ggplot(features, ggplot2::aes(x = x_sum_norm, fill = class)) +
     ggplot2::geom_histogram(position = "identity", alpha = 0.55, bins = 30) +
@@ -552,42 +553,50 @@ model from `trainCallers()`.
 ```{r chr22-callers}
 chr22Caller <- loadChr22Callers("log_reg")
 chr22Caller
-chr22Scores <- callSites(pileupFile, chr22Caller, probability = TRUE)
-summary(chr22Scores$ML_Prediction)
+chr22Scores <- callSites(chr22Pileup, chr22Caller, probability = TRUE)
+summary(SummarizedExperiment::rowData(chr22Scores)$ML_Prediction)
 ```
 
 # Calling and VCF
 
-`callSites()` computes a score for a frequency table with one stored model.
+`callSites()` computes a score for a site table with one stored model.
 `probability = FALSE`, the default, returns the class 0 or 1. `probability =
-TRUE` returns the SNP probability instead. `threshold` is omitted, so the cut
-stored in the model is used, which is 0.5. Here the chromosome 22 window is
-processed with the logistic regression trained on the simulated table. The
-first number below is the size of the call set at probability 0.5. The next
-two are how many of those calls were among the cleaned labels, and how many
-cleaned labels there were.
+TRUE` returns the SNP probability instead. The score is the rowData column
+`ML_Prediction`. `threshold` is omitted, so the cut stored in the model is
+used, which is 0.5. Here the chromosome 22 window is processed with the
+logistic regression trained on the simulated table. The first number below
+is the size of the call set at probability 0.5. The next two are how many of
+those calls were among the cleaned labels, and how many cleaned labels there
+were.
 
-`writeVcf()` records one VCFv4.0 record for each called site that has an
-alternative allele. The first argument is the call table. `outputVCF` is the
-file name, and `.vcf` is added when it is missing. `vcfDir` is the output
-directory. An absolute path, such as `tempdir()`, is used as given. A relative
-`vcfDir` is resolved inside `workDir`, and both default to the current
-directory when they are omitted. `score` is omitted, so the `ML_Prediction`
-column is copied into `QUAL`. `phred = FALSE`, the default, leaves that score
-unchanged, so the column stays a probability. `phred = TRUE` writes the Phred
-quality of the call, `-10 * log10(1 - p)`. A probability of 1 is written as
-100. `INFO` carries depth (`DP`), the total alternative support (`MMsum`) and
-the per-allele support (`MM`).
+`writeVcf()` builds a `CollapsedVCF` for each called site that has an
+alternative allele. `file` is omitted by default, so nothing is written.
+Passing a file name writes that object with `VariantAnnotation::writeVcf()`,
+and `.vcf` is added when it is missing. `vcfDir` is the output directory.
+An absolute path, such as `tempdir()`, is used as given. A relative `vcfDir`
+is resolved inside `workDir`, and both default to the current directory when
+they are omitted. `score` is omitted, so the `ML_Prediction` column is copied
+into `QUAL`. `phred = FALSE`, the default, leaves that score unchanged, so
+the column stays a probability. `phred = TRUE` stores the Phred quality of
+the call, `-10 * log10(1 - p)`. A probability of 1 is stored as 100. `INFO`
+carries depth (`DP`), the total alternative support (`MMsum`) and the
+per-allele support (`MM`).
 
 ```{r call}
-scores <- callSites(pileupFile, trained$models$log_reg, probability = TRUE)
-called <- scores[scores$ML_Prediction >= 0.5, ]
+scores <- callSites(chr22Pileup, trained$models$log_reg, probability = TRUE)
+called <- scores[SummarizedExperiment::rowData(scores)$ML_Prediction >= 0.5, ]
 nrow(called)
-sum(called$position %in% kept$position)
-nrow(kept)
-vcf <- writeVcf(called, "chr22_log_reg", vcfDir = tempdir())
+calledAt <- paste0(
+    GenomicRanges::seqnames(called), ":", GenomicRanges::start(called)
+)
+sum(calledAt %in% paste0(
+    GenomicRanges::seqnames(kept), ":", GenomicRanges::start(kept)
+))
+length(kept)
+vcfPath <- file.path(tempdir(), "chr22_log_reg.vcf")
+vcf <- writeVcf(called, vcfPath)
 vcf
-readLines(vcf, n = 8)
+readLines(vcfPath, n = 8)
 ```
 
 `saveModel()` writes one caller, including the feature order and the threshold,

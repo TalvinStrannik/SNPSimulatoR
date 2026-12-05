@@ -12,7 +12,7 @@ addNoise(
 )
 }
 \arguments{
-\item{data}{A frequency table, or a file path to one}
+\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{sigma}{A numeric vector of length 1 or 4. It sets the non-negative
 noise level. Default is 0.1}
@@ -24,10 +24,10 @@ Default is \code{lognormal}}
 does not reset the generator}
 }
 \value{
-The same frequency table, with noisy nucleotide counts added
+A site table with the same ranges and noisy nucleotide counts
 }
 \description{
-Add random noise to the A, C, G and T counts of a frequency table.
+Add random noise to the A, C, G and T counts of a site table.
 }
 \details{
 \code{sigma} is the noise parameter. Its meaning depends on the model.
@@ -66,6 +66,6 @@ sites <- data.frame(
     T = c(0L, 0L),
     stringsAsFactors = FALSE
 )
-addNoise(sites, sigma = 0)
-addNoise(sites, sigma = 1, type = "poisson", seed = 1)
+addNoise(siteTable(sites), sigma = 0)
+addNoise(siteTable(sites), sigma = 1, type = "poisson", seed = 1)
 }

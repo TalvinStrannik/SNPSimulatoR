@@ -37,8 +37,8 @@ test_that("callSites can return a probability or a label", {
     )
     probs <- callSites(sites, trained$models$rpart, probability = TRUE)
     classes <- callSites(sites, trained$models$rpart, probability = FALSE)
-    expect_true(all(probs$ML_Prediction[1:30] > 0.5))
-    expect_true(all(classes$ML_Prediction[1:30] == 1L))
+    expect_true(all(site_meta(probs, "ML_Prediction")[1:30] > 0.5))
+    expect_true(all(site_meta(classes, "ML_Prediction")[1:30] == 1L))
 })
 
 test_that("writeVcf keeps alternative alleles and the score", {
@@ -52,16 +52,29 @@ test_that("writeVcf keeps alternative alleles and the score", {
         ML_Prediction = c(0.2, 0.9, 0.8, 0.7),
         stringsAsFactors = FALSE
     )
-    path <- writeVcf(calls, "sites", vcfDir = tempdir())
-    lines <- readLines(path)
-    body <- lines[!startsWith(lines, "#")]
-    expect_equal(lines[[1L]], "##fileformat=VCFv4.0")
+    dir <- tempfile("vcf")
+    dir.create(dir)
+    vcf <- writeVcf(siteTable(calls), "sites", vcfDir = dir)
+    path <- file.path(dir, "sites.vcf")
+    expect_s4_class(vcf, "CollapsedVCF")
+    expect_true(file.exists(path))
+    expect_equal(as.character(GenomicRanges::seqnames(vcf)), c("chr1", "chr1", "chr2"))
+    expect_equal(GenomicRanges::start(vcf), c(100L, 300L, 50L))
+    expect_equal(as.character(VariantAnnotation::ref(vcf)), c("A", "A", "C"))
+    expect_equal(
+        unname(as.character(unlist(VariantAnnotation::alt(vcf)))),
+        c("G", "C", "G", "T")
+    )
+    expect_equal(VariantAnnotation::qual(vcf), c(0.9, 0.7, 0.2))
+    expect_equal(VariantAnnotation::info(vcf)$MMsum, c(6L, 5L, 4L))
+    body <- readLines(path)
+    body <- body[!startsWith(body, "#")]
     expect_equal(length(body), 3L)
     expect_match(body[[1L]], "^chr1\t100\t")
-    expect_match(body[[1L]], "\t0.9\t")
-    expect_true(any(grepl("chr1\t300\t.*\tA\tC,G\t", body)))
-    expect_true(any(grepl("MMsum=5;MM=2,3", body)))
-    unlink(path)
+    expect_true(any(grepl("MMsum=5", body)))
+    bare <- writeVcf(siteTable(calls))
+    expect_s4_class(bare, "CollapsedVCF")
+    unlink(dir, recursive = TRUE)
 })
 
 test_that("writeVcf can store a Phred quality", {
@@ -75,18 +88,22 @@ test_that("writeVcf can store a Phred quality", {
         ML_Prediction = c(0.9, 1),
         stringsAsFactors = FALSE
     )
-    path <- writeVcf(calls, "phred", vcfDir = tempdir(), phred = TRUE)
+    dir <- tempfile("phred")
+    dir.create(dir)
+    vcf <- writeVcf(siteTable(calls), "phred", vcfDir = dir, phred = TRUE)
+    path <- file.path(dir, "phred.vcf")
+    expect_equal(VariantAnnotation::qual(vcf), c(10, 100))
     body <- readLines(path)
     body <- body[!startsWith(body, "#")]
     expect_match(body[[1L]], "\t10\t")
     expect_match(body[[2L]], "\t100\t")
     expect_error(
-        writeVcf(calls, "bad", vcfDir = tempdir(), phred = "yes"),
+        writeVcf(siteTable(calls), "bad", vcfDir = tempdir(), phred = "yes"),
         "phred"
     )
     calls$ML_Prediction <- c(0.9, 1.2)
     expect_error(
-        writeVcf(calls, "bad", vcfDir = tempdir(), phred = TRUE),
+        writeVcf(siteTable(calls), "bad", vcfDir = tempdir(), phred = TRUE),
         "between 0 and 1"
     )
     unlink(path)
@@ -115,7 +132,10 @@ test_that("models reload and export one native file per caller", {
     expect_s3_class(loaded, "SNPModel")
     original <- callSites(sites, trained$models$nnet)
     restored <- callSites(sites, loaded)
-    expect_equal(restored$ML_Prediction, original$ML_Prediction)
+    expect_equal(
+        site_meta(restored, "ML_Prediction"),
+        site_meta(original, "ML_Prediction")
+    )
     unlink(path)
     unlink(dir, recursive = TRUE)
 })

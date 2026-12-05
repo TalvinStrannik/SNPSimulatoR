@@ -123,7 +123,7 @@
 
 #' Genomic ranges to scan
 #'
-#' @param gr \code{SeqInfo} or a path to a region table
+#' @param gr \code{SeqInfo}, a \code{GRanges}, or a path to a region table
 #' @param canChr Drop non-canonical chromosomes when \code{TRUE}
 #' @param bam_link A BamFile
 #' @param workDir Directory used to resolve a relative region file
@@ -131,7 +131,17 @@
 #' @keywords internal
 #' @noRd
 .buildPileupRegions <- function(gr, canChr, bam_link, workDir) {
-    if (identical(gr, "SeqInfo")) {
+    if (inherits(gr, "GRanges")) {
+        regions <- data.frame(
+            seqnames = as.character(GenomicRanges::seqnames(gr)),
+            start = as.numeric(GenomicRanges::start(gr)),
+            end = as.numeric(GenomicRanges::end(gr)),
+            stringsAsFactors = FALSE
+        )
+        if (!.bamHasChrPrefix(bam_link)) {
+            regions$seqnames <- sub("^chr", "", regions$seqnames)
+        }
+    } else if (identical(gr, "SeqInfo")) {
         info <- Rsamtools::seqinfo(bam_link)
         regions <- data.frame(
             seqnames = as.character(Seqinfo::seqnames(info)),
@@ -142,7 +152,7 @@
         if (any(!is.finite(regions$end) | regions$end < 1)) {
             stop(
                 "The BAM header has no sequence lengths. ",
-                "Pass gr as a region file"
+                "Pass gr as a GRanges or a region file"
             )
         }
     } else {
@@ -331,15 +341,13 @@
     BiocParallel::bplapply(..., BPPARAM = bpparam)
 }
 
-#' Merge chunk files into one CSV
+#' Merge chunk files into one count table
 #'
 #' @param tmpDir Directory of \code{temp_stat_*.csv} files
-#' @param bam Full path of the BAM file
-#' @param postfix Optional name inserted before \code{.csv}
-#' @return The CSV path
+#' @return A data.frame of pileup counts
 #' @keywords internal
 #' @noRd
-.consolidatePileupResults <- function(tmpDir, bam, postfix) {
+.consolidatePileupResults <- function(tmpDir) {
     files <- list.files(tmpDir, pattern = "^temp_stat.*\\.csv$")
     if (length(files) == 0L) {
         stop("No pileup positions were written. Relax coverage, baseq or mapq")
@@ -353,30 +361,28 @@
     })
     info <- do.call(rbind, info)
     info <- info[order(info$chr, info$pos), , drop = FALSE]
-    if (is.null(postfix) || !nzchar(postfix)) {
-        postfix <- "PileupResults"
+    chunks <- lapply(info$file, function(file) {
+        data.table::fread(file.path(tmpDir, file), data.table = FALSE)
+    })
+    merged <- data.table::rbindlist(chunks)
+    as.data.frame(merged[!duplicated(merged)])
+}
+
+#' Write a count table when the caller asked for a file
+#'
+#' @param table Frequency table
+#' @param path Destination
+#' @return The path, invisibly
+#' @keywords internal
+#' @noRd
+.writeCountFile <- function(table, path) {
+    directory <- dirname(path)
+    if (!dir.exists(directory)) {
+        dir.create(directory, recursive = TRUE, showWarnings = FALSE)
     }
-    csv_file <- paste0(
-        sub("\\.bam$", "", bam, ignore.case = TRUE), ".", postfix, ".csv"
-    )
-    if (file.exists(csv_file)) {
-        file.remove(csv_file)
-    }
-    for (file in info$file) {
-        full_path <- file.path(tmpDir, file)
-        chunk <- data.table::fread(full_path, data.table = FALSE)
-        data.table::fwrite(
-            chunk,
-            csv_file,
-            append = file.exists(csv_file),
-            col.names = !file.exists(csv_file)
-        )
-        file.remove(full_path)
-    }
-    merged <- data.table::fread(csv_file)
-    merged <- merged[!duplicated(merged)]
-    data.table::fwrite(merged, csv_file)
-    csv_file
+    keep <- intersect(c(PILEUP_COLUMNS), colnames(table))
+    data.table::fwrite(table[, keep, drop = FALSE], path)
+    invisible(path)
 }
 
 #' Resolve the BAM path without changing the working directory
@@ -416,8 +422,11 @@
 #' @keywords internal
 #' @noRd
 .checkPileupArgs <- function(bamFile, threads, depth, baseq, mapq, coverage) {
+    if (inherits(bamFile, "BamFile")) {
+        bamFile <- BiocGenerics::path(bamFile)
+    }
     if (!is.character(bamFile) || length(bamFile) != 1L || !nzchar(bamFile)) {
-        stop("bamFile must be one BAM file name or path")
+        stop("bamFile must be a BamFile or one BAM file name or path")
     }
     if (!is.numeric(threads) || length(threads) != 1L || threads < 1) {
         stop("threads must be a positive number")
@@ -441,25 +450,24 @@
 
 #' Count A, C, G and T coverage in a BAM file
 #'
-#' Count A, C, G and T read coverage at piled positions and write the counts
-#' to a CSV file.
+#' Count A, C, G and T read coverage at piled positions.
 #'
 #' @details
-#' Alignments in \code{bamFile} are piled up.
+#' Alignments in \code{bamFile} are piled up. \code{bamFile} may be a file
+#' name or a \code{BamFile}.
 #' \code{gr = "SeqInfo"} uses every contig in the BAM header.
+#' A \code{GRanges} is used as the scan regions.
 #' Any other value of \code{gr} is a tab-separated region file with columns
 #' \code{seqnames}, \code{start} and \code{end}.
 #'
 #' A position is kept when it passes the base-quality, mapping-quality and
-#' coverage filters. Each kept position is one row of the table.
-#' The columns are \code{position}, \code{reference}, \code{A}, \code{C},
-#' \code{G} and \code{T}. The last four columns are nucleotide counts.
+#' coverage filters. The result is a one-sample site table: one assay for
+#' each of A, C, G and T, and the reference base on the row ranges.
 #'
-#' The table is written as a CSV file in the same directory as the BAM file.
-#' The function returns that file path. The value is invisible, so assign
-#' the path or pass the call to \code{print}.
-#' Pass the returned path to \code{summarisePileup}, \code{fitSimulation} or
-#' \code{callSites}.
+#' The table is kept in memory. \code{file} writes that table to a CSV path.
+#' A \code{postfix} without \code{file} writes
+#' \code{<bam>.<postfix>.csv} beside the BAM file, which is the previous
+#' location of the count file.
 #'
 #' \code{genome} is the name of a BSgenome package, a BSgenome object, or any
 #' named set of sequences whose names match the BAM contigs.
@@ -471,11 +479,13 @@
 #'     The file is read from \code{file.path(workDir, bamDir, bamFile)}.
 #'     \code{NULL} reads the file from \code{workDir}.
 #'     This argument is not used when \code{bamFile} is an absolute path
-#' @param bamFile File name of the BAM file.
+#'     or a \code{BamFile}
+#' @param bamFile A \code{BamFile}, or the file name of a BAM file.
 #'     A file name is resolved from \code{workDir} and \code{bamDir}.
 #'     An absolute path names the file directly, and then \code{workDir} and
 #'     \code{bamDir} are not used to find it
 #' @param gr \code{"SeqInfo"} uses every contig in the BAM header.
+#'     A \code{GRanges} supplies the regions directly.
 #'     Any other string is the file path of a region file.
 #'     A relative path is resolved from \code{workDir}.
 #'     An absolute path is used as given
@@ -490,15 +500,17 @@
 #' @param genome BSgenome package name, a BSgenome object, or named reference
 #'     sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg38}
 #' @param tmpDir Directory for chunk files. Default is \code{tempdir}
-#' @param postfix Text inserted before the \code{.csv} extension. \code{NULL}
-#'     uses \code{PileupResults}
+#' @param postfix Text used when writing \code{<bam>.<postfix>.csv} beside
+#'     the BAM file. \code{NULL}, the default, does not write that file
 #' @param threads Workers for the pileup. Default is 1, which stays in the
 #'     current process. A larger value uses a PSOCK cluster and needs this
 #'     package to be installed
 #' @param workDir Directory used to resolve a relative BAM file name and a
 #'     relative region file. \code{NULL} uses the current directory
-#' @return The file path of the written CSV. The value is invisible, so
-#'     assign it or pass it to \code{print} to see the path
+#' @param file Optional CSV path. \code{NULL}, the default, does not write
+#'     a file
+#' @return A \code{RangedSummarizedExperiment} with assays \code{A},
+#'     \code{C}, \code{G} and \code{T}
 #' @examples
 #' bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
 #' if (nzchar(bam)) {
@@ -508,24 +520,26 @@
 #'         c(bam, paste0(bam, ".bai")),
 #'         file.path(workDir, c("ex1.bam", "ex1.bam.bai"))
 #'     )
-#'     info <- Rsamtools::seqinfo(Rsamtools::BamFile(
-#'         file.path(workDir, "ex1.bam")
-#'     ))
+#'     link <- Rsamtools::BamFile(file.path(workDir, "ex1.bam"))
+#'     info <- Rsamtools::seqinfo(link)
 #'     ref <- Biostrings::DNAStringSet(vapply(
 #'         Seqinfo::seqlengths(info),
 #'         function(n) paste(rep("A", n), collapse = ""),
 #'         character(1)
 #'     ))
 #'     names(ref) <- Seqinfo::seqnames(info)
+#'     regions <- GenomicRanges::GRanges(
+#'         seqnames = Seqinfo::seqnames(info),
+#'         ranges = IRanges::IRanges(1, Seqinfo::seqlengths(info))
+#'     )
 #'     collectBasesPileup(
-#'         bamFile = "ex1.bam",
-#'         gr = "SeqInfo",
+#'         bamFile = link,
+#'         gr = regions,
 #'         canChr = FALSE,
 #'         baseq = 0,
 #'         mapq = 0,
 #'         genome = ref,
 #'         threads = 1,
-#'         postfix = "example",
 #'         workDir = workDir
 #'     )
 #' }
@@ -542,7 +556,11 @@ collectBasesPileup <- function(bamDir = NULL,
     tmpDir = tempdir(),
     postfix = NULL,
     threads = 1L,
-    workDir = NULL) {
+    workDir = NULL,
+    file = NULL) {
+    if (inherits(bamFile, "BamFile")) {
+        bamFile <- BiocGenerics::path(bamFile)
+    }
     if (is.null(workDir)) {
         workDir <- getwd()
     }
@@ -570,5 +588,19 @@ collectBasesPileup <- function(bamDir = NULL,
         assign_reference = .assignReferenceNucleotides,
         write_chunk = .writePileupChunk
     )
-    invisible(.consolidatePileupResults(run_tmp, bam, postfix))
+    table <- .consolidatePileupResults(run_tmp)
+    outPath <- file
+    if (is.null(outPath) && !is.null(postfix) && nzchar(postfix)) {
+        outPath <- paste0(
+            sub("\\.bam$", "", bam, ignore.case = TRUE), ".", postfix, ".csv"
+        )
+    }
+    if (!is.null(outPath)) {
+        .writeCountFile(table, outPath)
+    }
+    sample <- sub("\\.bam$", "", basename(bam), ignore.case = TRUE)
+    if (!nzchar(sample)) {
+        sample <- "sample"
+    }
+    .asSites(table, sample = sample)
 }

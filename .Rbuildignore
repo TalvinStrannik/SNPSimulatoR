@@ -1,7 +1,6 @@
 ^SNPSimulatoR\.Rproj$
 ^\.Rproj\.user$
 ^src/.*\.dll$
-^src/Makevars$
 ^src/.*\.o$
 ^src/.*\.so$
 ^LICENSE\.md$

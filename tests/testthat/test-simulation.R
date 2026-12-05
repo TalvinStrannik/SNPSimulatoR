@@ -51,7 +51,9 @@ test_that("one worker repeats a seeded draw", {
     )
     one <- simulateSites(fit, nSnp = 40, nNonSnp = 0, seed = 3, threads = 1)
     again <- simulateSites(fit, nSnp = 40, nNonSnp = 0, seed = 3, threads = 1)
+    two <- simulateSites(fit, nSnp = 40, nNonSnp = 0, seed = 3, threads = 2)
     expect_equal(again$data, one$data)
+    expect_equal(two$data, one$data)
     expect_error(
         simulateSites(fit, nSnp = 40, nNonSnp = 0, seed = 3, threads = 0),
         "threads"

@@ -244,11 +244,13 @@ struct CountWorker : public Worker {
     }
 
     void operator()(std::size_t begin, std::size_t end) {
-        std::mt19937_64 rng(
-            seed + static_cast<uint64_t>(begin) * 0x9E3779B97F4A7C15ULL
-        );
         std::normal_distribution<double> normal(0.0, 1.0);
         for (std::size_t i = begin; i < end; ++i) {
+            // The row index, not the chunk start, so the draw does not
+            // depend on how parallelFor splits the range
+            std::mt19937_64 rng(
+                seed + static_cast<uint64_t>(i) * 0x9E3779B97F4A7C15ULL
+            );
             double z[4];
             for (int j = 0; j < 4; ++j) {
                 z[j] = normal(rng);

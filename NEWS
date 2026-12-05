@@ -1,4 +1,6 @@
 Changes in version 0.99.0 (2026-11-29)
++ A simulateSites seed follows the row index, so the same seed draws the
+  same sites at every thread count
 + Site tables are RangedSummarizedExperiment objects with one assay per
   base. A data.frame or a count file is read only by siteTable. SNP
   positions are a GRanges. collectBasesPileup accepts a BamFile and a

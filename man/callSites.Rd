@@ -4,7 +4,7 @@
 \alias{callSites}
 \title{Compute a classifier score for each site}
 \usage{
-callSites(data, model, probability = FALSE, threshold = NULL)
+callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 }
 \arguments{
 \item{data}{A frequency table, or a file path to one}
@@ -18,6 +18,9 @@ probability. If \code{FALSE}, \code{ML_Prediction} is the class label
 \item{threshold}{Decision threshold used when \code{probability} is
 \code{FALSE}. \code{NULL} uses the threshold stored in \code{model}.
 \code{trainCallers} stores 0.5}
+
+\item{threads}{Workers used while the two features are extracted.
+Default is 1}
 }
 \value{
 The frequency table of the sites that were scored. The column

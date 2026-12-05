@@ -4,7 +4,15 @@
 \alias{simulateSites}
 \title{Simulate a frequency table from a fitted generator}
 \usage{
-simulateSites(fit, nSnp, nNonSnp, seqname = "chr22", start = 1L, seed = NULL)
+simulateSites(
+  fit,
+  nSnp,
+  nNonSnp,
+  seqname = "chr22",
+  start = 1L,
+  seed = NULL,
+  threads = 1L
+)
 }
 \arguments{
 \item{fit}{An \code{SNPSimFit} object from \code{fitSimulation}}
@@ -20,6 +28,10 @@ simulateSites(fit, nSnp, nNonSnp, seqname = "chr22", start = 1L, seed = NULL)
 
 \item{seed}{An optional seed for the random number generator. \code{NULL}
 does not reset the generator}
+
+\item{threads}{Workers used by the copula sampler. Default is 1.
+The bootstrap generator does not use them. The same seed can still
+draw different sites when \code{threads} changes}
 }
 \value{
 A list with \code{data}, the frequency table, and \code{target},

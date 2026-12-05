@@ -958,13 +958,14 @@
 #' @return A list with margins, correlation and reference frequencies
 #' @keywords internal
 #' @noRd
-.fitGroup <- function(data, method, minPositive, laws, lower = NULL) {
+.fitGroup <- function(data, method, minPositive, laws, lower = NULL,
+    threads = 1L) {
     floorCount <- if (method == "parametric") {
         .coverageFloor(data, lower)
     } else {
         0
     }
-    channels <- .extractChannels(data)
+    channels <- .extractChannels(data, threads)
     margins <- lapply(seq_len(4L), function(j) {
         .fitMargin(channels[, j], method, minPositive, laws, floorCount)
     })
@@ -1069,6 +1070,8 @@ print.SNPSimFit <- function(x, ...) {
 #' @param lower Smallest total coverage kept in the sample. \code{NULL}
 #'     detects a floor, and \code{0} turns truncation off
 #' @param verbose If \code{TRUE}, print the class sizes and chosen laws
+#' @param threads Workers used while the four channels are extracted.
+#'     Default is 1. The bootstrap generator does not use them
 #' @return An object of class \code{SNPSimFit}
 #' @examples
 #' set.seed(1)
@@ -1093,10 +1096,12 @@ fitSimulation <- function(data, target,
     laws = "gamma",
     minPositive = 30L,
     lower = NULL,
-    verbose = TRUE) {
+    verbose = TRUE,
+    threads = 1L) {
     method <- match.arg(method)
     laws <- .matchLaws(laws)
     minPositive <- .checkSimControls(lower, minPositive)
+    threads <- .checkThreads(threads)
     data <- .readPileup(data)
     target <- .readTarget(target)
     isSnp <- data$position %in% target$position
@@ -1118,10 +1123,12 @@ fitSimulation <- function(data, target,
             method = method,
             laws = if (method == "parametric") laws else NULL,
             snp = .fitGroup(
-                data[isSnp, , drop = FALSE], method, minPositive, laws, lower
+                data[isSnp, , drop = FALSE], method, minPositive, laws, lower,
+                threads
             ),
             non_snp = .fitGroup(
-                data[!isSnp, , drop = FALSE], method, minPositive, laws, lower
+                data[!isSnp, , drop = FALSE], method, minPositive, laws, lower,
+                threads
             )
         )
     }
@@ -1335,6 +1342,8 @@ fitSimulation <- function(data, target,
 #'     is fitted. Default is 30
 #' @param lower Smallest total coverage kept in the sample. \code{NULL}
 #'     detects a floor, and \code{0} turns truncation off
+#' @param threads Workers used while the four channels are extracted.
+#'     Default is 1
 #' @return A data.frame of class \code{LawComparison}, one row per class,
 #'     channel and law. Columns are \code{class}, \code{channel}, \code{law},
 #'     \code{status}, \code{aic}, \code{delta}, \code{selected}, \code{p1},
@@ -1364,10 +1373,11 @@ fitSimulation <- function(data, target,
 #' @export
 compareLaws <- function(data, target, laws = "all",
     group = c("both", "snp", "non_snp"),
-    minPositive = 30L, lower = NULL) {
+    minPositive = 30L, lower = NULL, threads = 1L) {
     group <- match.arg(group)
     laws <- .matchLaws(laws)
     minPositive <- .checkSimControls(lower, minPositive)
+    threads <- .checkThreads(threads)
     data <- .readPileup(data)
     target <- .readTarget(target)
     isSnp <- data$position %in% target$position
@@ -1385,7 +1395,7 @@ compareLaws <- function(data, target, laws = "all",
             data[!isSnp, , drop = FALSE]
         }
         floorCount <- .coverageFloor(block, lower)
-        channels <- .extractChannels(block)
+        channels <- .extractChannels(block, threads)
         rows <- lapply(seq_len(4L), function(j) {
             .compareChannel(
                 channels[, j], paste0("x", j), className,
@@ -1467,7 +1477,7 @@ compareLaws <- function(data, target, laws = "all",
 #' @return A data.frame with reference and base counts
 #' @keywords internal
 #' @noRd
-.simulateGroup <- function(group, n) {
+.simulateGroup <- function(group, n, threads = 1L) {
     empty <- data.frame(
         reference = character(),
         A = integer(), C = integer(), G = integer(), T = integer(),
@@ -1501,7 +1511,8 @@ compareLaws <- function(data, target, laws = "all",
         lower,
         empValues,
         empCdf,
-        seed
+        seed,
+        threads
     )
     reference <- sample(BASES, n, replace = TRUE, prob = group$referenceFreq)
     as.data.frame(
@@ -1547,6 +1558,9 @@ compareLaws <- function(data, target, laws = "all",
 #' @param start First genomic coordinate. Default is 1
 #' @param seed An optional seed for the random number generator. \code{NULL}
 #'     does not reset the generator
+#' @param threads Workers used by the copula sampler. Default is 1.
+#'     The bootstrap generator does not use them. The same seed can still
+#'     draw different sites when \code{threads} changes
 #' @return A list with \code{data}, the frequency table, and \code{target},
 #'     the SNP positions
 #' @examples
@@ -1572,7 +1586,7 @@ compareLaws <- function(data, target, laws = "all",
 #' simulateSites(fit, nSnp = 4, nNonSnp = 6, seed = 2)
 #' @export
 simulateSites <- function(fit, nSnp, nNonSnp, seqname = "chr22",
-    start = 1L, seed = NULL) {
+    start = 1L, seed = NULL, threads = 1L) {
     if (!inherits(fit, "SNPSimFit")) {
         stop("fit must be an SNPSimFit from fitSimulation")
     }
@@ -1587,13 +1601,14 @@ simulateSites <- function(fit, nSnp, nNonSnp, seqname = "chr22",
     }
     nSnp <- as.integer(nSnp)
     nNonSnp <- as.integer(nNonSnp)
+    threads <- .checkThreads(threads)
     .withOptionalSeed(seed, {
         if (fit$method == "bootstrap") {
             snp <- .bootstrapRows(fit$snp, nSnp)
             nonSnp <- .bootstrapRows(fit$non_snp, nNonSnp)
         } else {
-            snp <- .simulateGroup(fit$snp, nSnp)
-            nonSnp <- .simulateGroup(fit$non_snp, nNonSnp)
+            snp <- .simulateGroup(fit$snp, nSnp, threads)
+            nonSnp <- .simulateGroup(fit$non_snp, nNonSnp, threads)
         }
         data <- rbind(snp, nonSnp)
         label <- c(rep(1L, nSnp), rep(0L, nNonSnp))

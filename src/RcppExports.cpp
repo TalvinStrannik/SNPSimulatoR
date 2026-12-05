@@ -11,8 +11,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // extract_features_cpp
-DataFrame extract_features_cpp(IntegerVector A, IntegerVector C, IntegerVector G, IntegerVector countT, IntegerVector refIndex);
-RcppExport SEXP _SNPSimulatoR_extract_features_cpp(SEXP ASEXP, SEXP CSEXP, SEXP GSEXP, SEXP countTSEXP, SEXP refIndexSEXP) {
+DataFrame extract_features_cpp(IntegerVector A, IntegerVector C, IntegerVector G, IntegerVector countT, IntegerVector refIndex, int threads);
+RcppExport SEXP _SNPSimulatoR_extract_features_cpp(SEXP ASEXP, SEXP CSEXP, SEXP GSEXP, SEXP countTSEXP, SEXP refIndexSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -21,13 +21,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< IntegerVector >::type G(GSEXP);
     Rcpp::traits::input_parameter< IntegerVector >::type countT(countTSEXP);
     Rcpp::traits::input_parameter< IntegerVector >::type refIndex(refIndexSEXP);
-    rcpp_result_gen = Rcpp::wrap(extract_features_cpp(A, C, G, countT, refIndex));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(extract_features_cpp(A, C, G, countT, refIndex, threads));
     return rcpp_result_gen;
 END_RCPP
 }
 // extract_channels_cpp
-NumericMatrix extract_channels_cpp(IntegerVector A, IntegerVector C, IntegerVector G, IntegerVector countT, IntegerVector refIndex);
-RcppExport SEXP _SNPSimulatoR_extract_channels_cpp(SEXP ASEXP, SEXP CSEXP, SEXP GSEXP, SEXP countTSEXP, SEXP refIndexSEXP) {
+NumericMatrix extract_channels_cpp(IntegerVector A, IntegerVector C, IntegerVector G, IntegerVector countT, IntegerVector refIndex, int threads);
+RcppExport SEXP _SNPSimulatoR_extract_channels_cpp(SEXP ASEXP, SEXP CSEXP, SEXP GSEXP, SEXP countTSEXP, SEXP refIndexSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -36,13 +37,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< IntegerVector >::type G(GSEXP);
     Rcpp::traits::input_parameter< IntegerVector >::type countT(countTSEXP);
     Rcpp::traits::input_parameter< IntegerVector >::type refIndex(refIndexSEXP);
-    rcpp_result_gen = Rcpp::wrap(extract_channels_cpp(A, C, G, countT, refIndex));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(extract_channels_cpp(A, C, G, countT, refIndex, threads));
     return rcpp_result_gen;
 END_RCPP
 }
 // simulate_counts_cpp
-NumericMatrix simulate_counts_cpp(int n, NumericMatrix cholesky, NumericVector zeroProb, IntegerVector family, NumericVector param1, NumericVector param2, NumericVector lower, List empValues, List empCdf, double seed);
-RcppExport SEXP _SNPSimulatoR_simulate_counts_cpp(SEXP nSEXP, SEXP choleskySEXP, SEXP zeroProbSEXP, SEXP familySEXP, SEXP param1SEXP, SEXP param2SEXP, SEXP lowerSEXP, SEXP empValuesSEXP, SEXP empCdfSEXP, SEXP seedSEXP) {
+NumericMatrix simulate_counts_cpp(int n, NumericMatrix cholesky, NumericVector zeroProb, IntegerVector family, NumericVector param1, NumericVector param2, NumericVector lower, List empValues, List empCdf, double seed, int threads);
+RcppExport SEXP _SNPSimulatoR_simulate_counts_cpp(SEXP nSEXP, SEXP choleskySEXP, SEXP zeroProbSEXP, SEXP familySEXP, SEXP param1SEXP, SEXP param2SEXP, SEXP lowerSEXP, SEXP empValuesSEXP, SEXP empCdfSEXP, SEXP seedSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -56,7 +58,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< List >::type empValues(empValuesSEXP);
     Rcpp::traits::input_parameter< List >::type empCdf(empCdfSEXP);
     Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
-    rcpp_result_gen = Rcpp::wrap(simulate_counts_cpp(n, cholesky, zeroProb, family, param1, param2, lower, empValues, empCdf, seed));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(simulate_counts_cpp(n, cholesky, zeroProb, family, param1, param2, lower, empValues, empCdf, seed, threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -74,9 +77,9 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_SNPSimulatoR_extract_features_cpp", (DL_FUNC) &_SNPSimulatoR_extract_features_cpp, 5},
-    {"_SNPSimulatoR_extract_channels_cpp", (DL_FUNC) &_SNPSimulatoR_extract_channels_cpp, 5},
-    {"_SNPSimulatoR_simulate_counts_cpp", (DL_FUNC) &_SNPSimulatoR_simulate_counts_cpp, 10},
+    {"_SNPSimulatoR_extract_features_cpp", (DL_FUNC) &_SNPSimulatoR_extract_features_cpp, 6},
+    {"_SNPSimulatoR_extract_channels_cpp", (DL_FUNC) &_SNPSimulatoR_extract_channels_cpp, 6},
+    {"_SNPSimulatoR_simulate_counts_cpp", (DL_FUNC) &_SNPSimulatoR_simulate_counts_cpp, 11},
     {"_SNPSimulatoR_channels_to_bases_cpp", (DL_FUNC) &_SNPSimulatoR_channels_to_bases_cpp, 2},
     {NULL, NULL, 0}
 };

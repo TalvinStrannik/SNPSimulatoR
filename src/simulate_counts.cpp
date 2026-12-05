@@ -270,14 +270,14 @@ NumericMatrix simulate_counts_cpp(int n, NumericMatrix cholesky,
                                   NumericVector zeroProb, IntegerVector family,
                                   NumericVector param1, NumericVector param2,
                                   NumericVector lower, List empValues,
-                                  List empCdf, double seed) {
+                                  List empCdf, double seed, int threads = 1) {
     NumericMatrix out(n, 4);
     if (n > 0) {
         CountWorker worker(
             cholesky, zeroProb, family, param1, param2, lower,
             empValues, empCdf, seed, out
         );
-        parallelFor(0, n, worker);
+        parallelFor(0, n, worker, 1, threads);
     }
     colnames(out) = CharacterVector::create("x1", "x2", "x3", "x4");
     return out;

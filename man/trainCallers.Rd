@@ -12,7 +12,8 @@ trainCallers(
   testFraction = 0.2,
   folds = 5L,
   seed = 1,
-  verbose = TRUE
+  verbose = TRUE,
+  threads = 1L
 )
 }
 \arguments{
@@ -37,6 +38,9 @@ not reset the random number generator. Default is 1}
 
 \item{verbose}{If \code{TRUE}, print the model being trained and the
 cross-validated Matthews correlation}
+
+\item{threads}{Workers for feature extraction and for \code{xgboost}.
+The other callers stay on one thread. Default is 1}
 }
 \value{
 An object of class \code{SNPTrainResult}. \code{models} is a named

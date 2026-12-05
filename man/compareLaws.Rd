@@ -10,7 +10,8 @@ compareLaws(
   laws = "all",
   group = c("both", "snp", "non_snp"),
   minPositive = 30L,
-  lower = NULL
+  lower = NULL,
+  threads = 1L
 )
 }
 \arguments{
@@ -29,6 +30,9 @@ is fitted. Default is 30}
 
 \item{lower}{Smallest total coverage kept in the sample. \code{NULL}
 detects a floor, and \code{0} turns truncation off}
+
+\item{threads}{Workers used while the four channels are extracted.
+Default is 1}
 }
 \value{
 A data.frame of class \code{LawComparison}, one row per class,

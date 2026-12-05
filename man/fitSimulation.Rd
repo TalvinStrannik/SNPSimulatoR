@@ -11,7 +11,8 @@ fitSimulation(
   laws = "gamma",
   minPositive = 30L,
   lower = NULL,
-  verbose = TRUE
+  verbose = TRUE,
+  threads = 1L
 )
 }
 \arguments{
@@ -33,6 +34,9 @@ continuous or empirical law is fitted. Default is 30}
 detects a floor, and \code{0} turns truncation off}
 
 \item{verbose}{If \code{TRUE}, print the class sizes and chosen laws}
+
+\item{threads}{Workers used while the four channels are extracted.
+Default is 1. The bootstrap generator does not use them}
 }
 \value{
 An object of class \code{SNPSimFit}

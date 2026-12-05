@@ -1,4 +1,7 @@
 Changes in version 0.99.0 (2026-11-29)
++ Feature extraction, channel counts, simulation and xgboost training use
+  one thread unless threads is raised. Loading the package no longer claims
+  every core for RcppParallel
 + Initial release
 + collectBasesPileup counts bases from a BAM file. Training uses coverage
   and the alternative-allele fraction, and writeVcf writes the calls to a

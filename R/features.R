@@ -8,6 +8,20 @@
     match(reference, BASES) - 1L
 }
 
+#' Keep a worker count inside the range parallelFor accepts
+#'
+#' @param threads Requested workers
+#' @return An integer of at least 1
+#' @keywords internal
+#' @noRd
+.checkThreads <- function(threads) {
+    if (length(threads) != 1L || is.na(threads) || !is.numeric(threads) ||
+        threads < 1) {
+        stop("threads must be one positive number")
+    }
+    as.integer(threads)
+}
+
 #' Extract coverage and the alternative-allele fraction
 #'
 #' Extract the site coverage and the alternative-allele fraction used for
@@ -17,11 +31,13 @@
 #' \code{total} is the sum of the A, C, G and T nucleotide counts.
 #' \code{x_sum_norm} is the share of those counts that do not match the
 #' reference base. A site with no reads has \code{NA} for the fraction.
-#' Computation runs in parallel through RcppParallel.
 #' Pass a frequency table or its file path. Build that table from a BAM
 #' file with \code{collectBasesPileup}.
+#' \code{threads} is the number of RcppParallel workers. The default is 1,
+#' which keeps examples and the build system on a single core.
 #'
 #' @param data A frequency table, or a file path to one
+#' @param threads Workers for the count. Default is 1
 #' @return A data.frame with columns \code{x_sum_norm} and \code{total}, in
 #'     that order, and one row per input site
 #' @examples
@@ -36,10 +52,11 @@
 #' )
 #' extractFeatures(sites)
 #' @export
-extractFeatures <- function(data) {
+extractFeatures <- function(data, threads = 1L) {
+    threads <- .checkThreads(threads)
     data <- .readPileup(data)
     feat <- extract_features_cpp(
-        data$A, data$C, data$G, data$T, .refIndex(data$reference)
+        data$A, data$C, data$G, data$T, .refIndex(data$reference), threads
     )
     as.data.frame(feat, stringsAsFactors = FALSE)
 }
@@ -50,8 +67,9 @@ extractFeatures <- function(data) {
 #' @return A numeric matrix with columns x1, x2, x3 and x4
 #' @keywords internal
 #' @noRd
-.extractChannels <- function(data) {
+.extractChannels <- function(data, threads = 1L) {
+    threads <- .checkThreads(threads)
     extract_channels_cpp(
-        data$A, data$C, data$G, data$T, .refIndex(data$reference)
+        data$A, data$C, data$G, data$T, .refIndex(data$reference), threads
     )
 }

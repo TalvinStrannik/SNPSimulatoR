@@ -79,13 +79,13 @@ struct ChannelWorker : public Worker {
 // [[Rcpp::export]]
 DataFrame extract_features_cpp(IntegerVector A, IntegerVector C,
                                IntegerVector G, IntegerVector countT,
-                               IntegerVector refIndex) {
+                               IntegerVector refIndex, int threads = 1) {
     int n = A.size();
     NumericVector alt(n);
     NumericVector total(n);
     if (n > 0) {
         FeatureWorker worker(A, C, G, countT, refIndex, alt, total);
-        parallelFor(0, n, worker);
+        parallelFor(0, n, worker, 1, threads);
     }
     return DataFrame::create(
         _["x_sum_norm"] = alt,
@@ -96,12 +96,12 @@ DataFrame extract_features_cpp(IntegerVector A, IntegerVector C,
 // [[Rcpp::export]]
 NumericMatrix extract_channels_cpp(IntegerVector A, IntegerVector C,
                                    IntegerVector G, IntegerVector countT,
-                                   IntegerVector refIndex) {
+                                   IntegerVector refIndex, int threads = 1) {
     int n = A.size();
     NumericMatrix out(n, 4);
     if (n > 0) {
         ChannelWorker worker(A, C, G, countT, refIndex, out);
-        parallelFor(0, n, worker);
+        parallelFor(0, n, worker, 1, threads);
     }
     colnames(out) = CharacterVector::create("x1", "x2", "x3", "x4");
     return out;

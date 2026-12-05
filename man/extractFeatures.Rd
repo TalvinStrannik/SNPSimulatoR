@@ -4,10 +4,12 @@
 \alias{extractFeatures}
 \title{Extract coverage and the alternative-allele fraction}
 \usage{
-extractFeatures(data)
+extractFeatures(data, threads = 1L)
 }
 \arguments{
 \item{data}{A frequency table, or a file path to one}
+
+\item{threads}{Workers for the count. Default is 1}
 }
 \value{
 A data.frame with columns \code{x_sum_norm} and \code{total}, in
@@ -21,9 +23,10 @@ training and calling.
 \code{total} is the sum of the A, C, G and T nucleotide counts.
 \code{x_sum_norm} is the share of those counts that do not match the
 reference base. A site with no reads has \code{NA} for the fraction.
-Computation runs in parallel through RcppParallel.
 Pass a frequency table or its file path. Build that table from a BAM
 file with \code{collectBasesPileup}.
+\code{threads} is the number of RcppParallel workers. The default is 1,
+which keeps examples and the build system on a single core.
 }
 \examples{
 sites <- data.frame(

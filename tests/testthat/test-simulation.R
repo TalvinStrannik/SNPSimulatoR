@@ -27,6 +27,37 @@ test_that("a gamma margin reproduces its mean", {
     expect_equal(nrow(drawn$target), 3000)
 })
 
+test_that("one worker repeats a seeded draw", {
+    margin <- function(family, zero, p1, p2) {
+        list(
+            family = family, zeroProb = zero, p1 = p1, p2 = p2,
+            values = numeric(), cdf = numeric()
+        )
+    }
+    group <- list(
+        margins = list(
+            x1 = margin("gamma", 0, 2, 0.5),
+            x2 = margin("point", 1, 0, 0),
+            x3 = margin("point", 1, 0, 0),
+            x4 = margin("point", 1, 0, 0)
+        ),
+        correlation = diag(4),
+        referenceFreq = c(1, 0, 0, 0),
+        n = 10
+    )
+    fit <- structure(
+        list(method = "parametric", snp = group, non_snp = group),
+        class = "SNPSimFit"
+    )
+    one <- simulateSites(fit, nSnp = 40, nNonSnp = 0, seed = 3, threads = 1)
+    again <- simulateSites(fit, nSnp = 40, nNonSnp = 0, seed = 3, threads = 1)
+    expect_equal(again$data, one$data)
+    expect_error(
+        simulateSites(fit, nSnp = 40, nNonSnp = 0, seed = 3, threads = 0),
+        "threads"
+    )
+})
+
 test_that("empirical sampling stays on the stored values", {
     margin <- function(family, zero, values, cdf) {
         list(

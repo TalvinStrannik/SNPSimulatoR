@@ -11,6 +11,8 @@ test_that("feature extraction matches coverage and the alt fraction", {
     features <- extractFeatures(sites)
     expect_equal(features$total, c(9, 10, 0))
     expect_equal(features$x_sum_norm, c(1 / 9, 0.1, NA_real_))
+    expect_equal(extractFeatures(sites, threads = 1L), features)
+    expect_error(extractFeatures(sites, threads = 0), "threads")
 })
 
 test_that("a BAM path is refused", {

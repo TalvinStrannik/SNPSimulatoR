@@ -5,10 +5,10 @@
 #' @return A list with feature matrix, labels and the matching rows
 #' @keywords internal
 #' @noRd
-.prepareLabeled <- function(data, target) {
+.prepareLabeled <- function(data, target, threads = 1L) {
     data <- .readPileup(data)
     target <- .readTarget(target)
-    features <- extractFeatures(data)
+    features <- extractFeatures(data, threads = threads)
     labels <- as.integer(data$position %in% target$position)
     ok <- is.finite(features$x_sum_norm) & is.finite(features$total)
     if (sum(ok) < 4L) {
@@ -178,7 +178,7 @@
     )
 }
 
-.fitXgb <- function(params, x, y) {
+.fitXgb <- function(params, x, y, threads = 1L) {
     weight <- sum(y == 0) / max(sum(y == 1), 1)
     .quietly(xgboost::xgb.train(
         params = list(
@@ -186,7 +186,8 @@
             eta = params$eta,
             objective = "binary:logistic",
             subsample = 0.8,
-            scale_pos_weight = weight
+            scale_pos_weight = weight,
+            nthread = threads
         ),
         data = xgboost::xgb.DMatrix(as.matrix(x), label = y),
         nrounds = params$nrounds,
@@ -222,7 +223,7 @@
 #' @return The fitted model object
 #' @keywords internal
 #' @noRd
-.fitNative <- function(model, params, x, y) {
+.fitNative <- function(model, params, x, y, threads = 1L) {
     x <- as.data.frame(x)[, FEATURE_COLUMNS, drop = FALSE]
     if (model == "rpart") {
         return(.fitRpart(params, x, y))
@@ -237,7 +238,7 @@
         return(.fitForest(params, x, y))
     }
     if (model == "xgboost") {
-        return(.fitXgb(params, x, y))
+        return(.fitXgb(params, x, y, threads))
     }
     if (model == "nnet") {
         return(.fitNnet(params, x, y))
@@ -363,7 +364,7 @@
 #' @return A list with \code{parameters} and \code{mcc}
 #' @keywords internal
 #' @noRd
-.selectParams <- function(model, x, y, folds, verbose) {
+.selectParams <- function(model, x, y, folds, verbose, threads = 1L) {
     grid <- .modelGrid(model)
     foldInfo <- .stratifiedFolds(y, folds)
     scores <- rep(NA_real_, nrow(grid))
@@ -376,7 +377,9 @@
             if (length(unique(y[train])) < 2L || !any(hold)) {
                 next
             }
-            fit <- .fitNative(model, params, x[train, , drop = FALSE], y[train])
+            fit <- .fitNative(
+                model, params, x[train, , drop = FALSE], y[train], threads
+            )
             prob <- .predictNative(model, fit, x[hold, , drop = FALSE])
             foldScores[[k]] <- .mcc(y[hold], as.integer(prob >= 0.5))
         }
@@ -448,8 +451,8 @@ print.SNPTrainResult <- function(x, ...) {
 #' @keywords internal
 #' @noRd
 .trainOnSplit <- function(data, target, models, tune, testFraction, folds,
-    verbose) {
-    prepared <- .prepareLabeled(data, target)
+    verbose, threads) {
+    prepared <- .prepareLabeled(data, target, threads)
     testRows <- .stratifiedSplit(prepared$y, testFraction)
     xTrain <- prepared$x[!testRows, , drop = FALSE]
     yTrain <- prepared$y[!testRows]
@@ -465,14 +468,16 @@ print.SNPTrainResult <- function(x, ...) {
             message("Training ", model)
         }
         if (tune) {
-            chosen <- .selectParams(model, xTrain, yTrain, folds, verbose)
+            chosen <- .selectParams(
+                model, xTrain, yTrain, folds, verbose, threads
+            )
             params <- chosen$parameters
             cvMcc <- chosen$mcc
         } else {
             params <- .defaultParams(model)
             cvMcc <- NA_real_
         }
-        fit <- .fitNative(model, params, xTrain, yTrain)
+        fit <- .fitNative(model, params, xTrain, yTrain, threads)
         fitted[[model]] <- .newSNPModel(model, fit, params)
         probabilities[[model]] <- .predictNative(model, fit, xTest)
         cvRows[[i]] <- data.frame(
@@ -525,6 +530,8 @@ print.SNPTrainResult <- function(x, ...) {
 #'     not reset the random number generator. Default is 1
 #' @param verbose If \code{TRUE}, print the model being trained and the
 #'     cross-validated Matthews correlation
+#' @param threads Workers for feature extraction and for \code{xgboost}.
+#'     The other callers stay on one thread. Default is 1
 #' @return An object of class \code{SNPTrainResult}. \code{models} is a named
 #'     list of \code{SNPModel} objects. \code{test} holds the held-out labels
 #'     and predicted probabilities
@@ -551,7 +558,8 @@ trainCallers <- function(data, target,
     testFraction = 0.2,
     folds = 5L,
     seed = 1,
-    verbose = TRUE) {
+    verbose = TRUE,
+    threads = 1L) {
     models <- unique(models)
     if (length(models) == 0L) {
         stop("Choose at least one model")
@@ -568,9 +576,10 @@ trainCallers <- function(data, target,
         testFraction <= 0 || testFraction >= 1) {
         stop("testFraction must be a number strictly between 0 and 1")
     }
+    threads <- .checkThreads(threads)
     .withOptionalSeed(seed, {
         .trainOnSplit(
-            data, target, models, tune, testFraction, folds, verbose
+            data, target, models, tune, testFraction, folds, verbose, threads
         )
     })
 }

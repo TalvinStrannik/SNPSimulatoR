@@ -221,6 +221,8 @@ utils::globalVariables(c(
 #' @param threshold Decision threshold used when \code{probability} is
 #'     \code{FALSE}. \code{NULL} uses the threshold stored in \code{model}.
 #'     \code{trainCallers} stores 0.5
+#' @param threads Workers used while the two features are extracted.
+#'     Default is 1
 #' @return The frequency table of the sites that were scored. The column
 #'     \code{ML_Prediction} holds the probability or the class label
 #' @examples
@@ -244,7 +246,8 @@ utils::globalVariables(c(
 #' )
 #' head(callSites(sites, trained$models$rpart, probability = TRUE))
 #' @export
-callSites <- function(data, model, probability = FALSE, threshold = NULL) {
+callSites <- function(data, model, probability = FALSE, threshold = NULL,
+    threads = 1L) {
     if (!inherits(model, "SNPModel")) {
         stop("model must be an SNPModel from trainCallers")
     }
@@ -260,7 +263,7 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL) {
         stop("threshold must be a single number between 0 and 1")
     }
     data <- .readPileup(data)
-    features <- extractFeatures(data)
+    features <- extractFeatures(data, threads = threads)
     ok <- is.finite(features$x_sum_norm) & is.finite(features$total)
     if (!any(ok)) {
         stop("No sites have a finite coverage and allele fraction")

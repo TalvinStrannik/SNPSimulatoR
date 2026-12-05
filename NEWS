@@ -1,4 +1,6 @@
 Changes in version 0.99.0 (2026-11-29)
++ A chromosome-length pileup is merged in memory. There is no streaming
+  path, and the help names where the optional CSV is written
 + DESCRIPTION records the date 2026-12-06 and the VariantDetection biocView
 + Canonical contigs are human chromosomes 1-22, X, Y, M and MT. The bundled
   chromosome 22 window, SNP labels and extra SNP sample are GRCh37

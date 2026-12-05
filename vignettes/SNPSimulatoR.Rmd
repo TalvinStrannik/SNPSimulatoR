@@ -89,7 +89,12 @@ intervals from a tab-separated file with columns `seqnames`, `start` and
 `end`. `bamFile` may be a file name or a `BamFile`. The return value is a
 one-sample `RangedSummarizedExperiment`: assays `A`, `C`, `G` and `T`, and
 the reference base on the row ranges. Nothing is written to disk unless
-`file` or `postfix` is set.
+`file` or `postfix` is set. `file` names the CSV path. `postfix` without
+`file` writes `<bam>.<postfix>.csv` beside the BAM file. `workDir = NULL`
+resolves a relative BAM name or region file from the current directory.
+Counted rows are merged in memory: every chunk is read back into one table,
+and there is no streaming path. A chromosome-length pileup needs memory for
+every counted row. The chromosome 22 section below uses a 20,000-site window.
 
 In the call below, `bamFile` is only a file name. `workDir` is the directory
 that contains that file. `gr = "SeqInfo"` means "use every contig in the BAM

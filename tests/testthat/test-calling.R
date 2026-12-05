@@ -14,6 +14,30 @@ test_that("callers separate a simple contrast on the test set", {
     expect_s3_class(plotScores(trained, "log_reg"), "gg")
 })
 
+test_that("evaluateCallers stays low when both classes share the same counts", {
+    sites <- siteTable(data.frame(
+        position = paste0("chr1:", seq_len(40)),
+        reference = "A",
+        A = rep(c(30L, 18L), 20),
+        C = rep(c(2L, 10L), 20),
+        G = 0L,
+        T = 0L,
+        stringsAsFactors = FALSE
+    ))
+    labels <- SummarizedExperiment::rowRanges(sites)[seq_len(20)]
+    trained <- trainCallers(
+        sites, labels,
+        models = SUPPORTED_ML_MODELS,
+        tune = FALSE,
+        seed = 1,
+        verbose = FALSE
+    )
+    metrics <- evaluateCallers(trained, metrics = "MCC")
+    expect_equal(nrow(metrics), length(SUPPORTED_ML_MODELS))
+    expect_true(all(is.finite(metrics$MCC)))
+    expect_true(all(abs(metrics$MCC) < 0.8))
+})
+
 test_that("the SVM grid returns a finite cross-validated score", {
     sites <- toy_sites(30, 50)
     labels <- toy_labels(sites, 30)

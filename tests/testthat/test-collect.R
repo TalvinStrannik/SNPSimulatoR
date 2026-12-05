@@ -53,6 +53,23 @@ test_that("collectBasesPileup returns base assays and can write a CSV", {
     expect_gt(nrow(sites), 0)
     expect_true(all(as.character(SummarizedExperiment::rowData(sites)$reference) == "A"))
     expect_false(file.exists(sub("\\.bam$", ".PileupResults.csv", bamPath)))
+    parallel <- collectBasesPileup(
+        bamFile = link,
+        gr = regions,
+        canChr = FALSE,
+        baseq = 0,
+        mapq = 0,
+        genome = ref,
+        threads = 2,
+        workDir = workDir
+    )
+    expect_equal(nrow(parallel), nrow(sites))
+    for (base in c("A", "C", "G", "T")) {
+        expect_equal(
+            SummarizedExperiment::assay(parallel, base),
+            SummarizedExperiment::assay(sites, base)
+        )
+    }
     csv <- file.path(workDir, "counts.csv")
     written <- collectBasesPileup(
         bamFile = bamPath,

@@ -1,6 +1,7 @@
 #include <Rcpp.h>
 #include <RcppParallel.h>
 #include <algorithm>
+#include <functional>
 
 // [[Rcpp::depends(RcppParallel)]]
 

@@ -85,17 +85,49 @@
     list(chr = rank, pos = as.numeric(parts[[3L]]))
 }
 
-#' Whether the BAM sequence names use a chr prefix
+#' Whether BAM sequence names use a chr prefix
+#'
+#' Canonical chromosome names decide the style. A non-canonical first contig
+#' does not
 #'
 #' @param bam_link A BamFile
 #' @return Logical
 #' @keywords internal
 #' @noRd
-.bamHasChrPrefix <- function(bam_link) {
-    grepl(
-        "chr",
-        as.character(Seqinfo::seqnames(Rsamtools::seqinfo(bam_link)))[[1L]]
+.chrPrefixFromNames <- function(seqnames) {
+    seqnames <- as.character(seqnames)
+    canonical <- grepl(
+        "^(chr)?([1-9]|1[0-9]|2[0-2]|X|Y|M|MT)$",
+        seqnames
     )
+    use <- if (any(canonical)) seqnames[canonical] else seqnames
+    if (length(use) == 0L) {
+        return(FALSE)
+    }
+    prefixed <- startsWith(use, "chr")
+    sum(prefixed) >= sum(!prefixed)
+}
+
+.bamHasChrPrefix <- function(bam_link) {
+    .chrPrefixFromNames(Seqinfo::seqnames(Rsamtools::seqinfo(bam_link)))
+}
+
+#' Make region names use the BAM chromosome style
+#'
+#' @param seqnames Region sequence names
+#' @param hasChr TRUE when the BAM uses a chr prefix
+#' @return Character vector
+#' @keywords internal
+#' @noRd
+.alignSeqnames <- function(seqnames, hasChr) {
+    seqnames <- as.character(seqnames)
+    if (isTRUE(hasChr)) {
+        plain <- !startsWith(seqnames, "chr")
+        seqnames[plain] <- paste0("chr", seqnames[plain])
+    } else {
+        seqnames <- sub("^chr", "", seqnames)
+    }
+    seqnames
 }
 
 #' Canonical chromosome names for the prefix style of a BAM file
@@ -138,9 +170,9 @@
             end = as.numeric(GenomicRanges::end(gr)),
             stringsAsFactors = FALSE
         )
-        if (!.bamHasChrPrefix(bam_link)) {
-            regions$seqnames <- sub("^chr", "", regions$seqnames)
-        }
+        regions$seqnames <- .alignSeqnames(
+            regions$seqnames, .bamHasChrPrefix(bam_link)
+        )
     } else if (identical(gr, "SeqInfo")) {
         info <- Rsamtools::seqinfo(bam_link)
         regions <- data.frame(
@@ -175,9 +207,9 @@
                 paste(needed, collapse = ", ")
             )
         }
-        if (!.bamHasChrPrefix(bam_link)) {
-            regions$seqnames <- sub("^chr", "", regions$seqnames)
-        }
+        regions$seqnames <- .alignSeqnames(
+            regions$seqnames, .bamHasChrPrefix(bam_link)
+        )
     }
     if (isTRUE(canChr)) {
         regions <- .filterCanonicalChromosomes(regions, bam_link)

@@ -1,6 +1,8 @@
 Changes in version 0.99.0 (2026-11-29)
 + A simulateSites seed follows the row index, so the same seed draws the
   same sites at every thread count
++ Region names gain a chr prefix when the BAM chromosomes use one. The
+  style comes from the canonical contigs, not from the first header name
 + Site tables are RangedSummarizedExperiment objects with one assay per
   base. A data.frame or a count file is read only by siteTable. SNP
   positions are a GRanges. collectBasesPileup accepts a BamFile and a

@@ -1,3 +1,20 @@
+test_that("chromosome style follows canonical names and the prefix is added", {
+    expect_false(SNPSimulatoR:::.chrPrefixFromNames(
+        c("chrEBV", "10", "11", "22")
+    ))
+    expect_true(SNPSimulatoR:::.chrPrefixFromNames(
+        c("HLA-DRB1", "chr1", "chr2", "chrX")
+    ))
+    expect_equal(
+        SNPSimulatoR:::.alignSeqnames(c("22", "chrX", "M"), TRUE),
+        c("chr22", "chrX", "chrM")
+    )
+    expect_equal(
+        SNPSimulatoR:::.alignSeqnames(c("chr22", "X"), FALSE),
+        c("22", "X")
+    )
+})
+
 test_that("collectBasesPileup returns base assays and can write a CSV", {
     bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
     skip_if(!nzchar(bam))

@@ -154,13 +154,63 @@
     )
 }
 
+.svmScale <- function(x, center = NULL, spread = NULL) {
+    x <- as.matrix(x)
+    if (is.null(center)) {
+        center <- colMeans(x)
+        spread <- apply(x, 2L, stats::sd)
+        spread[!is.finite(spread) | spread < 1e-8] <- 1
+    }
+    list(
+        x = scale(x, center = center, scale = spread),
+        center = center,
+        scale = spread
+    )
+}
+
+# LiblineaR stores the binary decision in the first column
+# A positive value favors the class named by that column
+.svmPositiveScore <- function(model, scaled) {
+    predicted <- stats::predict(model, newx = scaled, decisionValues = TRUE)
+    values <- predicted$decisionValues
+    score <- as.numeric(values[, 1L])
+    if (identical(colnames(values)[[1L]], "0")) {
+        score <- -score
+    }
+    score
+}
+
+# In-sample logistic map from the decision value to a probability
+# A non-positive slope means the fit did not follow the class-1 score
+.svmPlatt <- function(score, response) {
+    calibration <- tryCatch(
+        suppressWarnings(stats::glm(
+            response ~ score, family = stats::binomial()
+        )),
+        error = function(e) NULL
+    )
+    coefs <- if (is.null(calibration)) c(0, 1) else stats::coef(calibration)
+    if (length(coefs) != 2L || any(!is.finite(coefs)) || coefs[[2]] <= 0) {
+        coefs <- c(0, 1)
+    }
+    stats::setNames(as.numeric(coefs), c("intercept", "slope"))
+}
+
 .fitSvm <- function(params, x, y) {
-    LiblineaR::LiblineaR(
-        data = as.matrix(x),
+    scaled <- .svmScale(x)
+    model <- LiblineaR::LiblineaR(
+        data = scaled$x,
         target = .labelFactor(y),
-        type = 0,
+        type = 2L,
         cost = params$cost,
         verbose = FALSE
+    )
+    score <- .svmPositiveScore(model, scaled$x)
+    list(
+        model = model,
+        center = scaled$center,
+        scale = scaled$scale,
+        platt = .svmPlatt(score, as.integer(y == 1))
     )
 }
 
@@ -281,8 +331,11 @@
         return(.positiveProb(stats::predict(fit, newdata = x, type = "prob")))
     }
     if (model == "SVM") {
-        pred <- stats::predict(fit, newx = as.matrix(x), proba = TRUE)
-        return(.positiveProb(pred$probabilities))
+        scaled <- .svmScale(x, center = fit$center, spread = fit$scale)
+        score <- .svmPositiveScore(fit$model, scaled$x)
+        return(stats::plogis(
+            fit$platt[["intercept"]] + fit$platt[["slope"]] * score
+        ))
     }
     if (model == "log_reg") {
         return(as.numeric(stats::predict(
@@ -508,9 +561,10 @@ print.SNPTrainResult <- function(x, ...) {
 #'
 #' @details
 #' Features are the site coverage \code{total} and the alternative-allele
-#' fraction \code{x_sum_norm}. The classifiers are one \code{rpart} tree, a
-#' linear SVM (\code{LiblineaR} type 0, so a probability is available),
-#' logistic regression, \code{randomForest}, \code{xgboost} and a
+#' fraction \code{x_sum_norm}. The classifiers are one \code{rpart} tree, an
+#' L2-loss linear SVC (\code{LiblineaR} type 2; both features are centered
+#' and scaled, and the probability is a logistic calibration of the decision
+#' value), logistic regression, \code{randomForest}, \code{xgboost} and a
 #' one-hidden-layer \code{nnet}. When \code{tune} is \code{TRUE}, a short
 #' grid is compared by stratified cross-validation on the training sites.
 #' The selection criterion is the Matthews correlation coefficient.

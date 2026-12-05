@@ -53,9 +53,10 @@ and hold out a stratified test set.
 }
 \details{
 Features are the site coverage \code{total} and the alternative-allele
-fraction \code{x_sum_norm}. The classifiers are one \code{rpart} tree, a
-linear SVM (\code{LiblineaR} type 0, so a probability is available),
-logistic regression, \code{randomForest}, \code{xgboost} and a
+fraction \code{x_sum_norm}. The classifiers are one \code{rpart} tree, an
+L2-loss linear SVC (\code{LiblineaR} type 2; both features are centered
+and scaled, and the probability is a logistic calibration of the decision
+value), logistic regression, \code{randomForest}, \code{xgboost} and a
 one-hidden-layer \code{nnet}. When \code{tune} is \code{TRUE}, a short
 grid is compared by stratified cross-validation on the training sites.
 The selection criterion is the Matthews correlation coefficient.

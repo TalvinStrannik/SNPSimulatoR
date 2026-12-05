@@ -28,6 +28,21 @@ test_that("the SVM grid returns a finite cross-validated score", {
     expect_gt(trained$cv$mcc, 0.8)
 })
 
+test_that("an SVM returns a probability for the positive class", {
+    sites <- toy_sites(30, 50)
+    labels <- toy_labels(sites, 30)
+    trained <- trainCallers(
+        sites, labels,
+        models = "SVM", tune = FALSE, verbose = FALSE, seed = 1
+    )
+    expect_identical(trained$models$SVM$fit$model$Type, 2L)
+    probs <- callSites(sites, trained$models$SVM, probability = TRUE)
+    scores <- site_meta(probs, "ML_Prediction")
+    expect_true(all(is.finite(scores)))
+    expect_true(all(scores >= 0 & scores <= 1))
+    expect_gt(mean(scores[1:30]), mean(scores[31:50]))
+})
+
 test_that("callSites can return a probability or a label", {
     sites <- toy_sites(30, 50)
     labels <- toy_labels(sites, 30)

@@ -9,6 +9,9 @@ Changes in version 0.99.0 (2026-11-29)
 + Law curves use the same positive-count probabilities as the sampler
 + The Gaussian copula is estimated on the uniforms the sampler inverts,
   including the zero mass
++ The SVM caller is an L2-loss linear SVC. Its probability is a logistic
+  calibration of the decision value, and the two features are centered and
+  scaled. The stored chromosome 22 SVM is fitted on the bundled site tables
 + Site tables are RangedSummarizedExperiment objects with one assay per
   base. A data.frame or a count file is read only by siteTable. SNP
   positions are a GRanges. collectBasesPileup accepts a BamFile and a

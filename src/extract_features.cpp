@@ -61,6 +61,12 @@ struct ChannelWorker : public Worker {
         for (std::size_t i = begin; i < end; ++i) {
             int counts[4] = {A[i], C[i], G[i], T[i]};
             int ref = refIndex[i];
+            if (ref < 0 || ref > 3) {
+                for (int col = 0; col < 4; ++col) {
+                    out(i, col) = NA_REAL;
+                }
+                continue;
+            }
             int nonref[3];
             int k = 0;
             for (int b = 0; b < 4; ++b) {
@@ -69,7 +75,7 @@ struct ChannelWorker : public Worker {
                 }
             }
             std::sort(nonref, nonref + 3, std::greater<int>());
-            out(i, 0) = (ref >= 0 && ref <= 3) ? counts[ref] : NA_REAL;
+            out(i, 0) = counts[ref];
             out(i, 1) = nonref[0];
             out(i, 2) = nonref[1];
             out(i, 3) = nonref[2];

@@ -1,4 +1,5 @@
 Changes in version 0.99.0 (2026-11-29)
++ The README shows the BiocManager install used in the manual
 + A chromosome-length pileup is merged in memory. There is no streaming
   path, and the help names where the optional CSV is written
 + DESCRIPTION records the date 2026-12-06 and the VariantDetection biocView

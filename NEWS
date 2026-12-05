@@ -1,4 +1,6 @@
 Changes in version 0.99.0 (2026-11-29)
++ Poisson and negative binomial counts use the left inverse of the
+  distribution function, so a plotted law no longer skips integers
 + The README shows the BiocManager install used in the manual
 + A chromosome-length pileup is merged in memory. There is no streaming
   path, and the help names where the optional CSV is written

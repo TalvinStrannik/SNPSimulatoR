@@ -104,6 +104,56 @@ struct PositiveLaw {
     const std::vector<double>* cdf;
 };
 
+// Smallest integer k with cdf(k) >= p
+// Boost's discrete quantile skips integers under its default rounding
+template <typename Dist>
+double discrete_left_inverse(const Dist& dist, double p) {
+    if (boost::math::cdf(dist, 0.0) >= p) {
+        return 0.0;
+    }
+    double lo = 0.0;
+    double hi = 1.0;
+    int guard = 0;
+    while (boost::math::cdf(dist, hi) < p && hi < 1.0e7 && guard < 80) {
+        hi = hi * 2.0 + 8.0;
+        ++guard;
+    }
+    while (hi - lo > 0.5) {
+        double mid = std::floor((lo + hi) * 0.5);
+        if (mid <= lo) {
+            break;
+        }
+        if (boost::math::cdf(dist, mid) >= p) {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    return hi;
+}
+
+// Draw from a Poisson or negative binomial conditioned on X >= cut + 1
+// cut 0 is the zero-truncated law stored for those families
+template <typename Dist>
+double truncated_discrete_draw(const Dist& dist, double p, double cut) {
+    double mass_below = boost::math::cdf(dist, cut);
+    if (!std::isfinite(mass_below) || mass_below < 0.0) {
+        mass_below = 0.0;
+    }
+    if (mass_below >= 1.0) {
+        return cut + 1.0;
+    }
+    double p_use = mass_below + p * (1.0 - mass_below);
+    if (p_use >= 1.0) {
+        p_use = 1.0 - 1e-15;
+    }
+    double draw = discrete_left_inverse(dist, p_use);
+    if (draw < cut + 1.0) {
+        draw = cut + 1.0;
+    }
+    return draw;
+}
+
 // The positive-count draw used by the sampler, after the zero mass is removed
 double positive_draw(const PositiveLaw& law, double p) {
     if (law.family == 0) {
@@ -173,29 +223,19 @@ double positive_draw(const PositiveLaw& law, double p) {
             }
         }
         x = -std::log(1.0 - p_use) / law.p1;
-    } else if (law.family == 7) {
-        double lambda = law.p1;
-        boost::math::poisson_distribution<double> dist(lambda);
-        double f_below = std::exp(-lambda);
+    } else if (law.family == 7 || law.family == 8) {
+        double cut = 0.0;
         if (lo > 1.0) {
-            f_below = boost::math::cdf(dist, std::floor(lo) - 1.0);
+            cut = std::floor(lo) - 1.0;
         }
-        if (!std::isfinite(f_below) || f_below < 0.0) {
-            f_below = 0.0;
+        if (law.family == 7) {
+            boost::math::poisson_distribution<double> dist(law.p1);
+            return truncated_discrete_draw(dist, p, cut);
         }
-        x = boost::math::quantile(dist, mix_lower(p, f_below));
-    } else if (law.family == 8) {
-        double size = law.p1;
-        double prob = law.p2;
-        boost::math::negative_binomial_distribution<double> dist(size, prob);
-        double f_below = std::exp(size * std::log(prob));
-        if (lo > 1.0) {
-            f_below = boost::math::cdf(dist, std::floor(lo) - 1.0);
-        }
-        if (!std::isfinite(f_below) || f_below < 0.0) {
-            f_below = 0.0;
-        }
-        x = boost::math::quantile(dist, mix_lower(p, f_below));
+        boost::math::negative_binomial_distribution<double> dist(
+            law.p1, law.p2
+        );
+        return truncated_discrete_draw(dist, p, cut);
     }
     x = round_positive(x);
     if (lo > 0.0 && x < lo) {

@@ -48,6 +48,30 @@ test_that("a plotted gamma probability matches the sampler", {
     expect_lt(max(abs(as.numeric(observed) - pmf)), 0.03)
 })
 
+test_that("discrete laws keep every integer the analytic probability has", {
+    ks <- 0:40
+    poisson <- SNPSimulatoR:::sampler_positive_pmf_cpp(
+        ks, 7L, 20, 0, 0, numeric(), numeric()
+    )
+    analytic <- dpois(ks, 20) / (1 - dpois(0, 20))
+    analytic[1] <- 0
+    expect_lt(max(abs(poisson - analytic)), 1e-3)
+    nbinom <- SNPSimulatoR:::sampler_positive_pmf_cpp(
+        ks, 8L, 1.5, 0.07, 0, numeric(), numeric()
+    )
+    raw <- dnbinom(ks, size = 1.5, prob = 0.07)
+    raw <- raw / (1 - raw[1])
+    raw[1] <- 0
+    expect_lt(max(abs(nbinom - raw)), 1e-3)
+    floored <- SNPSimulatoR:::sampler_positive_pmf_cpp(
+        ks, 8L, 1.5, 0.07, 10, numeric(), numeric()
+    )
+    trunc <- dnbinom(ks, size = 1.5, prob = 0.07)
+    trunc <- trunc / pnbinom(9, size = 1.5, prob = 0.07, lower.tail = FALSE)
+    trunc[ks < 10] <- 0
+    expect_lt(max(abs(floored - trunc)), 1e-3)
+})
+
 test_that("zero counts stay inside the copula zero mass", {
     margin <- list(
         family = "gamma", zeroProb = 0.8, p1 = 2, p2 = 0.5,

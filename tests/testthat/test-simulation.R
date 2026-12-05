@@ -27,6 +27,36 @@ test_that("a gamma margin reproduces its mean", {
     expect_equal(length(drawn$target), 3000)
 })
 
+test_that("the largest alternate count follows the observed substitution", {
+    n <- 40
+    sites <- data.frame(
+        position = paste0("chr1:", seq_len(n * 3)),
+        reference = rep(c("A", "C", "A"), each = n),
+        A = c(rep(20L, n), rep(0L, n), rep(30L, n)),
+        C = c(rep(0L, n), rep(20L, n), rep(0L, n)),
+        G = c(rep(12L, n), rep(0L, n), rep(0L, n)),
+        T = c(rep(0L, n), rep(12L, n), rep(0L, n)),
+        stringsAsFactors = FALSE
+    )
+    labels <- GenomicRanges::GRanges(
+        "chr1", IRanges::IRanges(seq_len(n * 2), width = 1L)
+    )
+    fit <- fitSimulation(
+        siteTable(sites), labels,
+        method = "empirical", minPositive = 5, verbose = FALSE
+    )
+    drawn <- simulateSites(fit, nSnp = 400, nNonSnp = 0, seed = 5)
+    ref <- as.character(SummarizedExperiment::rowData(drawn$data)$reference)
+    aRows <- ref == "A"
+    cRows <- ref == "C"
+    expect_gt(sum(aRows), 50)
+    expect_gt(sum(cRows), 50)
+    expect_gt(mean(site_base(drawn$data, "G")[aRows]), mean(site_base(drawn$data, "C")[aRows]))
+    expect_gt(mean(site_base(drawn$data, "G")[aRows]), mean(site_base(drawn$data, "T")[aRows]))
+    expect_gt(mean(site_base(drawn$data, "T")[cRows]), mean(site_base(drawn$data, "A")[cRows]))
+    expect_gt(mean(site_base(drawn$data, "T")[cRows]), mean(site_base(drawn$data, "G")[cRows]))
+})
+
 test_that("one worker repeats a seeded draw", {
     margin <- function(family, zero, p1, p2) {
         list(

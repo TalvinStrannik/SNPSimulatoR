@@ -58,7 +58,9 @@ The total coverage is the sum of the four channels.
 \code{bootstrap} resamples the observed sites inside each class.
 
 Channels are the reference count and the three other base counts sorted
-from largest to smallest. A channel with fewer than \code{minPositive}
+from largest to smallest. On the way back, the largest alternate count is
+placed on a base drawn from the substitutions observed for that reference.
+A channel with fewer than \code{minPositive}
 non-zero observations stays at zero. A channel that takes only one
 positive value is stored as a narrow gamma around that value.
 

@@ -4,6 +4,8 @@ Changes in version 0.99.0 (2026-11-29)
 + Region names gain a chr prefix when the BAM chromosomes use one. The
   style comes from the canonical contigs, not from the first header name
 + writeVcf stores QUAL as a Phred quality unless phred is FALSE
++ Simulated alternate counts are placed on a base drawn from the observed
+  substitutions for that reference
 + Site tables are RangedSummarizedExperiment objects with one assay per
   base. A data.frame or a count file is read only by siteTable. SNP
   positions are a GRanges. collectBasesPileup accepts a BamFile and a

@@ -937,6 +937,107 @@
     law
 }
 
+#' Transition-biased substitution matrix used when a reference is unseen
+#'
+#' @return A 4 by 4 matrix, rows are the reference and columns the alternate
+#' @keywords internal
+#' @noRd
+.transitionSubstitution <- function() {
+    mat <- matrix(0, 4L, 4L, dimnames = list(BASES, BASES))
+    transition <- c(A = "G", C = "T", G = "A", T = "C")
+    for (ref in BASES) {
+        mat[ref, setdiff(BASES, ref)] <- 1 / 6
+        mat[ref, transition[[ref]]] <- 2 / 3
+    }
+    mat
+}
+
+#' Empirical base that carries the largest alternate count
+#'
+#' @param data Validated site rows
+#' @return A 4 by 4 probability matrix
+#' @keywords internal
+#' @noRd
+.substitutionMatrix <- function(data) {
+    fallback <- .transitionSubstitution()
+    if (nrow(data) == 0L) {
+        return(fallback)
+    }
+    counts <- as.matrix(data[, BASES, drop = FALSE])
+    refIndex <- match(data$reference, BASES)
+    counts[cbind(seq_len(nrow(counts)), refIndex)] <- -1
+    altIndex <- max.col(counts, ties.method = "first")
+    hasAlt <- counts[cbind(seq_len(nrow(counts)), altIndex)] > 0
+    if (!any(hasAlt)) {
+        return(fallback)
+    }
+    observed <- table(
+        factor(data$reference[hasAlt], levels = BASES),
+        factor(BASES[altIndex[hasAlt]], levels = BASES)
+    )
+    for (ref in BASES) {
+        total <- sum(observed[ref, ])
+        if (total > 0) {
+            fallback[ref, ] <- as.numeric(observed[ref, ]) / total
+            fallback[ref, ref] <- 0
+        }
+    }
+    fallback
+}
+
+#' Write channel counts back onto bases
+#'
+#' x1 stays on the reference. x2 is placed on an alternate base drawn from
+#' the substitution matrix. x3 and x4 fill the remaining bases, the more
+#' frequent substitute first
+#'
+#' @param counts Matrix with columns x1, x2, x3 and x4
+#' @param reference Reference base of each row
+#' @param substitution 4 by 4 probability matrix, or NULL
+#' @return A data.frame with reference and integer base counts
+#' @keywords internal
+#' @noRd
+.assignChannels <- function(counts, reference, substitution = NULL) {
+    if (is.null(substitution)) {
+        substitution <- .transitionSubstitution()
+    }
+    n <- nrow(counts)
+    placed <- matrix(0, n, 4L, dimnames = list(NULL, BASES))
+    primary <- character(n)
+    for (ref in BASES) {
+        rows <- which(reference == ref)
+        if (length(rows) == 0L) {
+            next
+        }
+        prob <- substitution[ref, ]
+        prob[[ref]] <- 0
+        if (!any(prob > 0)) {
+            prob <- .transitionSubstitution()[ref, ]
+        }
+        primary[rows] <- sample(
+            BASES, length(rows), replace = TRUE, prob = prob
+        )
+    }
+    for (i in seq_len(n)) {
+        ref <- reference[[i]]
+        rest <- setdiff(BASES, c(ref, primary[[i]]))
+        pref <- substitution[ref, rest]
+        rest <- rest[order(-as.numeric(pref), match(rest, BASES))]
+        placed[i, ref] <- counts[i, 1L]
+        placed[i, primary[[i]]] <- counts[i, 2L]
+        placed[i, rest[[1L]]] <- counts[i, 3L]
+        placed[i, rest[[2L]]] <- counts[i, 4L]
+    }
+    data.frame(
+        reference = reference,
+        A = as.integer(round(placed[, "A"])),
+        C = as.integer(round(placed[, "C"])),
+        G = as.integer(round(placed[, "G"])),
+        T = as.integer(round(placed[, "T"])),
+        stringsAsFactors = FALSE
+    )
+}
+
 #' Empirical frequency of the reference base
 #'
 #' @param reference Character vector of bases
@@ -974,6 +1075,7 @@
         margins = margins,
         correlation = .gaussianCopulaCor(channels),
         referenceFreq = .referenceFreq(data$reference),
+        substitution = .substitutionMatrix(data),
         n = nrow(data)
     )
 }
@@ -1046,7 +1148,9 @@ print.SNPSimFit <- function(x, ...) {
 #' \code{bootstrap} resamples the observed sites inside each class.
 #'
 #' Channels are the reference count and the three other base counts sorted
-#' from largest to smallest. A channel with fewer than \code{minPositive}
+#' from largest to smallest. On the way back, the largest alternate count is
+#' placed on a base drawn from the substitutions observed for that reference.
+#' A channel with fewer than \code{minPositive}
 #' non-zero observations stays at zero. A channel that takes only one
 #' positive value is stored as a narrow gamma around that value.
 #'
@@ -1509,10 +1613,7 @@ compareLaws <- function(data, target, laws = "all",
         threads
     )
     reference <- sample(BASES, n, replace = TRUE, prob = group$referenceFreq)
-    as.data.frame(
-        channels_to_bases_cpp(counts, reference),
-        stringsAsFactors = FALSE
-    )
+    .assignChannels(counts, reference, group$substitution)
 }
 
 #' Resample observed rows

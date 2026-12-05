@@ -220,7 +220,8 @@ positive law. The empirical generator stores the quantile function of the
 positive counts. Both link the four nucleotide channels with a Gaussian copula.
 Bootstrap resamples the observed sites and ignores `laws`. The four nucleotide
 channels are the reference count and the three other bases sorted from largest
-to smallest.
+to smallest. The largest alternate count is placed on a base drawn from the
+substitutions observed for that reference.
 
 ```{r fit}
 parametric <- fitSimulation(

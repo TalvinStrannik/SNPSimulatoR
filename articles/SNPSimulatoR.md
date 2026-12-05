@@ -122,7 +122,7 @@ counted <- collectBasesPileup(
     workDir = workDir
 )
 counted
-#> [1] "/tmp/RtmplANzSL/pileup20bc5ad9a542/ex1.example.csv"
+#> [1] "/tmp/RtmptWiNUf/pileup1dbe902ebdc/ex1.example.csv"
 summarisePileup(counted)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
 #> 1       seq1    1569    NA         1       27           36       41        63
@@ -346,12 +346,12 @@ lawComparison[
     c("law", "status", "delta", "selected", "lower")
 ]
 #>           law status       delta selected lower
-#> 1       gamma fitted    24.52840    FALSE    10
-#> 2     weibull fitted    25.45239    FALSE    10
-#> 3      normal fitted   292.81838    FALSE    10
-#> 4   lognormal fitted    83.58300    FALSE    10
-#> 5 exponential fitted   289.91380    FALSE    10
-#> 6     poisson fitted 81243.33588    FALSE    10
+#> 1       gamma fitted    24.52835    FALSE    10
+#> 2     weibull fitted    25.45234    FALSE    10
+#> 3      normal fitted   292.72374    FALSE    10
+#> 4   lognormal fitted    83.58296    FALSE    10
+#> 5 exponential fitted   289.91375    FALSE    10
+#> 6     poisson fitted 81243.33583    FALSE    10
 #> 7      nbinom fitted     0.00000     TRUE    10
 ```
 
@@ -471,7 +471,7 @@ snpLaws[
 #>            law status       delta selected
 #> 8        gamma fitted    24.40223    FALSE
 #> 9      weibull fitted   102.75236    FALSE
-#> 10      normal fitted   179.61980    FALSE
+#> 10      normal fitted   179.60188    FALSE
 #> 11   lognormal fitted    21.99791    FALSE
 #> 12 exponential fitted   177.48897    FALSE
 #> 13     poisson fitted 22085.82106    FALSE
@@ -509,9 +509,9 @@ simulated <- simulateSites(
 )
 summarisePileup(simulated$data, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22    1200   400        10       14           20       29       112
+#> 1      chr22    1200   400        10       14           20       28       112
 #>   alt_site_fraction
-#> 1         0.3566667
+#> 1         0.3583333
 ```
 
 ## Adding noise
@@ -542,12 +542,12 @@ SUPPORTED_NOISE
 #> [1] "lognormal"    "normal_right" "poisson"      "gaussian"     "exponential"
 noisy <- addNoise(simulated$data, sigma = 0.05, type = "lognormal", seed = 11)
 range(as.matrix(noisy[, c("A", "C", "G", "T")]))
-#> [1]   0 109
+#> [1]   0 117
 summarisePileup(noisy, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22    1200   400         9       14           20       29       109
+#> 1      chr22    1200   400         9       14           20       29       117
 #>   alt_site_fraction
-#> 1         0.3566667
+#> 1         0.3583333
 ```
 
 ``` r
@@ -658,12 +658,12 @@ trained <- trainCallers(
 )
 evaluateCallers(trained)
 #>         model  Accuracy Precision Recall        F1       MCC
-#> 1       rpart 0.9791667 0.9411765 1.0000 0.9696970 0.9548637
-#> 2         SVM 0.9291667 1.0000000 0.7875 0.8811189 0.8437206
-#> 3     log_reg 0.9541667 0.9367089 0.9250 0.9308176 0.8965914
-#> 4 rand_forest 0.9791667 0.9411765 1.0000 0.9696970 0.9548637
-#> 5     xgboost 0.9791667 0.9411765 1.0000 0.9696970 0.9548637
-#> 6        nnet 0.9791667 0.9411765 1.0000 0.9696970 0.9548637
+#> 1       rpart 0.9750000 0.9302326  1.000 0.9638554 0.9462287
+#> 2         SVM 0.9291667 0.9846154  0.800 0.8827586 0.8420018
+#> 3     log_reg 0.9500000 0.9250000  0.925 0.9250000 0.8875000
+#> 4 rand_forest 0.9750000 0.9302326  1.000 0.9638554 0.9462287
+#> 5     xgboost 0.9750000 0.9302326  1.000 0.9638554 0.9462287
+#> 6        nnet 0.9708333 0.9195402  1.000 0.9580838 0.9377155
 ```
 
 ``` r
@@ -755,23 +755,23 @@ per-allele support (`MM`).
 scores <- callSites(pileupFile, trained$models$log_reg, probability = TRUE)
 called <- scores[scores$ML_Prediction >= 0.5, ]
 nrow(called)
-#> [1] 451
+#> [1] 453
 sum(called$position %in% kept$position)
 #> [1] 49
 nrow(kept)
 #> [1] 53
 vcf <- writeVcf(called, "chr22_log_reg", vcfDir = tempdir())
 vcf
-#> [1] "/tmp/RtmplANzSL/chr22_log_reg.vcf"
+#> [1] "/tmp/RtmptWiNUf/chr22_log_reg.vcf"
 readLines(vcf, n = 8)
 #> [1] "##fileformat=VCFv4.0"                                                                                         
 #> [2] "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Read Depth\">"                                              
 #> [3] "##INFO=<ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative allele(-s)\">"
 #> [4] "##INFO=<ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\">"  
 #> [5] "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"                                                                
-#> [6] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.6788\t.\tDP=18;MMsum=1;MM=1"                                     
+#> [6] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.6694\t.\tDP=18;MMsum=1;MM=1"                                     
 #> [7] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t0.9766\t.\tDP=24;MMsum=2;MM=2"                                     
-#> [8] "chr22\t20455280\tchr22:20455280_G/A\tG\tA\t0.9901\t.\tDP=10;MMsum=1;MM=1"
+#> [8] "chr22\t20455280\tchr22:20455280_G/A\tG\tA\t0.9896\t.\tDP=10;MMsum=1;MM=1"
 ```
 
 [`saveModel()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/saveModel.md)
@@ -810,7 +810,7 @@ loaded
 #> Model: nnet
 #> Features: x_sum_norm, total
 #> Threshold: 0.5
-#> Parameters: size=2, decay=0.01
+#> Parameters: size=4, decay=0.01
 ```
 
 ## Citation
@@ -964,14 +964,14 @@ sessionInfo()
 #> [25] crayon_1.5.3         XVector_0.52.0       withr_3.0.3         
 #> [28] cachem_1.1.0         yaml_2.3.12          otel_0.3.0          
 #> [31] tools_4.6.2          parallel_4.6.2       BiocParallel_1.46.0 
-#> [34] ggplot2_4.0.4        Rsamtools_2.28.0     BiocGenerics_0.58.1 
+#> [34] ggplot2_4.0.5        Rsamtools_2.28.0     BiocGenerics_0.58.1 
 #> [37] vctrs_0.7.3          R6_2.6.1             rpart_4.1.27        
 #> [40] stats4_4.6.2         lifecycle_1.0.5      Seqinfo_1.2.0       
 #> [43] randomForest_4.7-1.2 S4Vectors_0.50.3     fs_2.1.0            
 #> [46] IRanges_2.46.0       MASS_7.3-66          ragg_1.5.2          
 #> [49] desc_1.4.3           gtable_0.3.6         pkgdown_2.2.1       
 #> [52] RcppParallel_6.2.1   bslib_0.12.0         glue_1.8.1          
-#> [55] data.table_1.18.6.1  Rcpp_1.1.2           systemfonts_1.3.4   
+#> [55] data.table_1.18.6.1  Rcpp_1.1.2           systemfonts_1.3.5   
 #> [58] xfun_0.63            GenomicRanges_1.64.0 knitr_1.52          
 #> [61] farver_2.1.2         htmltools_0.5.9      labeling_0.4.3      
 #> [64] rmarkdown_2.32       compiler_4.6.2       S7_1.0.0

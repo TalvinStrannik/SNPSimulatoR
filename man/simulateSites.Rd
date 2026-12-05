@@ -30,8 +30,8 @@ simulateSites(
 does not reset the generator}
 
 \item{threads}{Workers used by the copula sampler. Default is 1.
-The bootstrap generator does not use them. The same seed can still
-draw different sites when \code{threads} changes}
+The bootstrap generator does not use them. A fixed \code{seed}
+draws the same sites for every \code{threads} value}
 }
 \value{
 A list with \code{data}, a \code{RangedSummarizedExperiment}, and

@@ -728,103 +728,26 @@
     ))]])
 }
 
-#' Probability of the positive integers under a discrete law
+#' Probability of the positive integers under the sampler
 #'
 #' @param ks Integers
-#' @param family poisson or nbinom
+#' @param family Continuous or discrete family name
 #' @param p1 First parameter
 #' @param p2 Second parameter
 #' @param lower Coverage floor, or 0
 #' @return Positive-count probabilities, with zeros left at 0
 #' @keywords internal
 #' @noRd
-.discreteLawPmf <- function(ks, family, p1, p2, lower) {
-    pos <- rep(0, length(ks))
-    dens <- if (family == "poisson") {
-        stats::dpois(ks, lambda = p1)
-    } else {
-        stats::dnbinom(ks, size = p1, prob = p2)
-    }
-    surv <- if (family == "poisson") {
-        if (lower > 1) {
-            stats::ppois(lower - 1, p1, lower.tail = FALSE)
-        } else {
-            1 - exp(-p1)
-        }
-    } else if (lower > 1) {
-        stats::pnbinom(
-            lower - 1,
-            size = p1, prob = p2, lower.tail = FALSE
-        )
-    } else {
-        1 - exp(p1 * log(p2))
-    }
-    if (!is.finite(surv) || surv <= 0) {
-        pos[] <- NA_real_
-    } else {
-        keep <- if (lower > 1) ks >= lower else ks >= 1
-        pos[keep] <- dens[keep] / surv
-    }
-    pos
-}
-
-#' Round a continuous law onto the integers it can return
-#'
-#' @param ks Integers
-#' @param cdf Distribution function
-#' @param cut Left edge of the first kept integer
-#' @param first Smallest integer with positive probability
-#' @return Positive-count probabilities, with zeros left at 0
-#' @keywords internal
-#' @noRd
-.roundedLaw <- function(ks, cdf, cut, first) {
-    pos <- rep(0, length(ks))
-    surv <- 1 - cdf(cut)
-    if (!is.finite(surv) || surv <= 0) {
-        pos[] <- NA_real_
-        return(pos)
-    }
-    for (i in seq_along(ks)) {
-        k <- ks[[i]]
-        if (k < first) {
-            next
-        }
-        left <- if (k == first) cut else k - 0.5
-        pos[[i]] <- (cdf(k + 0.5) - cdf(left)) / surv
-    }
-    pos
-}
-
-#' Probability of the positive integers under a continuous law
-#'
-#' @param ks Integers
-#' @param family Continuous family name
-#' @param p1 First parameter
-#' @param p2 Second parameter
-#' @param lower Coverage floor, or 0
-#' @return Positive-count probabilities, with zeros left at 0
-#' @keywords internal
-#' @noRd
-.continuousLawPmf <- function(ks, family, p1, p2, lower) {
-    cdf <- switch(family,
-        gamma = function(x) stats::pgamma(x, shape = p1, rate = p2),
-        weibull = function(x) stats::pweibull(x, shape = p1, scale = p2),
-        normal = function(x) stats::pnorm(x, mean = p1, sd = p2),
-        lognormal = function(x) stats::plnorm(x, meanlog = p1, sdlog = p2),
-        exponential = function(x) stats::pexp(x, rate = p1),
-        stop("Unknown margin family: ", family)
+.samplerPositivePmf <- function(ks, family, p1, p2, lower) {
+    sampler_positive_pmf_cpp(
+        ks, .familyCode(family), p1, p2, lower, numeric(), numeric()
     )
-    if (lower > 1) {
-        .roundedLaw(ks, cdf, lower - 0.5, lower)
-    } else {
-        .roundedLaw(ks, cdf, 0, 1)
-    }
 }
 
 #' Probability of each integer under a stored positive law
 #'
-#' The zero mass is separate. A continuous law is rounded with a half-count
-#' continuity correction, and a floor enters as a left truncation
+#' The zero mass is separate. Positive probabilities are the integers the
+#' sampler returns for the same parameters
 #'
 #' @param ks Integers at which the probability is required
 #' @param family Margin family name
@@ -840,11 +763,7 @@
     if (family == "point") {
         return(ifelse(ks == 0, 1, 0))
     }
-    pos <- if (family %in% c("poisson", "nbinom")) {
-        .discreteLawPmf(ks, family, p1, p2, lower)
-    } else {
-        .continuousLawPmf(ks, family, p1, p2, lower)
-    }
+    pos <- .samplerPositivePmf(ks, family, p1, p2, lower)
     ifelse(ks == 0, zeroProb, (1 - zeroProb) * pos)
 }
 

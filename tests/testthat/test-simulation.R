@@ -27,6 +27,27 @@ test_that("a gamma margin reproduces its mean", {
     expect_equal(length(drawn$target), 3000)
 })
 
+test_that("a plotted gamma probability matches the sampler", {
+    pmf <- SNPSimulatoR:::sampler_positive_pmf_cpp(
+        0:40, 1L, 2, 0.5, 0, numeric(), numeric()
+    )
+    drawn <- SNPSimulatoR:::simulate_counts_cpp(
+        8000L,
+        diag(4),
+        c(0, 1, 1, 1),
+        c(1L, 0L, 0L, 0L),
+        c(2, 0, 0, 0),
+        c(0.5, 1, 1, 1),
+        c(0, 0, 0, 0),
+        list(numeric(), numeric(), numeric(), numeric()),
+        list(numeric(), numeric(), numeric(), numeric()),
+        11,
+        1L
+    )
+    observed <- prop.table(table(factor(drawn[, 1L], levels = 0:40)))
+    expect_lt(max(abs(as.numeric(observed) - pmf)), 0.03)
+})
+
 test_that("the largest alternate count follows the observed substitution", {
     n <- 40
     sites <- data.frame(

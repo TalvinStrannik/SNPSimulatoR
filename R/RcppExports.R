@@ -17,3 +17,7 @@ channels_to_bases_cpp <- function(counts, reference) {
     .Call(`_SNPSimulatoR_channels_to_bases_cpp`, counts, reference)
 }
 
+sampler_positive_pmf_cpp <- function(ks, family, p1, p2, lower, empValues, empCdf) {
+    .Call(`_SNPSimulatoR_sampler_positive_pmf_cpp`, ks, family, p1, p2, lower, empValues, empCdf)
+}
+

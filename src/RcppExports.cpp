@@ -75,12 +75,30 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// sampler_positive_pmf_cpp
+NumericVector sampler_positive_pmf_cpp(NumericVector ks, int family, double p1, double p2, double lower, NumericVector empValues, NumericVector empCdf);
+RcppExport SEXP _SNPSimulatoR_sampler_positive_pmf_cpp(SEXP ksSEXP, SEXP familySEXP, SEXP p1SEXP, SEXP p2SEXP, SEXP lowerSEXP, SEXP empValuesSEXP, SEXP empCdfSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type ks(ksSEXP);
+    Rcpp::traits::input_parameter< int >::type family(familySEXP);
+    Rcpp::traits::input_parameter< double >::type p1(p1SEXP);
+    Rcpp::traits::input_parameter< double >::type p2(p2SEXP);
+    Rcpp::traits::input_parameter< double >::type lower(lowerSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type empValues(empValuesSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type empCdf(empCdfSEXP);
+    rcpp_result_gen = Rcpp::wrap(sampler_positive_pmf_cpp(ks, family, p1, p2, lower, empValues, empCdf));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_SNPSimulatoR_extract_features_cpp", (DL_FUNC) &_SNPSimulatoR_extract_features_cpp, 6},
     {"_SNPSimulatoR_extract_channels_cpp", (DL_FUNC) &_SNPSimulatoR_extract_channels_cpp, 6},
     {"_SNPSimulatoR_simulate_counts_cpp", (DL_FUNC) &_SNPSimulatoR_simulate_counts_cpp, 11},
     {"_SNPSimulatoR_channels_to_bases_cpp", (DL_FUNC) &_SNPSimulatoR_channels_to_bases_cpp, 2},
+    {"_SNPSimulatoR_sampler_positive_pmf_cpp", (DL_FUNC) &_SNPSimulatoR_sampler_positive_pmf_cpp, 7},
     {NULL, NULL, 0}
 };
 

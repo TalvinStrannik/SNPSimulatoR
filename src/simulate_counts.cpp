@@ -71,6 +71,16 @@ double clamp_prob(double p) {
     return p;
 }
 
+double mix_lower(double p, double cdf_at_cut) {
+    if (!std::isfinite(cdf_at_cut) || cdf_at_cut <= 0.0) {
+        return p;
+    }
+    if (cdf_at_cut >= 1.0) {
+        return p;
+    }
+    return clamp_prob(cdf_at_cut + p * (1.0 - cdf_at_cut));
+}
+
 double round_positive(double x) {
     if (!std::isfinite(x) || x <= 0) {
         return 1.0;
@@ -83,6 +93,115 @@ double round_positive(double x) {
         rounded = 1.0;
     }
     return rounded;
+}
+
+struct PositiveLaw {
+    int family;
+    double p1;
+    double p2;
+    double lo;
+    const std::vector<double>* values;
+    const std::vector<double>* cdf;
+};
+
+// The positive-count draw used by the sampler, after the zero mass is removed
+double positive_draw(const PositiveLaw& law, double p) {
+    if (law.family == 0) {
+        return 0.0;
+    }
+    p = clamp_prob(p);
+    double lo = law.lo;
+    if (law.family == 4) {
+        const std::vector<double>& values = *law.values;
+        const std::vector<double>& cdf = *law.cdf;
+        if (values.empty()) {
+            return 0.0;
+        }
+        std::vector<double>::const_iterator it =
+            std::lower_bound(cdf.begin(), cdf.end(), p);
+        if (it == cdf.end()) {
+            return values.back();
+        }
+        return values[static_cast<std::size_t>(it - cdf.begin())];
+    }
+    double x = 0.0;
+    if (law.family == 1) {
+        double scale = 1.0 / law.p2;
+        boost::math::gamma_distribution<double> dist(law.p1, scale);
+        double p_use = p;
+        if (lo > 0.0) {
+            double cut = lo - 0.5;
+            if (cut > 0.0) {
+                p_use = mix_lower(p, boost::math::cdf(dist, cut));
+            }
+        }
+        x = boost::math::quantile(dist, p_use);
+    } else if (law.family == 2) {
+        double p_use = p;
+        if (lo > 0.0) {
+            double cut = lo - 0.5;
+            if (cut > 0.0) {
+                double f = 1.0 - std::exp(
+                    -std::pow(cut / law.p2, law.p1)
+                );
+                p_use = mix_lower(p, f);
+            }
+        }
+        x = law.p2 * std::pow(-std::log(1.0 - p_use), 1.0 / law.p1);
+    } else if (law.family == 3) {
+        double cut = lo > 0.0 ? lo - 0.5 : 0.0;
+        double alpha = pnorm_std((cut - law.p1) / law.p2);
+        double uu = mix_lower(p, alpha);
+        x = law.p1 + law.p2 * qnorm_acklam(uu);
+    } else if (law.family == 5) {
+        double p_use = p;
+        if (lo > 0.0) {
+            double cut = lo - 0.5;
+            if (cut > 0.0) {
+                double z = (std::log(cut) - law.p1) / law.p2;
+                p_use = mix_lower(p, pnorm_std(z));
+            }
+        }
+        x = std::exp(law.p1 + law.p2 * qnorm_acklam(p_use));
+    } else if (law.family == 6) {
+        double p_use = p;
+        if (lo > 0.0) {
+            double cut = lo - 0.5;
+            if (cut > 0.0) {
+                double f = 1.0 - std::exp(-law.p1 * cut);
+                p_use = mix_lower(p, f);
+            }
+        }
+        x = -std::log(1.0 - p_use) / law.p1;
+    } else if (law.family == 7) {
+        double lambda = law.p1;
+        boost::math::poisson_distribution<double> dist(lambda);
+        double f_below = std::exp(-lambda);
+        if (lo > 1.0) {
+            f_below = boost::math::cdf(dist, std::floor(lo) - 1.0);
+        }
+        if (!std::isfinite(f_below) || f_below < 0.0) {
+            f_below = 0.0;
+        }
+        x = boost::math::quantile(dist, mix_lower(p, f_below));
+    } else if (law.family == 8) {
+        double size = law.p1;
+        double prob = law.p2;
+        boost::math::negative_binomial_distribution<double> dist(size, prob);
+        double f_below = std::exp(size * std::log(prob));
+        if (lo > 1.0) {
+            f_below = boost::math::cdf(dist, std::floor(lo) - 1.0);
+        }
+        if (!std::isfinite(f_below) || f_below < 0.0) {
+            f_below = 0.0;
+        }
+        x = boost::math::quantile(dist, mix_lower(p, f_below));
+    }
+    x = round_positive(x);
+    if (lo > 0.0 && x < lo) {
+        x = lo;
+    }
+    return x;
 }
 
 }  // namespace
@@ -129,17 +248,6 @@ struct CountWorker : public Worker {
         return chol[row + nCholesky * col];
     }
 
-    // Fold p into the conditional law given a count at or above the floor
-    double mix_lower(double p, double cdf_at_cut) const {
-        if (!std::isfinite(cdf_at_cut) || cdf_at_cut <= 0.0) {
-            return p;
-        }
-        if (cdf_at_cut >= 1.0) {
-            return p;
-        }
-        return clamp_prob(cdf_at_cut + p * (1.0 - cdf_at_cut));
-    }
-
     double invert(int j, double u) const {
         double zmass = zeroProb[j];
         if (family[j] == 0 || zmass >= 1.0) {
@@ -150,97 +258,10 @@ struct CountWorker : public Worker {
         }
         double p = clamp_prob((u - zmass) / (1.0 - zmass));
         double lo = (j < static_cast<int>(lower.size())) ? lower[j] : 0.0;
-        if (family[j] == 4) {
-            const std::vector<double>& values = empValues[j];
-            const std::vector<double>& cdf = empCdf[j];
-            if (values.empty()) {
-                return 0.0;
-            }
-            std::vector<double>::const_iterator it =
-                std::lower_bound(cdf.begin(), cdf.end(), p);
-            if (it == cdf.end()) {
-                return values.back();
-            }
-            return values[it - cdf.begin()];
-        }
-        double x = 0.0;
-        if (family[j] == 1) {
-            double scale = 1.0 / param2[j];
-            boost::math::gamma_distribution<double> dist(param1[j], scale);
-            double p_use = p;
-            if (lo > 0.0) {
-                double cut = lo - 0.5;
-                if (cut > 0.0) {
-                    p_use = mix_lower(p, boost::math::cdf(dist, cut));
-                }
-            }
-            x = boost::math::quantile(dist, p_use);
-        } else if (family[j] == 2) {
-            double p_use = p;
-            if (lo > 0.0) {
-                double cut = lo - 0.5;
-                if (cut > 0.0) {
-                    double f = 1.0 - std::exp(
-                        -std::pow(cut / param2[j], param1[j])
-                    );
-                    p_use = mix_lower(p, f);
-                }
-            }
-            x = param2[j] * std::pow(-std::log(1.0 - p_use), 1.0 / param1[j]);
-        } else if (family[j] == 3) {
-            double cut = lo > 0.0 ? lo - 0.5 : 0.0;
-            double alpha = pnorm_std((cut - param1[j]) / param2[j]);
-            double uu = mix_lower(p, alpha);
-            x = param1[j] + param2[j] * qnorm_acklam(uu);
-        } else if (family[j] == 5) {
-            double p_use = p;
-            if (lo > 0.0) {
-                double cut = lo - 0.5;
-                if (cut > 0.0) {
-                    double z = (std::log(cut) - param1[j]) / param2[j];
-                    p_use = mix_lower(p, pnorm_std(z));
-                }
-            }
-            x = std::exp(param1[j] + param2[j] * qnorm_acklam(p_use));
-        } else if (family[j] == 6) {
-            double p_use = p;
-            if (lo > 0.0) {
-                double cut = lo - 0.5;
-                if (cut > 0.0) {
-                    double f = 1.0 - std::exp(-param1[j] * cut);
-                    p_use = mix_lower(p, f);
-                }
-            }
-            x = -std::log(1.0 - p_use) / param1[j];
-        } else if (family[j] == 7) {
-            double lambda = param1[j];
-            boost::math::poisson_distribution<double> dist(lambda);
-            double f_below = std::exp(-lambda);
-            if (lo > 1.0) {
-                f_below = boost::math::cdf(dist, std::floor(lo) - 1.0);
-            }
-            if (!std::isfinite(f_below) || f_below < 0.0) {
-                f_below = 0.0;
-            }
-            x = boost::math::quantile(dist, mix_lower(p, f_below));
-        } else if (family[j] == 8) {
-            double size = param1[j];
-            double prob = param2[j];
-            boost::math::negative_binomial_distribution<double> dist(size, prob);
-            double f_below = std::exp(size * std::log(prob));
-            if (lo > 1.0) {
-                f_below = boost::math::cdf(dist, std::floor(lo) - 1.0);
-            }
-            if (!std::isfinite(f_below) || f_below < 0.0) {
-                f_below = 0.0;
-            }
-            x = boost::math::quantile(dist, mix_lower(p, f_below));
-        }
-        x = round_positive(x);
-        if (lo > 0.0 && x < lo) {
-            x = lo;
-        }
-        return x;
+        PositiveLaw law{
+            family[j], param1[j], param2[j], lo, &empValues[j], &empCdf[j]
+        };
+        return positive_draw(law, p);
     }
 
     void operator()(std::size_t begin, std::size_t end) {
@@ -315,4 +336,40 @@ DataFrame channels_to_bases_cpp(NumericMatrix counts,
         _["G"] = G,
         _["T"] = T
     );
+}
+
+// [[Rcpp::export]]
+NumericVector sampler_positive_pmf_cpp(NumericVector ks, int family,
+                                       double p1, double p2, double lower,
+                                       NumericVector empValues,
+                                       NumericVector empCdf) {
+    std::vector<double> values(empValues.begin(), empValues.end());
+    std::vector<double> cdf(empCdf.begin(), empCdf.end());
+    PositiveLaw law{family, p1, p2, lower, &values, &cdf};
+    auto cdf_at = [&](double k) {
+        double lo = 0.0;
+        double hi = 1.0;
+        for (int step = 0; step < 55; ++step) {
+            double mid = (lo + hi) / 2.0;
+            if (positive_draw(law, mid) <= k) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        return lo;
+    };
+    NumericVector out(ks.size());
+    for (int i = 0; i < ks.size(); ++i) {
+        double k = ks[i];
+        if (!std::isfinite(k)) {
+            out[i] = NA_REAL;
+            continue;
+        }
+        double upper = cdf_at(k);
+        double below = k <= 0.0 ? 0.0 : cdf_at(k - 1.0);
+        double prob = upper - below;
+        out[i] = prob > 0.0 ? prob : 0.0;
+    }
+    return out;
 }

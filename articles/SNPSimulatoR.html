@@ -53,7 +53,7 @@
                         <h4 data-toc-skip class="author">Dzianis D.
 Sarnatski, Mikalai M. Yatskou, Vasiliy V. Grinev</h4>
             
-            <h4 data-toc-skip class="date">2026-12-05</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/TalvinStrannik/SNPSimulatoR/blob/main/vignettes/SNPSimulatoR.Rmd" class="external-link"><code>vignettes/SNPSimulatoR.Rmd</code></a></small>
       <div class="d-none name"><code>SNPSimulatoR.Rmd</code></div>
@@ -71,18 +71,22 @@ Sarnatski, Mikalai M. Yatskou, Vasiliy V. Grinev</h4>
       object.</p>
     </div>
     
-<p><font size="2">This document describes the usage of the functions
-integrated in the package and is meant to be a reference document for
-the end user. </font></p>
-<p><font size="2">The SNPSimulatoR package is version 0.99.0, and the
-structure of its functions may still change. Please report potential
-bugs and incompatibilities to <a href="mailto:denisiussarnatski@gmail.com" class="email">denisiussarnatski@gmail.com</a>. </font></p>
+<p>This document describes the usage of the functions integrated in the
+package and is meant to be a reference document for the end user.</p>
+<p>The SNPSimulatoR package is version 0.99.0, and the structure of its
+functions may still change. Please report potential bugs and
+incompatibilities to <a href="mailto:denisiussarnatski@gmail.com" class="email">denisiussarnatski@gmail.com</a>.</p>
 <p>SNPSimulatoR (an SNP simulator; SNP stands for single nucleotide
 polymorphism) is a package for generative modelling and intelligent
 identification of single nucleotide polymorphisms (SNPs) in the human
 genome. It can count the coverage of the nucleotides A, C, G and T from
 a BAM file, simulate new SNP and non-SNP sites from a fitted generator,
-train several classifiers, and return the calls as a VCF object.</p>
+train several classifiers, and return the calls as a VCF object.
+Canonical contigs are chromosomes 1-22, X, Y, M and MT. The bundled
+chromosome 22 window, SNP labels and extra SNP sample are GRCh37
+coordinates. The default reference named by
+<code><a href="../reference/collectBasesPileup.html">collectBasesPileup()</a></code> is
+<code>BSgenome.Hsapiens.UCSC.hg38</code>.</p>
 <p>The example of the analysis pipeline has two parts. First, a BAM file
 shipped with Rsamtools is counted with
 <code><a href="../reference/collectBasesPileup.html">collectBasesPileup()</a></code>, using a stand-in reference made of A
@@ -129,8 +133,15 @@ columns <code>seqnames</code>, <code>start</code> and <code>end</code>.
 return value is a one-sample <code>RangedSummarizedExperiment</code>:
 assays <code>A</code>, <code>C</code>, <code>G</code> and
 <code>T</code>, and the reference base on the row ranges. Nothing is
-written to disk unless <code>file</code> or <code>postfix</code> is
-set.</p>
+written to disk unless <code>file</code> or <code>postfix</code> is set.
+<code>file</code> names the CSV path. <code>postfix</code> without
+<code>file</code> writes <code>&lt;bam&gt;.&lt;postfix&gt;.csv</code>
+beside the BAM file. <code>workDir = NULL</code> resolves a relative BAM
+name or region file from the current directory. Counted rows are merged
+in memory: every chunk is read back into one table, and there is no
+streaming path. A chromosome-length pileup needs memory for every
+counted row. The chromosome 22 section below uses a 20,000-site
+window.</p>
 <p>In the call below, <code>bamFile</code> is only a file name.
 <code>workDir</code> is the directory that contains that file.
 <code>gr = "SeqInfo"</code> means “use every contig in the BAM header”;
@@ -281,10 +292,12 @@ objects are printed explicitly afterwards.</p>
 <p>The parametric generator stores each channel as a point mass at zero
 plus one positive law. The empirical generator stores the quantile
 function of the positive counts. Both link the four nucleotide channels
-with a Gaussian copula. Bootstrap resamples the observed sites and
+with a Gaussian copula on the uniform scale the sampler inverts,
+including the zero mass. Bootstrap resamples the observed sites and
 ignores <code>laws</code>. The four nucleotide channels are the
 reference count and the three other bases sorted from largest to
-smallest.</p>
+smallest. The largest alternate count is placed on a base drawn from the
+substitutions observed for that reference.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">parametric</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fitSimulation.html">fitSimulation</a></span><span class="op">(</span></span>
 <span>    <span class="va">chr22Pileup</span>, <span class="va">kept</span>,</span>
@@ -510,9 +523,9 @@ follow the summary of the window the generator was fitted on.</p>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/summarisePileup.html">summarisePileup</a></span><span class="op">(</span><span class="va">simulated</span><span class="op">$</span><span class="va">data</span>, <span class="va">simulated</span><span class="op">$</span><span class="va">target</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max</span></span>
-<span><span class="co">#&gt; 1      chr22    1200   400        10       14           20       30       100</span></span>
+<span><span class="co">#&gt; 1      chr22    1200   400        10       14           20       29       139</span></span>
 <span><span class="co">#&gt;   alt_site_fraction</span></span>
-<span><span class="co">#&gt; 1         0.3491667</span></span></code></pre></div>
+<span><span class="co">#&gt; 1         0.3566667</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="adding-noise">Adding noise<a class="anchor" aria-label="anchor" href="#adding-noise"></a>
@@ -545,12 +558,12 @@ small log-normal sigma and, separately, an additive sigma of 2.</p>
 <span>    <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">noisy</span>, <span class="va">base</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1L</span><span class="op">]</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1]   0 100</span></span>
+<span><span class="co">#&gt; [1]   0 116</span></span>
 <span><span class="fu"><a href="../reference/summarisePileup.html">summarisePileup</a></span><span class="op">(</span><span class="va">noisy</span>, <span class="va">simulated</span><span class="op">$</span><span class="va">target</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max</span></span>
-<span><span class="co">#&gt; 1      chr22    1200   400         9       14           20    29.25       100</span></span>
+<span><span class="co">#&gt; 1      chr22    1200   400         9       14           20       29       137</span></span>
 <span><span class="co">#&gt;   alt_site_fraction</span></span>
-<span><span class="co">#&gt; 1         0.3491667</span></span></code></pre></div>
+<span><span class="co">#&gt; 1         0.3566667</span></span></code></pre></div>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotNoise.html">plotNoise</a></span><span class="op">(</span></span>
 <span>    <span class="va">simulated</span><span class="op">$</span><span class="va">data</span>,</span>
@@ -593,21 +606,22 @@ classifiers are asked to learn.</p>
 <span><span class="va">features</span><span class="op">$</span><span class="va">class</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">features</span><span class="op">$</span><span class="va">position</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">snpAt</span>, <span class="st">"SNP"</span>, <span class="st">"non-SNP"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">features</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   x_sum_norm total position   class</span></span>
-<span><span class="co">#&gt; 1 0.00000000    23  chr22:1 non-SNP</span></span>
-<span><span class="co">#&gt; 2 0.00000000    19  chr22:2 non-SNP</span></span>
-<span><span class="co">#&gt; 3 0.00000000    17  chr22:3 non-SNP</span></span>
-<span><span class="co">#&gt; 4 0.16666667    24  chr22:4     SNP</span></span>
-<span><span class="co">#&gt; 5 0.05882353    17  chr22:5     SNP</span></span>
-<span><span class="co">#&gt; 6 0.00000000    65  chr22:6 non-SNP</span></span>
+<span><span class="co">#&gt; 1  0.2702703    37  chr22:1     SNP</span></span>
+<span><span class="co">#&gt; 2  0.0000000    17  chr22:2 non-SNP</span></span>
+<span><span class="co">#&gt; 3  0.0000000    12  chr22:3 non-SNP</span></span>
+<span><span class="co">#&gt; 4  0.4736842    19  chr22:4     SNP</span></span>
+<span><span class="co">#&gt; 5  0.0000000    13  chr22:5 non-SNP</span></span>
+<span><span class="co">#&gt; 6  0.0000000    18  chr22:6 non-SNP</span></span>
 <span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">features</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x_sum_norm</span>, fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html" class="external-link">geom_histogram</a></span><span class="op">(</span>position <span class="op">=</span> <span class="st">"identity"</span>, alpha <span class="op">=</span> <span class="fl">0.55</span>, bins <span class="op">=</span> <span class="fl">30</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Alternative-allele fraction"</span>, y <span class="op">=</span> <span class="st">"Sites"</span>, fill <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SNPSimulatoR_files/figure-html/features-1.png" class="r-plt" alt="" width="672"></p>
 <p><code>SUPPORTED_ML_MODELS</code> lists the six callers: one
-<code>rpart</code> tree, a linear SVM (<code>LiblineaR</code> type 0),
-logistic regression, <code>randomForest</code>, <code>xgboost</code> and
-a network with one hidden layer. <code><a href="../reference/trainCallers.html">trainCallers()</a></code> splits each
+<code>rpart</code> tree, an L2-loss linear SVC (<code>LiblineaR</code>
+type 2, with a logistic calibration of the decision value), logistic
+regression, <code>randomForest</code>, <code>xgboost</code> and a
+network with one hidden layer. <code><a href="../reference/trainCallers.html">trainCallers()</a></code> splits each
 class before fitting. The arguments are:</p>
 <ul>
 <li>
@@ -653,12 +667,12 @@ histogram is a classifier score, not a hypothesis-test p-value.</p>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/evaluateCallers.html">evaluateCallers</a></span><span class="op">(</span><span class="va">trained</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         model  Accuracy Precision Recall        F1       MCC</span></span>
-<span><span class="co">#&gt; 1       rpart 0.9666667 0.9090909 1.0000 0.9523810 0.9293204</span></span>
-<span><span class="co">#&gt; 2         SVM 0.9500000 0.9857143 0.8625 0.9200000 0.8880391</span></span>
-<span><span class="co">#&gt; 3     log_reg 0.9708333 0.9294118 0.9875 0.9575758 0.9363825</span></span>
-<span><span class="co">#&gt; 4 rand_forest 0.9583333 0.9069767 0.9750 0.9397590 0.9093627</span></span>
-<span><span class="co">#&gt; 5     xgboost 0.9666667 0.9090909 1.0000 0.9523810 0.9293204</span></span>
-<span><span class="co">#&gt; 6        nnet 0.9666667 0.9090909 1.0000 0.9523810 0.9293204</span></span></code></pre></div>
+<span><span class="co">#&gt; 1       rpart 0.9791667 0.9411765   1.00 0.9696970 0.9548637</span></span>
+<span><span class="co">#&gt; 2         SVM 0.9708333 0.9620253   0.95 0.9559748 0.9342106</span></span>
+<span><span class="co">#&gt; 3     log_reg 0.9541667 0.9600000   0.90 0.9290323 0.8962548</span></span>
+<span><span class="co">#&gt; 4 rand_forest 0.9875000 0.9638554   1.00 0.9815951 0.9725138</span></span>
+<span><span class="co">#&gt; 5     xgboost 0.9791667 0.9411765   1.00 0.9696970 0.9548637</span></span>
+<span><span class="co">#&gt; 6        nnet 0.9791667 0.9411765   1.00 0.9696970 0.9548637</span></span></code></pre></div>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotRoc.html">plotRoc</a></span><span class="op">(</span><span class="va">trained</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SNPSimulatoR_files/figure-html/roc-1.png" class="r-plt" alt="" width="672"></p>
@@ -674,10 +688,10 @@ other five callers.</p>
 <h2 id="callers-trained-on-chromosome-22">Callers trained on chromosome 22<a class="anchor" aria-label="anchor" href="#callers-trained-on-chromosome-22"></a>
 </h2>
 <p><code><a href="../reference/loadChr22Callers.html">loadChr22Callers()</a></code> returns callers stored in the package
-dataset <code>chr22Callers</code>. They were fitted on the NA12878
-GRCh37 pile-up of chromosome 22. That table has 29,633,768 sites with
-coverage of at least 10. Labels are the 44,767 HG001 expert SNVs that
-have at least one non-reference read, and 44,767 non-SNP sites are
+dataset <code>chr22Callers</code>. Five of them were fitted on the
+NA12878 GRCh37 pile-up of chromosome 22. That table has 29,633,768 sites
+with coverage of at least 10. Labels are the 44,767 HG001 expert SNVs
+that have at least one non-reference read, and 44,767 non-SNP sites are
 sampled from the other sites of that table. This is much larger than the
 20,000-site window above. The features are still <code>total</code> and
 <code>x_sum_norm</code>, and the six names are
@@ -686,8 +700,17 @@ sampled from the other sites of that table. This is much larger than the
 <code><a href="../reference/trainCallers.html">trainCallers()</a></code>. The random forest is stored with 100 trees
 and a terminal node of 300 sites. A node of 1 on this sample would make
 the saved forest too large to ship. The threshold is 0.5. On the
-held-out fifth of this sample every caller has a Matthews correlation of
-about 0.97. The object is an <code>SNPModel</code>, so
+held-out fifth of this chromosome-wide sample those five callers have a
+Matthews correlation of about 0.97.</p>
+<p>The SVM is an L2-loss linear SVC. LiblineaR returns a probability
+only for its logistic models, so this caller calibrates the decision
+value with a logistic regression and stores the centering and scaling of
+<code>total</code> and <code>x_sum_norm</code>. The full chromosome is
+not in the package, so this SVM is fitted on the bundled site tables:
+the labelled sites of <code>chr22Pileup</code> and
+<code>chr22SnpSample</code>, plus an equal number of non-SNP sites from
+the window. On the held-out fifth of that sample its Matthews
+correlation is 0.95. The object is an <code>SNPModel</code>, so
 <code><a href="../reference/callSites.html">callSites()</a></code> and <code><a href="../reference/writeVcf.html">writeVcf()</a></code> take it as they
 take a model from <code><a href="../reference/trainCallers.html">trainCallers()</a></code>.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
@@ -724,32 +747,32 @@ the output directory. An absolute path, such as <code><a href="https://rdrr.io/r
 is used as given. A relative <code>vcfDir</code> is resolved inside
 <code>workDir</code>, and both default to the current directory when
 they are omitted. <code>score</code> is omitted, so the
-<code>ML_Prediction</code> column is copied into <code>QUAL</code>.
-<code>phred = FALSE</code>, the default, leaves that score unchanged, so
-the column stays a probability. <code>phred = TRUE</code> stores the
-Phred quality of the call, <code>-10 * log10(1 - p)</code>. A
-probability of 1 is stored as 100. <code>INFO</code> carries depth
-(<code>DP</code>), the total alternative support (<code>MMsum</code>)
-and the per-allele support (<code>MM</code>).</p>
+<code>ML_Prediction</code> column is copied into <code>QUAL</code>. The
+default, <code>phred = TRUE</code>, stores the Phred quality of the
+call, <code>-10 * log10(1 - p)</code>. A probability of 1 is stored as
+100. <code>phred = FALSE</code> copies the score unchanged.
+<code>INFO</code> carries depth (<code>DP</code>), the total alternative
+support (<code>MMsum</code>) and the per-allele support
+(<code>MM</code>).</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/callSites.html">callSites</a></span><span class="op">(</span><span class="va">chr22Pileup</span>, <span class="va">trained</span><span class="op">$</span><span class="va">models</span><span class="op">$</span><span class="va">log_reg</span>, probability <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">called</span> <span class="op">&lt;-</span> <span class="va">scores</span><span class="op">[</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">scores</span><span class="op">)</span><span class="op">$</span><span class="va">ML_Prediction</span> <span class="op">&gt;=</span> <span class="fl">0.5</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">called</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 539</span></span>
+<span><span class="co">#&gt; [1] 405</span></span>
 <span><span class="va">calledAt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
 <span>    <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu">seqnames</span><span class="op">(</span><span class="va">called</span><span class="op">)</span>, <span class="st">":"</span>, <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu">start</span><span class="op">(</span><span class="va">called</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">calledAt</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
 <span>    <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu">seqnames</span><span class="op">(</span><span class="va">kept</span><span class="op">)</span>, <span class="st">":"</span>, <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu">start</span><span class="op">(</span><span class="va">kept</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 51</span></span>
+<span><span class="co">#&gt; [1] 49</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">kept</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 53</span></span>
 <span><span class="va">vcfPath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"chr22_log_reg.vcf"</span><span class="op">)</span></span>
 <span><span class="va">vcf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/writeVcf.html">writeVcf</a></span><span class="op">(</span><span class="va">called</span>, <span class="va">vcfPath</span><span class="op">)</span></span>
 <span><span class="va">vcf</span></span>
 <span><span class="co">#&gt; class: CollapsedVCF </span></span>
-<span><span class="co">#&gt; dim: 497 0 </span></span>
+<span><span class="co">#&gt; dim: 382 0 </span></span>
 <span><span class="co">#&gt; rowRanges(vcf):</span></span>
 <span><span class="co">#&gt;   GRanges with 4 metadata columns: REF, ALT, QUAL, FILTER</span></span>
 <span><span class="co">#&gt; info(vcf):</span></span>
@@ -762,14 +785,14 @@ and the per-allele support (<code>MM</code>).</p>
 <span><span class="co">#&gt; geno(vcf):</span></span>
 <span><span class="co">#&gt;   List of length 0:</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">vcfPath</span>, n <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "##fileDate=20261205"                                                                                        </span></span>
+<span><span class="co">#&gt; [1] "##fileDate=20261206"                                                                                        </span></span>
 <span><span class="co">#&gt; [2] "##INFO=&lt;ID=DP,Number=1,Type=Integer,Description=\"Read depth\"&gt;"                                            </span></span>
 <span><span class="co">#&gt; [3] "##INFO=&lt;ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative alleles\"&gt;" </span></span>
 <span><span class="co">#&gt; [4] "##INFO=&lt;ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\"&gt;"</span></span>
 <span><span class="co">#&gt; [5] "##contig=&lt;ID=chr22&gt;"                                                                                        </span></span>
 <span><span class="co">#&gt; [6] "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"                                                              </span></span>
-<span><span class="co">#&gt; [7] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.8206\t.\tDP=18;MMsum=1;MM=1"                                   </span></span>
-<span><span class="co">#&gt; [8] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t0.9946\t.\tDP=24;MMsum=2;MM=2"</span></span></code></pre></div>
+<span><span class="co">#&gt; [7] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t3.8208\t.\tDP=18;MMsum=1;MM=1"                                   </span></span>
+<span><span class="co">#&gt; [8] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t13.2623\t.\tDP=24;MMsum=2;MM=2"</span></span></code></pre></div>
 <p><code><a href="../reference/saveModel.html">saveModel()</a></code> writes one caller, including the feature
 order and the threshold, as one RDS file. <code><a href="../reference/loadModel.html">loadModel()</a></code> reads
 that file back into an <code>SNPModel</code>.
@@ -788,10 +811,6 @@ the same kind of object. Any of them can be passed to
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">exportDir</span><span class="op">)</span></span>
 <span><span class="va">written</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/exportModels.html">exportModels</a></span><span class="op">(</span><span class="va">trained</span>, <span class="va">exportDir</span><span class="op">)</span></span>
 <span><span class="va">nnetFile</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">exportDir</span>, <span class="st">"nnet.rds"</span><span class="op">)</span></span>
-<span><span class="co"># an older installed build did not write nnet, so store it here</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">nnetFile</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">nnetFile</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/saveModel.html">saveModel</a></span><span class="op">(</span><span class="va">trained</span><span class="op">$</span><span class="va">models</span><span class="op">$</span><span class="va">nnet</span>, <span class="va">nnetFile</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">exportDir</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "log_reg.rds"     "nnet.rds"        "rand_forest.rds" "rpart.rds"      </span></span>
 <span><span class="co">#&gt; [5] "SVM.rds"         "xgboost.rds"</span></span>
@@ -801,31 +820,18 @@ the same kind of object. Any of them can be passed to
 <span><span class="co">#&gt; Model: nnet</span></span>
 <span><span class="co">#&gt; Features: x_sum_norm, total</span></span>
 <span><span class="co">#&gt; Threshold: 0.5</span></span>
-<span><span class="co">#&gt; Parameters: size=2, decay=0.01</span></span></code></pre></div>
+<span><span class="co">#&gt; Parameters: size=4, decay=0.01</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>If you use the SNPSimulatoR package for a scientific work, then
-please cite:</p>
-<p>Yatskou M. M., Sarnatski D. D., Skakun V. V., Grinev V. V. Software
-complex for simulation modelling of single nucleotide genetic
-polymorphism sites. Informatika [Informatics], 2025, vol. 22, no. 2,
-pp. 81-94 (In Russ.). DOI: 10.37661/1816-0301-2025-22-2-81-94.</p>
-<p>Yatskou M. M., Smolyakova E. V., Grudovik K. I., Skakun V. V., Grinev
-V. V. Identification of single nucleotide genetic polymorphisms using
-machine learning methods. Kvantovaya elektronika: materialy XIV
-Mezhdunarodnoj nauchno-tehnicheskoj konferencii, Minsk, 21-23 noyabrya
-2023 g. [Quantum Electronics: Proceedings of the XIV International
-Scientific and Practical Conference, Minsk, 21-23 November 2023]. Minsk,
-Belorusskij gosudarstvennyj universitet, 2023, pp. 504-509 (In
-Russ.).</p>
-<p>Yatskou M. M., Sarnatski D. D., Skakun V. V., Grinev V. V.
-SNPSimulatoR: the computational pipeline for modelling and
-identification of single-nucleotide genetic polymorphism sites in human
-DNA molecules with generative simulation modelling method. [Electronic
-resource]. 2025. Available at: <a href="https://dsa-cm.shinyapps.io/SNPSimulatoR" class="external-link uri">https://dsa-cm.shinyapps.io/SNPSimulatoR</a> (accessed
-03.12.2026).</p>
+<p>If you use SNPSimulatoR in a scientific publication, cite the
+package. The authors are those recorded in <code>Authors@R</code>:</p>
+<p>Sarnatski, D. D., Yatskou, M. M. and Grinev, V. V. (2026). Simulate
+SNP pileups and train SNP callers. Belarusian State University. R
+package version 0.99.0. <a href="https://github.com/TalvinStrannik/SNPSimulatoR" class="external-link uri">https://github.com/TalvinStrannik/SNPSimulatoR</a></p>
+<p><code>citation("SNPSimulatoR")</code> prints the same record from
+<code>inst/CITATION</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

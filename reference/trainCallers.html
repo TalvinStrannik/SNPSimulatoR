@@ -111,9 +111,10 @@ and predicted probabilities</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Features are the site coverage <code>total</code> and the alternative-allele
-fraction <code>x_sum_norm</code>. The classifiers are one <code>rpart</code> tree, a
-linear SVM (<code>LiblineaR</code> type 0, so a probability is available),
-logistic regression, <code>randomForest</code>, <code>xgboost</code> and a
+fraction <code>x_sum_norm</code>. The classifiers are one <code>rpart</code> tree, an
+L2-loss linear SVC (<code>LiblineaR</code> type 2; both features are centered
+and scaled, and the probability is a logistic calibration of the decision
+value), logistic regression, <code>randomForest</code>, <code>xgboost</code> and a
 one-hidden-layer <code>nnet</code>. When <code>tune</code> is <code>TRUE</code>, a short
 grid is compared by stratified cross-validation on the training sites.
 The selection criterion is the Matthews correlation coefficient.

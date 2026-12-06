@@ -111,9 +111,13 @@ A position is kept when it passes the base-quality, mapping-quality and
 coverage filters. The result is a one-sample site table: one assay for
 each of A, C, G and T, and the reference base on the row ranges.
 
-The table is kept in memory. `file` writes that table to a CSV path. A
-`postfix` without `file` writes `<bam>.<postfix>.csv` beside the BAM
-file, which is the previous location of the count file.
+The table is kept in memory. Chunk files are read back in full and bound
+into that one table. There is no streaming path, so a chromosome-length
+pileup needs memory for every counted row. The vignette uses a
+20,000-site window. `file` writes that table to a CSV path. A `postfix`
+without `file` writes `<bam>.<postfix>.csv` beside the BAM file, which
+is the previous location of the count file. `workDir = NULL` uses the
+current directory to resolve a relative BAM name or region file.
 
 `genome` is the name of a BSgenome package, a BSgenome object, or any
 named set of sequences whose names match the BAM contigs. Canonical

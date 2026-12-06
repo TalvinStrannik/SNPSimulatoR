@@ -11,7 +11,7 @@ writeVcf(
   vcfDir = NULL,
   workDir = NULL,
   score = "ML_Prediction",
-  phred = FALSE
+  phred = TRUE
 )
 ```
 
@@ -40,8 +40,8 @@ writeVcf(
 
 - phred:
 
-  If `TRUE`, convert `score` to a Phred quality. If `FALSE`, copy the
-  score as it is. Default is `FALSE`
+  If `TRUE`, the default, convert `score` to a Phred quality. If
+  `FALSE`, copy the score as it is
 
 ## Value
 
@@ -51,12 +51,11 @@ A `CollapsedVCF`
 
 Each site with at least one non-reference read becomes one record.
 `QUAL` is the score column, rounded to four digits when it is numeric.
-`phred = FALSE`, the default, copies that score, so a classifier
-probability stays a probability. `phred = TRUE` writes the Phred quality
-of the call, \\-10 \log\_{10}(1 - p)\\. A score of 1, and any score
-whose complement is below `1e-10`, is written as 100. `INFO` carries
-`DP`, `MMsum` and `MM`. Sites with no alternative reads are skipped,
-because a VCF record needs an ALT allele.
+The default writes a Phred quality, \\-10 \log\_{10}(1 - p)\\. A score
+of 1, and any score whose complement is below `1e-10`, is written as
+100. `phred = FALSE` copies `score` unchanged. `INFO` carries `DP`,
+`MMsum` and `MM`. Sites with no alternative reads are skipped, because a
+VCF record needs an ALT allele.
 
 `file = NULL` returns the object and does not write a file. A file name
 is resolved in `vcfDir`, and `.vcf` is added when it is missing. An

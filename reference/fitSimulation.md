@@ -72,14 +72,17 @@ gamma, Weibull, a normal truncated at zero, log-normal, exponential,
 zero-truncated Poisson and zero-truncated negative binomial. `empirical`
 stores the quantile function of the positive counts. Both link the four
 nucleotide channels with a Gaussian copula. Dependence is estimated on
-the normal scores of the ranks. The total coverage is the sum of the
+the normal scores of the uniforms the sampler inverts, so the zero mass
+is on the same scale as the draw. The total coverage is the sum of the
 four channels. `bootstrap` resamples the observed sites inside each
 class.
 
 Channels are the reference count and the three other base counts sorted
-from largest to smallest. A channel with fewer than `minPositive`
-non-zero observations stays at zero. A channel that takes only one
-positive value is stored as a narrow gamma around that value.
+from largest to smallest. On the way back, the largest alternate count
+is placed on a base drawn from the substitutions observed for that
+reference. A channel with fewer than `minPositive` non-zero observations
+stays at zero. A channel that takes only one positive value is stored as
+a narrow gamma around that value.
 
 `lower` is the smallest total coverage that a sampled positive count may
 take. `NULL` detects a floor when at least five percent of a class has

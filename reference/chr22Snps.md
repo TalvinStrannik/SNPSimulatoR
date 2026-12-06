@@ -15,7 +15,8 @@ A `GRanges` of width 1 on `chr22`
 
 ## Source
 
-HG001 expert SNV catalogue, restricted to the chromosome 22 window
+HG001 expert SNV catalogue on GRCh37, restricted to the chromosome 22
+window
 
 ## Details
 

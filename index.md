@@ -1,10 +1,20 @@
 # SNPSimulatoR
 
-SNPSimulatoR is a package for generative modelling and intelligent
-identification of single nucleotide polymorphisms (SNPs) in the human
-genome. It counts bases from a BAM file, simulates SNP and non-SNP read
-counts, trains classifiers on coverage and the alternative-allele
-fraction, and writes the calls to a VCF file.
+SNPSimulatoR counts A, C, G and T coverage in a human BAM file,
+simulates SNP and non-SNP read counts, trains classifiers on coverage
+and the alternative-allele fraction, and returns the calls as a VCF
+object. Canonical contigs are chromosomes 1-22, X, Y, M and MT. The
+bundled chromosome 22 example uses GRCh37 coordinates.
+
+# Install
+
+``` r
+
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("SNPSimulatoR")
+```
 
 `collectBasesPileup` builds the frequency table. The parametric
 generator defaults to a gamma law and can compare other positive-count

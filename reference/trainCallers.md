@@ -72,10 +72,11 @@ probabilities
 ## Details
 
 Features are the site coverage `total` and the alternative-allele
-fraction `x_sum_norm`. The classifiers are one `rpart` tree, a linear
-SVM (`LiblineaR` type 0, so a probability is available), logistic
-regression, `randomForest`, `xgboost` and a one-hidden-layer `nnet`.
-When `tune` is `TRUE`, a short grid is compared by stratified
+fraction `x_sum_norm`. The classifiers are one `rpart` tree, an L2-loss
+linear SVC (`LiblineaR` type 2; both features are centered and scaled,
+and the probability is a logistic calibration of the decision value),
+logistic regression, `randomForest`, `xgboost` and a one-hidden-layer
+`nnet`. When `tune` is `TRUE`, a short grid is compared by stratified
 cross-validation on the training sites. The selection criterion is the
 Matthews correlation coefficient. `evaluateCallers` scores the sites
 held out by `testFraction`. The cross-validation score is used only to

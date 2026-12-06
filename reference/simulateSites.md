@@ -46,8 +46,8 @@ simulateSites(
 - threads:
 
   Workers used by the copula sampler. Default is 1. The bootstrap
-  generator does not use them. The same seed can still draw different
-  sites when `threads` changes
+  generator does not use them. A fixed `seed` draws the same sites for
+  every `threads` value
 
 ## Value
 

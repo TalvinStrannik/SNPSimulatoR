@@ -16,16 +16,17 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/TalvinStrannik/SNPSimulatoR/blob/main/DESCRIPTION)
+[`inst/CITATION`](https://github.com/TalvinStrannik/SNPSimulatoR/blob/main/inst/CITATION)
 
-Sarnatski D, Yatskou M, Grinev V (2026). *SNPSimulatoR: Simulate SNP
-Pileups and Train SNP Callers*. R package version 0.99.0,
-<https://github.com/TalvinStrannik/SNPSimulatoR>.
+Sarnatski, D. D., Yatskou, M. M., Grinev, V. V. (2026). Simulate SNP
+pileups and train SNP callers. Belarusian State University. R package
+version 0.99.0. https://github.com/TalvinStrannik/SNPSimulatoR
 
     @Manual{,
-      title = {SNPSimulatoR: Simulate SNP Pileups and Train SNP Callers},
+      title = {Simulate SNP pileups and train SNP callers},
       author = {Dzianis D. Sarnatski and Mikalai M. Yatskou and Vasiliy V. Grinev},
       year = {2026},
       note = {R package version 0.99.0},
       url = {https://github.com/TalvinStrannik/SNPSimulatoR},
+      organization = {Belarusian State University},
     }

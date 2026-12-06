@@ -22,6 +22,11 @@ identification of single nucleotide polymorphisms (SNPs) in the human
 genome. It can count the coverage of the nucleotides A, C, G and T from
 a BAM file, simulate new SNP and non-SNP sites from a fitted generator,
 train several classifiers, and return the calls as a VCF object.
+Canonical contigs are chromosomes 1-22, X, Y, M and MT. The bundled
+chromosome 22 window, SNP labels and extra SNP sample are GRCh37
+coordinates. The default reference named by
+[`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
+is `BSgenome.Hsapiens.UCSC.hg38`.
 
 The example of the analysis pipeline has two parts. First, a BAM file
 shipped with Rsamtools is counted with
@@ -76,7 +81,13 @@ tab-separated file with columns `seqnames`, `start` and `end`. `bamFile`
 may be a file name or a `BamFile`. The return value is a one-sample
 `RangedSummarizedExperiment`: assays `A`, `C`, `G` and `T`, and the
 reference base on the row ranges. Nothing is written to disk unless
-`file` or `postfix` is set.
+`file` or `postfix` is set. `file` names the CSV path. `postfix` without
+`file` writes `<bam>.<postfix>.csv` beside the BAM file.
+`workDir = NULL` resolves a relative BAM name or region file from the
+current directory. Counted rows are merged in memory: every chunk is
+read back into one table, and there is no streaming path. A
+chromosome-length pileup needs memory for every counted row. The
+chromosome 22 section below uses a 20,000-site window.
 
 In the call below, `bamFile` is only a file name. `workDir` is the
 directory that contains that file. `gr = "SeqInfo"` means “use every
@@ -246,9 +257,12 @@ are printed explicitly afterwards.
 The parametric generator stores each channel as a point mass at zero
 plus one positive law. The empirical generator stores the quantile
 function of the positive counts. Both link the four nucleotide channels
-with a Gaussian copula. Bootstrap resamples the observed sites and
+with a Gaussian copula on the uniform scale the sampler inverts,
+including the zero mass. Bootstrap resamples the observed sites and
 ignores `laws`. The four nucleotide channels are the reference count and
-the three other bases sorted from largest to smallest.
+the three other bases sorted from largest to smallest. The largest
+alternate count is placed on a base drawn from the substitutions
+observed for that reference.
 
 ``` r
 
@@ -512,9 +526,9 @@ simulated <- simulateSites(
 )
 summarisePileup(simulated$data, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22    1200   400        10       14           20       30       100
+#> 1      chr22    1200   400        10       14           20       29       139
 #>   alt_site_fraction
-#> 1         0.3491667
+#> 1         0.3566667
 ```
 
 ## Adding noise
@@ -548,12 +562,12 @@ counts <- sapply(c("A", "C", "G", "T"), function(base) {
     SummarizedExperiment::assay(noisy, base)[, 1L]
 })
 range(counts)
-#> [1]   0 100
+#> [1]   0 116
 summarisePileup(noisy, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22    1200   400         9       14           20    29.25       100
+#> 1      chr22    1200   400         9       14           20       29       137
 #>   alt_site_fraction
-#> 1         0.3491667
+#> 1         0.3566667
 ```
 
 ``` r
@@ -608,12 +622,12 @@ snpAt <- paste0(
 features$class <- ifelse(features$position %in% snpAt, "SNP", "non-SNP")
 head(features)
 #>   x_sum_norm total position   class
-#> 1 0.00000000    23  chr22:1 non-SNP
-#> 2 0.00000000    19  chr22:2 non-SNP
-#> 3 0.00000000    17  chr22:3 non-SNP
-#> 4 0.16666667    24  chr22:4     SNP
-#> 5 0.05882353    17  chr22:5     SNP
-#> 6 0.00000000    65  chr22:6 non-SNP
+#> 1  0.2702703    37  chr22:1     SNP
+#> 2  0.0000000    17  chr22:2 non-SNP
+#> 3  0.0000000    12  chr22:3 non-SNP
+#> 4  0.4736842    19  chr22:4     SNP
+#> 5  0.0000000    13  chr22:5 non-SNP
+#> 6  0.0000000    18  chr22:6 non-SNP
 ggplot2::ggplot(features, ggplot2::aes(x = x_sum_norm, fill = class)) +
     ggplot2::geom_histogram(position = "identity", alpha = 0.55, bins = 30) +
     ggplot2::theme_bw() +
@@ -622,9 +636,10 @@ ggplot2::ggplot(features, ggplot2::aes(x = x_sum_norm, fill = class)) +
 
 ![](SNPSimulatoR_files/figure-html/features-1.png)
 
-`SUPPORTED_ML_MODELS` lists the six callers: one `rpart` tree, a linear
-SVM (`LiblineaR` type 0), logistic regression, `randomForest`, `xgboost`
-and a network with one hidden layer.
+`SUPPORTED_ML_MODELS` lists the six callers: one `rpart` tree, an
+L2-loss linear SVC (`LiblineaR` type 2, with a logistic calibration of
+the decision value), logistic regression, `randomForest`, `xgboost` and
+a network with one hidden layer.
 [`trainCallers()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/trainCallers.md)
 splits each class before fitting. The arguments are:
 
@@ -670,12 +685,12 @@ trained <- trainCallers(
 )
 evaluateCallers(trained)
 #>         model  Accuracy Precision Recall        F1       MCC
-#> 1       rpart 0.9666667 0.9090909 1.0000 0.9523810 0.9293204
-#> 2         SVM 0.9500000 0.9857143 0.8625 0.9200000 0.8880391
-#> 3     log_reg 0.9708333 0.9294118 0.9875 0.9575758 0.9363825
-#> 4 rand_forest 0.9583333 0.9069767 0.9750 0.9397590 0.9093627
-#> 5     xgboost 0.9666667 0.9090909 1.0000 0.9523810 0.9293204
-#> 6        nnet 0.9666667 0.9090909 1.0000 0.9523810 0.9293204
+#> 1       rpart 0.9791667 0.9411765   1.00 0.9696970 0.9548637
+#> 2         SVM 0.9708333 0.9620253   0.95 0.9559748 0.9342106
+#> 3     log_reg 0.9541667 0.9600000   0.90 0.9290323 0.8962548
+#> 4 rand_forest 0.9875000 0.9638554   1.00 0.9815951 0.9725138
+#> 5     xgboost 0.9791667 0.9411765   1.00 0.9696970 0.9548637
+#> 6        nnet 0.9791667 0.9411765   1.00 0.9696970 0.9548637
 ```
 
 ``` r
@@ -700,21 +715,31 @@ other five callers.
 ## Callers trained on chromosome 22
 
 [`loadChr22Callers()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/loadChr22Callers.md)
-returns callers stored in the package dataset `chr22Callers`. They were
-fitted on the NA12878 GRCh37 pile-up of chromosome 22. That table has
-29,633,768 sites with coverage of at least 10. Labels are the 44,767
-HG001 expert SNVs that have at least one non-reference read, and 44,767
-non-SNP sites are sampled from the other sites of that table. This is
-much larger than the 20,000-site window above. The features are still
-`total` and `x_sum_norm`, and the six names are `SUPPORTED_ML_MODELS`.
+returns callers stored in the package dataset `chr22Callers`. Five of
+them were fitted on the NA12878 GRCh37 pile-up of chromosome 22. That
+table has 29,633,768 sites with coverage of at least 10. Labels are the
+44,767 HG001 expert SNVs that have at least one non-reference read, and
+44,767 non-SNP sites are sampled from the other sites of that table.
+This is much larger than the 20,000-site window above. The features are
+still `total` and `x_sum_norm`, and the six names are
+`SUPPORTED_ML_MODELS`.
 
 Five callers are tuned by cross-validated MCC on the same grid as
 [`trainCallers()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/trainCallers.md).
 The random forest is stored with 100 trees and a terminal node of 300
 sites. A node of 1 on this sample would make the saved forest too large
-to ship. The threshold is 0.5. On the held-out fifth of this sample
-every caller has a Matthews correlation of about 0.97. The object is an
-`SNPModel`, so
+to ship. The threshold is 0.5. On the held-out fifth of this
+chromosome-wide sample those five callers have a Matthews correlation of
+about 0.97.
+
+The SVM is an L2-loss linear SVC. LiblineaR returns a probability only
+for its logistic models, so this caller calibrates the decision value
+with a logistic regression and stores the centering and scaling of
+`total` and `x_sum_norm`. The full chromosome is not in the package, so
+this SVM is fitted on the bundled site tables: the labelled sites of
+`chr22Pileup` and `chr22SnpSample`, plus an equal number of non-SNP
+sites from the window. On the held-out fifth of that sample its Matthews
+correlation is 0.95. The object is an `SNPModel`, so
 [`callSites()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/callSites.md)
 and
 [`writeVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/writeVcf.md)
@@ -758,33 +783,33 @@ directory. An absolute path, such as
 [`tempdir()`](https://rdrr.io/r/base/tempfile.html), is used as given. A
 relative `vcfDir` is resolved inside `workDir`, and both default to the
 current directory when they are omitted. `score` is omitted, so the
-`ML_Prediction` column is copied into `QUAL`. `phred = FALSE`, the
-default, leaves that score unchanged, so the column stays a probability.
-`phred = TRUE` stores the Phred quality of the call,
-`-10 * log10(1 - p)`. A probability of 1 is stored as 100. `INFO`
-carries depth (`DP`), the total alternative support (`MMsum`) and the
-per-allele support (`MM`).
+`ML_Prediction` column is copied into `QUAL`. The default,
+`phred = TRUE`, stores the Phred quality of the call,
+`-10 * log10(1 - p)`. A probability of 1 is stored as 100.
+`phred = FALSE` copies the score unchanged. `INFO` carries depth (`DP`),
+the total alternative support (`MMsum`) and the per-allele support
+(`MM`).
 
 ``` r
 
 scores <- callSites(chr22Pileup, trained$models$log_reg, probability = TRUE)
 called <- scores[SummarizedExperiment::rowData(scores)$ML_Prediction >= 0.5, ]
 nrow(called)
-#> [1] 539
+#> [1] 405
 calledAt <- paste0(
     GenomicRanges::seqnames(called), ":", GenomicRanges::start(called)
 )
 sum(calledAt %in% paste0(
     GenomicRanges::seqnames(kept), ":", GenomicRanges::start(kept)
 ))
-#> [1] 51
+#> [1] 49
 length(kept)
 #> [1] 53
 vcfPath <- file.path(tempdir(), "chr22_log_reg.vcf")
 vcf <- writeVcf(called, vcfPath)
 vcf
 #> class: CollapsedVCF 
-#> dim: 497 0 
+#> dim: 382 0 
 #> rowRanges(vcf):
 #>   GRanges with 4 metadata columns: REF, ALT, QUAL, FILTER
 #> info(vcf):
@@ -797,14 +822,14 @@ vcf
 #> geno(vcf):
 #>   List of length 0:
 readLines(vcfPath, n = 8)
-#> [1] "##fileDate=20261205"                                                                                        
+#> [1] "##fileDate=20261206"                                                                                        
 #> [2] "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Read depth\">"                                            
 #> [3] "##INFO=<ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative alleles\">" 
 #> [4] "##INFO=<ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\">"
 #> [5] "##contig=<ID=chr22>"                                                                                        
 #> [6] "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"                                                              
-#> [7] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t0.8206\t.\tDP=18;MMsum=1;MM=1"                                   
-#> [8] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t0.9946\t.\tDP=24;MMsum=2;MM=2"
+#> [7] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t3.8208\t.\tDP=18;MMsum=1;MM=1"                                   
+#> [8] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t13.2623\t.\tDP=24;MMsum=2;MM=2"
 ```
 
 [`saveModel()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/saveModel.md)
@@ -830,10 +855,6 @@ exportDir <- tempfile("models")
 dir.create(exportDir)
 written <- exportModels(trained, exportDir)
 nnetFile <- file.path(exportDir, "nnet.rds")
-# an older installed build did not write nnet, so store it here
-if (!file.exists(nnetFile)) {
-    nnetFile <- saveModel(trained$models$nnet, nnetFile)
-}
 list.files(exportDir)
 #> [1] "log_reg.rds"     "nnet.rds"        "rand_forest.rds" "rpart.rds"      
 #> [5] "SVM.rds"         "xgboost.rds"
@@ -843,34 +864,19 @@ loaded
 #> Model: nnet
 #> Features: x_sum_norm, total
 #> Threshold: 0.5
-#> Parameters: size=2, decay=0.01
+#> Parameters: size=4, decay=0.01
 ```
 
 ## Citation
 
-If you use the SNPSimulatoR package for a scientific work, then please
-cite:
+If you use SNPSimulatoR in a scientific publication, cite the package.
+The authors are those recorded in `Authors@R`:
 
-Yatskou M. M., Sarnatski D. D., Skakun V. V., Grinev V. V. Software
-complex for simulation modelling of single nucleotide genetic
-polymorphism sites. Informatika \[Informatics\], 2025, vol. 22, no. 2,
-pp. 81-94 (In Russ.). DOI: 10.37661/1816-0301-2025-22-2-81-94.
+Sarnatski, D. D., Yatskou, M. M. and Grinev, V. V. (2026). Simulate SNP
+pileups and train SNP callers. Belarusian State University. R package
+version 0.99.0. <https://github.com/TalvinStrannik/SNPSimulatoR>
 
-Yatskou M. M., Smolyakova E. V., Grudovik K. I., Skakun V. V., Grinev V.
-V. Identification of single nucleotide genetic polymorphisms using
-machine learning methods. Kvantovaya elektronika: materialy XIV
-Mezhdunarodnoj nauchno-tehnicheskoj konferencii, Minsk, 21-23 noyabrya
-2023 g. \[Quantum Electronics: Proceedings of the XIV International
-Scientific and Practical Conference, Minsk, 21-23 November 2023\].
-Minsk, Belorusskij gosudarstvennyj universitet, 2023, pp. 504-509 (In
-Russ.).
-
-Yatskou M. M., Sarnatski D. D., Skakun V. V., Grinev V. V. SNPSimulatoR:
-the computational pipeline for modelling and identification of
-single-nucleotide genetic polymorphism sites in human DNA molecules with
-generative simulation modelling method. \[Electronic resource\]. 2025.
-Available at: <https://dsa-cm.shinyapps.io/SNPSimulatoR> (accessed
-03.12.2026).
+`citation("SNPSimulatoR")` prints the same record from `inst/CITATION`.
 
 ## References
 

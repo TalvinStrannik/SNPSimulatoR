@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Simulate SNP Pileups and Train SNP Callers">
-<meta name="description" content="A package for generative modelling and intelligent identification of single nucleotide polymorphisms (SNPs) in the human genome. It counts bases from a BAM file, simulates SNP and non-SNP read counts, trains classifiers on coverage and the alternative-allele fraction, and returns the calls as a VCF object.">
-<meta property="og:description" content="A package for generative modelling and intelligent identification of single nucleotide polymorphisms (SNPs) in the human genome. It counts bases from a BAM file, simulates SNP and non-SNP read counts, trains classifiers on coverage and the alternative-allele fraction, and returns the calls as a VCF object.">
+<meta name="description" content="Counts A, C, G and T coverage in a human BAM file and simulates SNP and non-SNP read counts from those counts. Classifiers are trained on coverage and the alternative-allele fraction, and calls are returned as a VCF object. Canonical contigs are chromosomes 1-22, X, Y, M and MT. The bundled chromosome 22 window, SNP labels and extra SNP sample use GRCh37 coordinates, and the default reference is BSgenome.Hsapiens.UCSC.hg38.">
+<meta property="og:description" content="Counts A, C, G and T coverage in a human BAM file and simulates SNP and non-SNP read counts from those counts. Classifiers are trained on coverage and the alternative-allele fraction, and calls are returned as a VCF object. Canonical contigs are chromosomes 1-22, X, Y, M and MT. The bundled chromosome 22 window, SNP labels and extra SNP sample use GRCh37 coordinates, and the default reference is BSgenome.Hsapiens.UCSC.hg38.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -48,7 +48,16 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="snpsimulator">SNPSimulatoR<a class="anchor" aria-label="anchor" href="#snpsimulator"></a>
 </h1></div>
-<p>SNPSimulatoR is a package for generative modelling and intelligent identification of single nucleotide polymorphisms (SNPs) in the human genome. It counts bases from a BAM file, simulates SNP and non-SNP read counts, trains classifiers on coverage and the alternative-allele fraction, and writes the calls to a VCF file.</p>
+<p>SNPSimulatoR counts A, C, G and T coverage in a human BAM file, simulates SNP and non-SNP read counts, trains classifiers on coverage and the alternative-allele fraction, and returns the calls as a VCF object. Canonical contigs are chromosomes 1-22, X, Y, M and MT. The bundled chromosome 22 example uses GRCh37 coordinates.</p>
+</div>
+<div class="section level1">
+<h1 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
+</h1>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"BiocManager"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"BiocManager"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="st">"SNPSimulatoR"</span><span class="op">)</span></span></code></pre></div>
 <p><code>collectBasesPileup</code> builds the frequency table. The parametric generator defaults to a gamma law and can compare other positive-count laws. Noise defaults to log-normal and can also be a right-shoulder normal, Poisson, Gaussian or exponential draw. <code>loadChr22Callers</code> returns six callers fitted on 44,767 HG001 SNVs from the NA12878 chromosome 22 pile-up and the same number of non-SNP sites. The vignette walks through a 20,000-site window of chromosome 22: summary, simulation, training, calling and VCF export.</p>
 </div>
 <div class="section level1">

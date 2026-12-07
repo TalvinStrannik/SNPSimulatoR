@@ -1,4 +1,7 @@
 Changes in version 0.99.0 (2026-11-29)
++ The manual abstract separates the generative model from counting,
+  simulation and calling, and magnitudes are written without a thousands
+  separator
 + The package description names generative modelling and multi-core runs
 + The example script stores public files in BiocFileCache and counts
   sites with collectBasesPileup
@@ -9,10 +12,10 @@ Changes in version 0.99.0 (2026-11-29)
 + inst/scripts/make-chr22-example.R downloads the public BAM from the
   FTP server. A local path reuses a copy that is already on disk
 + The chromosome 22 example is counted from the public 10x Genomics
-  NA12878 phased BAM on GRCh37. The window holds 20,000 sites from
+  NA12878 phased BAM on GRCh37. The window holds 20000 sites from
   chr22:20454899 to chr22:20634806, with four HG001 v4.2.1 benchmark
-  SNVs. chr22SnpSample holds 4,000 further SNP sites. The six callers
-  are fitted on 3,493 labelled sites with coverage of at least 10 and
+  SNVs. chr22SnpSample holds 4000 further SNP sites. The six callers
+  are fitted on 3493 labelled sites with coverage of at least 10 and
   the same number of high-confidence non-SNP sites
 + plotSnpDensity draws a grey band where a bin has no sites, so a
   coverage filter is not drawn as a line across that gap
@@ -66,7 +69,7 @@ Changes in version 0.99.0 (2026-11-29)
   exponential. Log-normal is the default
 + exportModels writes every caller, including nnet and xgboost, as an RDS
   SNPModel that loadModel can read
-+ A 20,000-site chromosome 22 window and a sample of 2,000 labelled SNP
++ A 20000-site chromosome 22 window and a sample of 2000 labelled SNP
   sites are included
 + plotChannelFit stops each panel at the 99th percentile by default, and a
   minority bar at zero is printed as a share so it does not flatten the tail

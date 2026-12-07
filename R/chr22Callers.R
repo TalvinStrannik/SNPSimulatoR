@@ -9,7 +9,7 @@
 #' class is every labelled site with coverage of at least 10: the three
 #' window labels that have a non-reference read, and the
 #' \code{chr22SnpSample} sites that also reach that coverage. That is
-#' 3,493 sites. The non-SNP class is the same number of sites drawn from
+#' 3493 sites. The non-SNP class is the same number of sites drawn from
 #' the HG001 v4.2.1 high-confidence regions on chromosome 22, at positions
 #' with no benchmark SNV call. The window overlaps those regions in only
 #' about 16 kb, so the non-SNP sites are taken from the rest of the

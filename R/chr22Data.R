@@ -3,7 +3,7 @@
 #' Provide the NA12878 GRCh37 chromosome 22 window used in the vignette.
 #'
 #' @details
-#' The table keeps 20,000 sites with total coverage of at least 10, from
+#' The table keeps 20000 sites with total coverage of at least 10, from
 #' \code{chr22:20454899} to \code{chr22:20634806}. Counts come from the
 #' public 10x Genomics NA12878 phased BAM on GRCh37, with base quality 20
 #' and mapping quality 20. The single sample is \code{NA12878}.
@@ -42,7 +42,7 @@
 
 #' Extra labelled SNP sites on chromosome 22
 #'
-#' Provide 4,000 NA12878 chromosome 22 SNP sites outside
+#' Provide 4000 NA12878 chromosome 22 SNP sites outside
 #' \code{\link{chr22Pileup}}.
 #'
 #' @details
@@ -54,7 +54,7 @@
 #' @docType data
 #' @keywords datasets
 #' @usage data(chr22SnpSample)
-#' @format A one-sample \code{RangedSummarizedExperiment} with 4,000 rows.
+#' @format A one-sample \code{RangedSummarizedExperiment} with 4000 rows.
 #'     Assays are \code{A}, \code{C}, \code{G} and \code{T}
 #' @source Public 10x Genomics NA12878 phased BAM and the HG001 GRCh37
 #'     v4.2.1 benchmark

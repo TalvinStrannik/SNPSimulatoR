@@ -5,7 +5,7 @@
 \alias{chr22SnpSample}
 \title{Extra labelled SNP sites on chromosome 22}
 \format{
-A one-sample \code{RangedSummarizedExperiment} with 4,000 rows.
+A one-sample \code{RangedSummarizedExperiment} with 4000 rows.
 Assays are \code{A}, \code{C}, \code{G} and \code{T}
 }
 \source{
@@ -16,7 +16,7 @@ v4.2.1 benchmark
 data(chr22SnpSample)
 }
 \description{
-Provide 4,000 NA12878 chromosome 22 SNP sites outside
+Provide 4000 NA12878 chromosome 22 SNP sites outside
 \code{\link{chr22Pileup}}.
 }
 \details{

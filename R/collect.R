@@ -498,7 +498,7 @@
 #'
 #' The table is kept in memory. Chunk files are read back in full and bound
 #' into that one table. There is no streaming path, so a chromosome-length
-#' pileup needs memory for every counted row. The vignette uses a 20,000-site
+#' pileup needs memory for every counted row. The vignette uses a 20000-site
 #' window. \code{file} writes that table to a CSV path.
 #' A \code{postfix} without \code{file} writes
 #' \code{<bam>.<postfix>.csv} beside the BAM file, which is the previous

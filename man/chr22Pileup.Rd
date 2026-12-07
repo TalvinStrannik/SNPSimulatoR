@@ -20,7 +20,7 @@ data(chr22Pileup)
 Provide the NA12878 GRCh37 chromosome 22 window used in the vignette.
 }
 \details{
-The table keeps 20,000 sites with total coverage of at least 10, from
+The table keeps 20000 sites with total coverage of at least 10, from
 \code{chr22:20454899} to \code{chr22:20634806}. Counts come from the
 public 10x Genomics NA12878 phased BAM on GRCh37, with base quality 20
 and mapping quality 20. The single sample is \code{NA12878}.

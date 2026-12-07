@@ -5,6 +5,7 @@
 
 *.rds
 *.csv
+SNPSimulatoR-cache/
 
 src/*.o
 src/*.so

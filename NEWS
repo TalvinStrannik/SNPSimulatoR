@@ -1,4 +1,6 @@
 Changes in version 0.99.0 (2026-11-29)
++ inst/scripts/make-chr22-example.R downloads the public BAM from the
+  FTP server. A local path reuses a copy that is already on disk
 + The chromosome 22 example is counted from the public 10x Genomics
   NA12878 phased BAM on GRCh37. The window holds 20,000 sites from
   chr22:20454899 to chr22:20634806, with four HG001 v4.2.1 benchmark

@@ -14,5 +14,6 @@
 ^[^/]+\.csv$
 ^_pkgdown\.yml$
 ^docs$
+^SNPSimulatoR-cache$
 ^pkgdown$
 ^\.github$

@@ -1,4 +1,5 @@
 Changes in version 0.99.0 (2026-11-29)
++ The package description names generative modelling and multi-core runs
 + The example script stores public files in BiocFileCache and counts
   sites with collectBasesPileup
 + siteTable is now asSiteTable

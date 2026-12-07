@@ -10,7 +10,7 @@ test_that("chromosome 22 callers score the bundled window", {
         )
         expect_equal(models[[name]]$threshold, 0.5)
     }
-    expect_equal(loadChr22Callers("rand_forest")$parameters$nodesize, 300L)
+    expect_equal(loadChr22Callers("rand_forest")$parameters$nodesize, 5L)
     data(chr22Pileup, package = "SNPSimulatoR")
     for (name in SUPPORTED_ML_MODELS) {
         scores <- callSites(chr22Pileup, models[[name]], probability = TRUE)

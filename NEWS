@@ -1,4 +1,10 @@
 Changes in version 0.99.0 (2026-11-29)
++ The chromosome 22 example is counted from the public 10x Genomics
+  NA12878 phased BAM on GRCh37. The window holds 20,000 sites from
+  chr22:20454899 to chr22:20634806, with four HG001 v4.2.1 benchmark
+  SNVs. chr22SnpSample holds 4,000 further SNP sites. The six callers
+  are fitted on 3,493 labelled sites with coverage of at least 10 and
+  the same number of high-confidence non-SNP sites
 + plotSnpDensity draws a grey band where a bin has no sites, so a
   coverage filter is not drawn as a line across that gap
 + The default reference is BSgenome.Hsapiens.UCSC.hg19

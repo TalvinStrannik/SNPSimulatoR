@@ -5,18 +5,18 @@
 \alias{chr22SnpSample}
 \title{Extra labelled SNP sites on chromosome 22}
 \format{
-A one-sample \code{RangedSummarizedExperiment} with 2,000 rows.
+A one-sample \code{RangedSummarizedExperiment} with 4,000 rows.
 Assays are \code{A}, \code{C}, \code{G} and \code{T}
 }
 \source{
-NA12878 GRCh37 chromosome 22 pile-up and the HG001 expert SNV
-catalogue
+Public 10x Genomics NA12878 phased BAM and the HG001 GRCh37
+v4.2.1 benchmark
 }
 \usage{
 data(chr22SnpSample)
 }
 \description{
-Provide 2,000 NA12878 chromosome 22 SNP sites outside
+Provide 4,000 NA12878 chromosome 22 SNP sites outside
 \code{\link{chr22Pileup}}.
 }
 \details{

@@ -10,7 +10,8 @@ A one-sample \code{RangedSummarizedExperiment}. Assays are
 is the reference base
 }
 \source{
-NA12878 GRCh37 chromosome 22 pile-up
+Public 10x Genomics NA12878 phased BAM,
+NA12878_phased_possorted_bam.bam, GRCh37 chromosome 22
 }
 \usage{
 data(chr22Pileup)
@@ -20,7 +21,9 @@ Provide the NA12878 GRCh37 chromosome 22 window used in the vignette.
 }
 \details{
 The table keeps 20,000 sites with total coverage of at least 10, from
-\code{chr22:20454899} onward. The single sample is \code{NA12878}.
+\code{chr22:20454899} to \code{chr22:20634806}. Counts come from the
+public 10x Genomics NA12878 phased BAM on GRCh37, with base quality 20
+and mapping quality 20. The single sample is \code{NA12878}.
 Load it with \code{data(chr22Pileup)} and pass it to
 \code{summarisePileup}, \code{fitSimulation} or \code{callSites}.
 SNP positions for this window are \code{\link{chr22Snps}}.

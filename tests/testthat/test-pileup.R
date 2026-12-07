@@ -120,8 +120,8 @@ test_that("the chromosome 22 SNP sample is outside the window", {
         GenomicRanges::seqnames(windowRanges), ":",
         GenomicRanges::start(windowRanges)
     )
-    expect_equal(nrow(chr22SnpSample), 2000L)
-    expect_equal(length(unique(sampleAt)), 2000L)
+    expect_equal(nrow(chr22SnpSample), 4000L)
+    expect_equal(length(unique(sampleAt)), 4000L)
     expect_true(all(startsWith(sampleAt, "chr22:")))
     expect_length(intersect(sampleAt, windowAt), 0L)
     reference <- as.character(

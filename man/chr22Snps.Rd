@@ -8,17 +8,18 @@
 A \code{GRanges} of width 1 on \code{chr22}
 }
 \source{
-HG001 expert SNV catalogue on GRCh37, restricted to the chromosome
-22 window
+HG001 GRCh37 v4.2.1 benchmark, restricted to the chromosome 22
+window
 }
 \usage{
 data(chr22Snps)
 }
 \description{
-Provide HG001 expert SNP positions that fall in \code{\link{chr22Pileup}}.
+Provide the four HG001 GRCh37 v4.2.1 benchmark SNVs that fall in
+\code{\link{chr22Pileup}}.
 }
 \details{
-These are positions, not counts. Sites with no alternative read are still
-present. \code{dropUnsupportedSnps} removes those labels.
+These are positions, not counts. One of the four has no non-reference
+read. \code{dropUnsupportedSnps} removes that label.
 }
 \keyword{datasets}

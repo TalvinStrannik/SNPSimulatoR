@@ -1,23 +1,26 @@
 citHeader("To cite SNPSimulatoR in publications use:")
 
 bibentry(
-    bibtype = "Manual",
-    title = "Simulate SNP pileups and train SNP callers",
+    bibtype = "Article",
+    title = "Software complex for simulation modelling of single nucleotide genetic polymorphism sites",
     author = c(
-        person("Dzianis D.", "Sarnatski",
-            email = "denisiussarnatski@gmail.com"),
-        person("Mikalai M.", "Yatskou", email = "Yatskou@bsu.by"),
-        person("Vasiliy V.", "Grinev", email = "Grinev_vv@bsu.by")
+        person("Mikalai M.", "Yatskou"),
+        person("Dzianis D.", "Sarnatski"),
+        person("Vasiliy V.", "Skakun"),
+        person("Vasiliy V.", "Grinev")
     ),
-    year = "2026",
+    journal = "Informatika",
+    year = "2025",
+    volume = "22",
+    number = "2",
+    pages = "81--94",
+    doi = "10.37661/1816-0301-2025-22-2-81-94",
+    url = "https://doi.org/10.37661/1816-0301-2025-22-2-81-94",
     note = "R package version 0.99.0",
-    url = "https://github.com/TalvinStrannik/SNPSimulatoR",
-    organization = "Belarusian State University",
     textVersion = paste(
-        "Sarnatski, D. D., Yatskou, M. M., Grinev, V. V. (2026).",
-        "Simulate SNP pileups and train SNP callers.",
-        "Belarusian State University.",
-        "R package version 0.99.0.",
-        "https://github.com/TalvinStrannik/SNPSimulatoR"
+        "Yatskou, M. M., Sarnatski, D. D., Skakun, V. V., Grinev, V. V. (2025).",
+        "Software complex for simulation modelling of single nucleotide genetic polymorphism sites.",
+        "Informatika, 22(2), 81-94.",
+        "https://doi.org/10.37661/1816-0301-2025-22-2-81-94"
     )
 )

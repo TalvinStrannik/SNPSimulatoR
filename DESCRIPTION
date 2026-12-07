@@ -22,7 +22,7 @@ Description: Counts A, C, G and T coverage in a human BAM file and
     returned as a VCF object. Canonical contigs are chromosomes 1-22, X, Y,
     M and MT. The bundled chromosome 22 window, SNP labels and extra SNP
     sample use GRCh37 coordinates, and the default reference is
-    BSgenome.Hsapiens.UCSC.hg38.
+    BSgenome.Hsapiens.UCSC.hg19.
 License: MIT + file LICENSE
 Encoding: UTF-8
 biocViews: Software, SNP, VariantDetection, Sequencing, Alignment,
@@ -61,7 +61,7 @@ LinkingTo:
     RcppParallel
 Suggests:
     BiocStyle,
-    BSgenome.Hsapiens.UCSC.hg38,
+    BSgenome.Hsapiens.UCSC.hg19,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)

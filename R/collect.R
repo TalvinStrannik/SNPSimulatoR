@@ -535,7 +535,7 @@
 #' @param coverage Minimum sum of the A, C, G and T nucleotide counts.
 #'     \code{NULL} keeps every piled position
 #' @param genome BSgenome package name, a BSgenome object, or named reference
-#'     sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg38}
+#'     sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg19}
 #' @param tmpDir Directory for chunk files. Default is \code{tempdir}
 #' @param postfix Text used when writing \code{<bam>.<postfix>.csv} beside
 #'     the BAM file. \code{NULL}, the default, does not write that file
@@ -589,7 +589,7 @@ collectBasesPileup <- function(bamDir = NULL,
     baseq = 20,
     mapq = 20,
     coverage = NULL,
-    genome = "BSgenome.Hsapiens.UCSC.hg38",
+    genome = "BSgenome.Hsapiens.UCSC.hg19",
     tmpDir = tempdir(),
     postfix = NULL,
     threads = 1L,

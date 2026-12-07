@@ -13,7 +13,7 @@ collectBasesPileup(
   baseq = 20,
   mapq = 20,
   coverage = NULL,
-  genome = "BSgenome.Hsapiens.UCSC.hg38",
+  genome = "BSgenome.Hsapiens.UCSC.hg19",
   tmpDir = tempdir(),
   postfix = NULL,
   threads = 1L,
@@ -53,7 +53,7 @@ An absolute path is used as given}
 \code{NULL} keeps every piled position}
 
 \item{genome}{BSgenome package name, a BSgenome object, or named reference
-sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg38}}
+sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg19}}
 
 \item{tmpDir}{Directory for chunk files. Default is \code{tempdir}}
 

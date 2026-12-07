@@ -1,4 +1,5 @@
 Changes in version 0.99.0 (2026-11-29)
++ The default reference is BSgenome.Hsapiens.UCSC.hg19
 + Poisson and negative binomial counts use the left inverse of the
   distribution function, so a plotted law no longer skips integers
 + The README shows the BiocManager install used in the manual
@@ -7,7 +8,7 @@ Changes in version 0.99.0 (2026-11-29)
 + DESCRIPTION records the date 2026-12-06 and the VariantDetection biocView
 + Canonical contigs are human chromosomes 1-22, X, Y, M and MT. The bundled
   chromosome 22 window, SNP labels and extra SNP sample are GRCh37
-  coordinates, and the default reference remains hg38
+  coordinates
 + The package citation names the authors in Authors@R. The manual points
   at citation("SNPSimulatoR") for that record
 + Channel counts are missing when the reference index is outside A, C, G

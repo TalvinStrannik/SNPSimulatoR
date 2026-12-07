@@ -13,7 +13,7 @@ summarisePileup(data, target = NULL)
 
 - data:
 
-  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  A site table from `asSiteTable`, `collectBasesPileup`, `simulateSites`
   or `callSites`
 
 - target:
@@ -32,8 +32,8 @@ The summary reports, for each chromosome, the number of sites, depth
 quantiles and the fraction of sites that carry at least one
 non-reference read. Pass `target` to also count labelled SNP positions.
 `n_snp` is `NA` when `target` is missing. Pass a site table from
-`siteTable`, `collectBasesPileup`, `simulateSites` or `callSites`. Build
-that table from a BAM file with `collectBasesPileup`.
+`asSiteTable`, `collectBasesPileup`, `simulateSites` or `callSites`.
+Build that table from a BAM file with `collectBasesPileup`.
 
 ## Examples
 
@@ -47,7 +47,7 @@ sites <- data.frame(
     T = c(0L, 2L, 8L),
     stringsAsFactors = FALSE
 )
-summarisePileup(siteTable(sites))
+summarisePileup(asSiteTable(sites))
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
 #> 1       chr1       3    NA        16       18           20       21        22
 #>   alt_site_fraction

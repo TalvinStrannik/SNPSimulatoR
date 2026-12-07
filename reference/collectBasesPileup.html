@@ -48,7 +48,7 @@
 <span>  baseq <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  mapq <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  coverage <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  genome <span class="op">=</span> <span class="st">"BSgenome.Hsapiens.UCSC.hg38"</span>,</span>
+<span>  genome <span class="op">=</span> <span class="st">"BSgenome.Hsapiens.UCSC.hg19"</span>,</span>
 <span>  tmpDir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  postfix <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  threads <span class="op">=</span> <span class="fl">1L</span>,</span>
@@ -109,7 +109,7 @@ An absolute path is used as given</p></dd>
 
 <dt id="arg-genome">genome<a class="anchor" aria-label="anchor" href="#arg-genome"></a></dt>
 <dd><p>BSgenome package name, a BSgenome object, or named reference
-sequences. Default is <code>BSgenome.Hsapiens.UCSC.hg38</code></p></dd>
+sequences. Default is <code>BSgenome.Hsapiens.UCSC.hg19</code></p></dd>
 
 
 <dt id="arg-tmpdir">tmpDir<a class="anchor" aria-label="anchor" href="#arg-tmpdir"></a></dt>
@@ -155,7 +155,7 @@ coverage filters. The result is a one-sample site table: one assay for
 each of A, C, G and T, and the reference base on the row ranges.</p>
 <p>The table is kept in memory. Chunk files are read back in full and bound
 into that one table. There is no streaming path, so a chromosome-length
-pileup needs memory for every counted row. The vignette uses a 20,000-site
+pileup needs memory for every counted row. The vignette uses a 20000-site
 window. <code>file</code> writes that table to a CSV path.
 A <code>postfix</code> without <code>file</code> writes
 <code>&lt;bam&gt;.&lt;postfix&gt;.csv</code> beside the BAM file, which is the previous

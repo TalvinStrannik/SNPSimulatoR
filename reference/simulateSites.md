@@ -74,7 +74,7 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-sites <- siteTable(sites)
+sites <- asSiteTable(sites)
 labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 fit <- fitSimulation(
     sites, labels,

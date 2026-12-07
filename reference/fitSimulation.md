@@ -22,7 +22,7 @@ fitSimulation(
 
 - data:
 
-  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  A site table from `asSiteTable`, `collectBasesPileup`, `simulateSites`
   or `callSites`
 
 - target:
@@ -105,7 +105,7 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-sites <- siteTable(sites)
+sites <- asSiteTable(sites)
 labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 fitSimulation(sites, labels, minPositive = 5, verbose = FALSE)
 #> SNP simulation fit

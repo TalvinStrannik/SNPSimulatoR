@@ -17,7 +17,7 @@ addNoise(
 
 - data:
 
-  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  A site table from `asSiteTable`, `collectBasesPileup`, `simulateSites`
   or `callSites`
 
 - sigma:
@@ -78,7 +78,7 @@ sites <- data.frame(
     T = c(0L, 0L),
     stringsAsFactors = FALSE
 )
-addNoise(siteTable(sites), sigma = 0)
+addNoise(asSiteTable(sites), sigma = 0)
 #> class: RangedSummarizedExperiment 
 #> dim: 2 1 
 #> metadata(0):
@@ -87,7 +87,7 @@ addNoise(siteTable(sites), sigma = 0)
 #> rowData names(1): reference
 #> colnames(1): sample
 #> colData names(0):
-addNoise(siteTable(sites), sigma = 1, type = "poisson", seed = 1)
+addNoise(asSiteTable(sites), sigma = 1, type = "poisson", seed = 1)
 #> class: RangedSummarizedExperiment 
 #> dim: 2 1 
 #> metadata(0):

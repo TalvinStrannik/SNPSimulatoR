@@ -12,7 +12,7 @@ plotSnpDensity(data, target = NULL, maxBins = 2000L)
 
 - data:
 
-  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  A site table from `asSiteTable`, `collectBasesPileup`, `simulateSites`
   or `callSites`
 
 - target:
@@ -32,8 +32,12 @@ and SNP density
 
 Whole-chromosome tracks use fixed-width bins rather than one point per
 site, so a long contig stays readable. SNP density is the number of
-labelled SNP positions per kilobase. Without `target` that track is
-zero. `maxBins` is the maximum number of bins on one chromosome.
+labelled SNP positions per kilobase. Without `target` that track is zero
+on bins that contain sites. A bin with no sites is drawn as a grey band,
+and the line stops there. A coverage filter removes stretches of the
+chromosome from the table, and those stretches are the grey bands rather
+than a slope between the neighbouring bins. `maxBins` is the maximum
+number of bins on one chromosome.
 
 ## Examples
 
@@ -47,7 +51,7 @@ sites <- data.frame(
     T = c(0L, 0L, 1L),
     stringsAsFactors = FALSE
 )
-sites <- siteTable(sites)
+sites <- asSiteTable(sites)
 labels <- GenomicRanges::GRanges(
     "chr1", IRanges::IRanges(5000L, width = 1L)
 )

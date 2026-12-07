@@ -82,7 +82,7 @@ invisible, so assign it or pass it to <code>print</code> to see the paths</p>
 <span class="r-in"><span>    T <span class="op">=</span> <span class="fl">0L</span>,</span></span>
 <span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="siteTable.html">siteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="asSiteTable.html">asSiteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu">rowRanges</span><span class="op">(</span><span class="va">sites</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">trained</span> <span class="op">&lt;-</span> <span class="fu"><a href="trainCallers.html">trainCallers</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="va">sites</span>, <span class="va">labels</span>,</span></span>

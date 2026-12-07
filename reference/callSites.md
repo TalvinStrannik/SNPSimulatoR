@@ -13,7 +13,7 @@ callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 
 - data:
 
-  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  A site table from `asSiteTable`, `collectBasesPileup`, `simulateSites`
   or `callSites`
 
 - model:
@@ -64,7 +64,7 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-sites <- siteTable(sites)
+sites <- asSiteTable(sites)
 labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 trained <- trainCallers(
     sites, labels,

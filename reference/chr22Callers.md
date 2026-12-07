@@ -15,34 +15,33 @@ A named list of six `SNPModel` objects. The names are
 
 ## Source
 
-NA12878 GRCh37 chromosome 22 pile-up and the HG001 expert SNV catalogue
+Public 10x Genomics NA12878 phased BAM and the HG001 GRCh37 v4.2.1
+benchmark, restricted to the bundled chromosome 22 tables
 
 ## Details
 
 The callers use the features `total` and `x_sum_norm`.
 
-Five callers were fitted on the NA12878 GRCh37 pile-up of chromosome 22.
-That table keeps sites with total coverage of at least 10, from
-`chr22:16050343` to `chr22:51243203`. Labels are the 44,767 HG001 expert
-single-nucleotide variants that have at least one non-reference read.
-The same number of non-SNP sites is sampled from the other sites of that
-table.
+All six were fitted on the bundled NA12878 GRCh37 site tables. The SNP
+class is every labelled site with coverage of at least 10: the three
+window labels that have a non-reference read, and the `chr22SnpSample`
+sites that also reach that coverage. That is 3493 sites. The non-SNP
+class is the same number of sites drawn from the HG001 v4.2.1
+high-confidence regions on chromosome 22, at positions with no benchmark
+SNV call. The window overlaps those regions in only about 16 kb, so the
+non-SNP sites are taken from the rest of the chromosome and counted at
+base quality 20 and mapping quality 20.
 
-Five callers are tuned by cross-validated Matthews correlation on the
-same grid as `trainCallers`. The random forest is stored with 100 trees,
-one candidate feature at each split and a terminal node of 300 sites.
-The decision threshold is 0.5. On the held-out fifth of that
-chromosome-wide sample those five callers have a Matthews correlation of
-about 0.97.
+Parameters come from five-fold cross-validated Matthews correlation on
+the same grid as `trainCallers`. The random forest is stored with 100
+trees, one candidate feature at each split and a terminal node of 5
+sites. The decision threshold is 0.5. On the held-out fifth of this
+sample every caller has a Matthews correlation of 0.996.
 
 The SVM is an L2-regularized L2-loss linear SVC (`LiblineaR` type 2).
 `LiblineaR` returns probabilities only for its logistic types, so this
 caller stores a logistic calibration of the decision value, and both
-features are centered and scaled with the training moments. The full
-chromosome is not shipped, so this SVM is fitted on the bundled site
-tables: every labelled site in `chr22Pileup` and `chr22SnpSample`, and
-an equal number of non-SNP sites drawn from the window. On the held-out
-fifth of that sample its Matthews correlation is 0.95.
+features are centered and scaled with the training moments.
 
 Load the callers with `loadChr22Callers`. Pass a loaded caller to
 `callSites`.

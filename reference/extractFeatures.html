@@ -50,7 +50,7 @@ training and calling.</p>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A site table from <code>siteTable</code>, <code>collectBasesPileup</code>, <code>simulateSites</code> or <code>callSites</code></p></dd>
+<dd><p>A site table from <code>asSiteTable</code>, <code>collectBasesPileup</code>, <code>simulateSites</code> or <code>callSites</code></p></dd>
 
 
 <dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
@@ -67,7 +67,7 @@ that order, and one row per input site</p>
     <p><code>total</code> is the sum of the A, C, G and T nucleotide counts.
 <code>x_sum_norm</code> is the share of those counts that do not match the
 reference base. A site with no reads has <code>NA</code> for the fraction.
-Pass a site table from <code>siteTable</code>, <code>collectBasesPileup</code>,
+Pass a site table from <code>asSiteTable</code>, <code>collectBasesPileup</code>,
 <code>simulateSites</code> or <code>callSites</code>. Build that table from a BAM
 file with <code>collectBasesPileup</code>.
 <code>threads</code> is the number of RcppParallel workers. The default is 1,
@@ -85,7 +85,7 @@ which keeps examples and the build system on a single core.</p>
 <span class="r-in"><span>    T <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">0L</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">extractFeatures</span><span class="op">(</span><span class="fu"><a href="siteTable.html">siteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">extractFeatures</span><span class="op">(</span><span class="fu"><a href="asSiteTable.html">asSiteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   x_sum_norm total</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.1111111     9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  0.1000000    10</span>

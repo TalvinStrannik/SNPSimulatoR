@@ -23,7 +23,7 @@ plotLawFit(
 
 - data:
 
-  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  A site table from `asSiteTable`, `collectBasesPileup`, `simulateSites`
   or `callSites`
 
 - target:
@@ -94,12 +94,12 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-sites <- siteTable(sites)
+sites <- asSiteTable(sites)
 labels <- SummarizedExperiment::rowRanges(sites)[1:15]
 plotLawFit(
     sites, labels,
     laws = c("gamma", "poisson"),
     group = "non_snp", channels = "x1", minPositive = 5
 )
-#> Error in .readPileup(data): Pass a site table from siteTable, collectBasesPileup, simulateSites or callSites. A data.frame or a file goes through siteTable
+#> Error in .readPileup(data): Pass a site table from asSiteTable, collectBasesPileup, simulateSites or callSites. A data.frame or a file goes through asSiteTable
 ```

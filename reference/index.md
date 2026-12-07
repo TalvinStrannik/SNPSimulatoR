@@ -28,6 +28,9 @@
 - [`addNoise()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/addNoise.md)
   : Add noise to nucleotide counts
 
+- [`asSiteTable()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/asSiteTable.md)
+  : Build a site table from a table or a file
+
 - [`callSites()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/callSites.md)
   : Compute a classifier score for each site
 
@@ -95,9 +98,6 @@
 
 - [`simulateSites()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/simulateSites.md)
   : Simulate a frequency table from a fitted generator
-
-- [`siteTable()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/siteTable.md)
-  : Build a site table from a table or a file
 
 - [`summarisePileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/summarisePileup.md)
   : Summarise a read-count table

@@ -1,6 +1,6 @@
 # Extra labelled SNP sites on chromosome 22
 
-Provide 2,000 NA12878 chromosome 22 SNP sites outside
+Provide 4000 NA12878 chromosome 22 SNP sites outside
 [`chr22Pileup`](https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Pileup.md).
 
 ## Usage
@@ -11,12 +11,13 @@ data(chr22SnpSample)
 
 ## Format
 
-A one-sample `RangedSummarizedExperiment` with 2,000 rows. Assays are
+A one-sample `RangedSummarizedExperiment` with 4000 rows. Assays are
 `A`, `C`, `G` and `T`
 
 ## Source
 
-NA12878 GRCh37 chromosome 22 pile-up and the HG001 expert SNV catalogue
+Public 10x Genomics NA12878 phased BAM and the HG001 GRCh37 v4.2.1
+benchmark
 
 ## Details
 

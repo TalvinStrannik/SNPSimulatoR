@@ -60,7 +60,7 @@ of an observed channel.</p>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A site table from <code>siteTable</code>, <code>collectBasesPileup</code>, <code>simulateSites</code> or <code>callSites</code></p></dd>
+<dd><p>A site table from <code>asSiteTable</code>, <code>collectBasesPileup</code>, <code>simulateSites</code> or <code>callSites</code></p></dd>
 
 
 <dt id="arg-target">target<a class="anchor" aria-label="anchor" href="#arg-target"></a></dt>
@@ -133,14 +133,14 @@ mass and the Akaike information criterion compares the positive counts.</p>
 <span class="r-in"><span>    T <span class="op">=</span> <span class="fl">0L</span>,</span></span>
 <span class="r-in"><span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="siteTable.html">siteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="asSiteTable.html">asSiteTable</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu">rowRanges</span><span class="op">(</span><span class="va">sites</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">plotLawFit</span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="va">sites</span>, <span class="va">labels</span>,</span></span>
 <span class="r-in"><span>    laws <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gamma"</span>, <span class="st">"poisson"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    group <span class="op">=</span> <span class="st">"non_snp"</span>, channels <span class="op">=</span> <span class="st">"x1"</span>, minPositive <span class="op">=</span> <span class="fl">5</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .readPileup(data):</span> Pass a site table from siteTable, collectBasesPileup, simulateSites or callSites. A data.frame or a file goes through siteTable</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .readPileup(data):</span> Pass a site table from asSiteTable, collectBasesPileup, simulateSites or callSites. A data.frame or a file goes through asSiteTable</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

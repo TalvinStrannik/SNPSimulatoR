@@ -12,7 +12,7 @@ dropUnsupportedSnps(data, target)
 
 - data:
 
-  A site table from `siteTable`, `collectBasesPileup`, `simulateSites`
+  A site table from `asSiteTable`, `collectBasesPileup`, `simulateSites`
   or `callSites`
 
 - target:
@@ -34,7 +34,7 @@ labels.
 ## Examples
 
 ``` r
-sites <- siteTable(data.frame(
+sites <- asSiteTable(data.frame(
     position = c("chr1:10", "chr1:20"),
     reference = c("A", "C"),
     A = c(10L, 0L),

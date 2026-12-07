@@ -2,12 +2,19 @@
 
 Abstract
 
-SNPSimulatoR is a package for generative modelling and intelligent
+The package SNPSimulatoR performs generative modelling and intelligent
 identification of single nucleotide polymorphisms (SNPs) in the human
-genome. It counts the coverage of the nucleotides A, C, G and T from a
-BAM file, simulates SNP and non-SNP read counts, trains classifiers on
-coverage and the alternative-allele fraction, and returns the calls as a
-VCF object.
+genome. The generative model simulates the site coverage of nucleotide
+reads in the A, C, G and T channels, based on parametric and
+nonparametric methods for determining the probability distributions of
+SNP and non-SNP sites from the experimental sequencing data. It takes
+into account the statistical correlations between the coverage of the A,
+C, G and T channels, and adds predefined noise to the coverage for
+testing, comparative analysis and selection of SNP callers. The package
+counts the coverage of the nucleotides A, C, G and T from a BAM file,
+simulates SNP and non-SNP read counts, trains classifiers on coverage
+and the alternative-allele fraction, and returns the calls as a VCF
+object.
 
 This document describes the usage of the functions integrated in the
 package and is meant to be a reference document for the end user.
@@ -16,31 +23,39 @@ The SNPSimulatoR package is version 0.99.0, and the structure of its
 functions may still change. Please report potential bugs and
 incompatibilities to <denisiussarnatski@gmail.com>.
 
-SNPSimulatoR (an SNP simulator; SNP stands for single nucleotide
-polymorphism) is a package for generative modelling and intelligent
-identification of single nucleotide polymorphisms (SNPs) in the human
-genome. It can count the coverage of the nucleotides A, C, G and T from
-a BAM file, simulate new SNP and non-SNP sites from a fitted generator,
-train several classifiers, and return the calls as a VCF object.
-Canonical contigs are chromosomes 1-22, X, Y, M and MT. The bundled
-chromosome 22 window, SNP labels and extra SNP sample are GRCh37
-coordinates. The default reference named by
+The generative model simulates the site coverage of nucleotide reads in
+the A, C, G and T channels, based on parametric and nonparametric
+methods for determining the probability distributions of SNP and non-SNP
+sites from the experimental sequencing data. It takes into account the
+statistical correlations between those channels, and adds predefined
+noise to the coverage for testing, comparative analysis and selection of
+SNP callers. Counting, simulation and training can use several processor
+cores through the `threads` argument. Canonical contigs are chromosomes
+1-22, X, Y, M and MT. The bundled chromosome 22 window, SNP labels and
+extra SNP sample are GRCh37 coordinates. The default reference named by
 [`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
-is `BSgenome.Hsapiens.UCSC.hg38`.
+is `BSgenome.Hsapiens.UCSC.hg19`.
 
 The example of the analysis pipeline has two parts. First, a BAM file
 shipped with Rsamtools is counted with
 [`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md),
 using a stand-in reference made of A bases, so the call can be run
 without a predefined genome package. Second, the manual uses a
-20,000-site window of an NA12878 GRCh37 pile-up on chromosome 22,
-together with the HG001 SNP labels that fall in that window. A third
-site table holds 2,000 further labelled SNP sites from the same
-chromosome. Those sites lie outside the window, so the SNP margins can
-be checked on more labels than the few dozen inside the window. The
-window, the labels and the extra SNP sites are the package data objects
-`chr22Pileup`, `chr22Snps` and `chr22SnpSample`. Output files are
-written under [`tempdir()`](https://rdrr.io/r/base/tempfile.html).
+20000-site window of the public 10x Genomics NA12878 phased alignment,
+`NA12878_phased_possorted_bam.bam` from
+<https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/>.
+The counts use base quality 20, mapping quality 20 and the GRCh37
+reference. The BAM is not part of the package. The window is
+`chr22:20454899-20634806`. SNP labels are the four HG001 GRCh37
+benchmark variants that fall in it. A third site table holds 4000
+further labelled SNP sites from the same chromosome. Each has at least
+one non-reference read, and none of them falls inside the window, so the
+SNP margins can be checked on more labels than the four inside the
+window. The window, the labels and the extra SNP sites are the package
+data objects `chr22Pileup`, `chr22Snps` and `chr22SnpSample`.
+`inst/scripts/make-chr22-example.R` rebuilds them from those public
+files. Output files of this manual are written under
+[`tempdir()`](https://rdrr.io/r/base/tempfile.html).
 
 ## Installing and loading the package
 
@@ -61,15 +76,16 @@ library("SNPSimulatoR")
 
 A full count needs a reference that matches the alignments. The
 reference can be a BSgenome package, a BSgenome object, or a named set
-of sequences. The default package name is `BSgenome.Hsapiens.UCSC.hg38`.
-Install that package before conducting a full experiment:
+of sequences. The default package name is `BSgenome.Hsapiens.UCSC.hg19`,
+the GRCh37 assembly. Install that package before conducting a full
+experiment:
 
 ``` r
 
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
 }
-BiocManager::install("BSgenome.Hsapiens.UCSC.hg38")
+BiocManager::install("BSgenome.Hsapiens.UCSC.hg19")
 ```
 
 ## Counting nucleotide bases from a BAM file
@@ -87,7 +103,7 @@ reference base on the row ranges. Nothing is written to disk unless
 current directory. Counted rows are merged in memory: every chunk is
 read back into one table, and there is no streaming path. A
 chromosome-length pileup needs memory for every counted row. The
-chromosome 22 section below uses a 20,000-site window.
+chromosome 22 section below uses a 20000-site window.
 
 In the call below, `bamFile` is only a file name. `workDir` is the
 directory that contains that file. `gr = "SeqInfo"` means “use every
@@ -163,7 +179,7 @@ collectBasesPileup(
     baseq = 20,
     mapq = 20,
     coverage = 8,
-    genome = "BSgenome.Hsapiens.UCSC.hg38",
+    genome = "BSgenome.Hsapiens.UCSC.hg19",
     threads = 1,
     workDir = workDir
 )
@@ -171,7 +187,7 @@ collectBasesPileup(
 
 The following functions take that site table. A `data.frame` or a count
 file is read only by
-[`siteTable()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/siteTable.md).
+[`asSiteTable()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/asSiteTable.md).
 A `GRanges` is used for the regions passed to
 [`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
 and for SNP positions, not as another copy of the count table. Passing a
@@ -190,7 +206,7 @@ data(chr22Pileup)
 data(chr22Snps)
 summarisePileup(chr22Pileup, chr22Snps)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22   20000    71        10       12           17       24       118
+#> 1      chr22   20000     4        10       12           17       24       118
 #>   alt_site_fraction
 #> 1             0.033
 ```
@@ -199,7 +215,11 @@ summarisePileup(chr22Pileup, chr22Snps)
 plots mean depth and SNP labels in bins, so a long chromosome does not
 become one point per site. `maxBins = 400` is the upper bound on the
 number of bins along this window. The default is 2000. Without `target`
-the SNP track is zero.
+the SNP track is zero on bins that contain sites. A bin with no sites is
+a grey band, and the line stops at that band. In this window the bands
+are positions the coverage filter removed. The table keeps sites with
+total coverage of at least 10, so a stretch below that floor is not a
+slope in depth or in SNP density.
 
 ``` r
 
@@ -212,15 +232,16 @@ plotSnpDensity(chr22Pileup, chr22Snps, maxBins = 400)
 removes labelled SNP positions that have no non-reference read, because
 those sites cannot support an ALT allele. The site table itself is
 unchanged. The return value is a `GRanges`. `metadata(kept)$n_dropped`
-is the number of labels that were removed.
+is the number of labels that were removed. In this window one of the
+four labels is removed.
 
 ``` r
 
 kept <- dropUnsupportedSnps(chr22Pileup, chr22Snps)
 S4Vectors::metadata(kept)$n_dropped
-#> [1] 18
+#> [1] 1
 length(kept)
-#> [1] 53
+#> [1] 3
 ```
 
 ## Simulation modelling
@@ -264,49 +285,72 @@ the three other bases sorted from largest to smallest. The largest
 alternate count is placed on a base drawn from the substitutions
 observed for that reference.
 
+The window keeps three SNP labels after
+[`dropUnsupportedSnps()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/dropUnsupportedSnps.md).
+Three labels can show which sites are supported, and they are too few
+for a SNP generator. `minPositive` is 30, and the copula needs channels
+that vary, so a fit on these three rows warns that a score has zero
+standard deviation. `chr22SnpSample` holds 4000 other chromosome 22
+sites from the same NA12878 pile-up. Each one is an HG001
+single-nucleotide variant with at least one non-reference read, and none
+of them falls inside the window. The fits below use the two tables
+row-bound with
+[`BiocGenerics::rbind()`](https://rdrr.io/pkg/BiocGenerics/man/cbind.html).
+The non-SNP class is every window site that is not one of these labels.
+The SNP class is the three kept window labels plus the 4000 extra sites,
+4003 labelled sites in all.
+
+``` r
+
+data(chr22SnpSample)
+snpCounts <- BiocGenerics::rbind(chr22Pileup, chr22SnpSample)
+snpLabels <- c(
+    GenomicRanges::granges(kept),
+    GenomicRanges::granges(SummarizedExperiment::rowRanges(chr22SnpSample))
+)
+```
+
 ``` r
 
 parametric <- fitSimulation(
-    chr22Pileup, kept,
+    snpCounts, snpLabels,
     method = "parametric", laws = "gamma", verbose = FALSE
 )
 compared <- fitSimulation(
-    chr22Pileup, kept,
+    snpCounts, snpLabels,
     method = "parametric",
     laws = c("gamma", "weibull", "lognormal", "poisson"),
     verbose = FALSE
 )
 empirical <- fitSimulation(
-    chr22Pileup, kept,
+    snpCounts, snpLabels,
     method = "empirical", verbose = FALSE
 )
 bootstrap <- fitSimulation(
-    chr22Pileup, kept,
+    snpCounts, snpLabels,
     method = "bootstrap", verbose = FALSE
 )
 parametric
 #> SNP simulation fit
 #> Method: parametric
 #> Laws: gamma
-#> SNP sites: 53
+#> SNP sites: 4003
+#>   laws: x1=gamma, x2=gamma, x3=gamma, x4=point
+#>   zero mass: 0.301, 0, 0.976, 1
+#> Non-SNP sites: 19997
 #>   laws: x1=gamma, x2=gamma, x3=point, x4=point
-#>   zero mass: 0, 0, 1, 1
-#>   lower: 10, 0, 0, 0
-#> Non-SNP sites: 19947
-#>   laws: x1=gamma, x2=gamma, x3=point, x4=point
-#>   zero mass: 0, 0.97, 1, 1
+#>   zero mass: 0, 0.967, 1, 1
 #>   lower: 10, 0, 0, 0
 compared
 #> SNP simulation fit
 #> Method: parametric
 #> Laws: gamma, weibull, lognormal, poisson
-#> SNP sites: 53
-#>   laws: x1=weibull, x2=lognormal, x3=point, x4=point
-#>   zero mass: 0, 0, 1, 1
-#>   lower: 10, 0, 0, 0
-#> Non-SNP sites: 19947
+#> SNP sites: 4003
+#>   laws: x1=gamma, x2=gamma, x3=lognormal, x4=point
+#>   zero mass: 0.301, 0, 0.976, 1
+#> Non-SNP sites: 19997
 #>   laws: x1=gamma, x2=lognormal, x3=point, x4=point
-#>   zero mass: 0, 0.97, 1, 1
+#>   zero mass: 0, 0.967, 1, 1
 #>   lower: 10, 0, 0, 0
 ```
 
@@ -315,7 +359,7 @@ is devoted to visual inspection of the fitting results. `group` selects
 SNP sites or non-SNP sites. `n` is the number of sites sampled from the
 fit. It does not limit the observed sites: the observed bars use every
 site of that class. The vertical axis is the fraction of sites inside
-each series, so 2,000 simulated sites can be laid over about 20,000
+each series, so 2000 simulated sites can be laid over about 20000
 observed sites without the observed bars hiding the sample. `seed` fixes
 that random sample, so the same figure is produced again. A channel that
 is only zero is one bar at zero. That is the usual case for the third
@@ -324,17 +368,18 @@ site. `xmax` limits the read-count axis. The default `NULL` stops each
 panel at the 99th percentile of that channel, so a few very deep sites
 do not stretch the axis. `Inf` shows every count.
 
-Read the panels as follows. This window keeps sites with total coverage
-of at least 10, so the observed reference counts (`x1`) start at that
-floor and are tallest there. The fit reports that floor as `lower` and
-samples `x1` from a left-truncated law, and the simulated bars should
-start at the same count and follow the observed tail. `x2` is the
-largest non-reference count. At a non-SNP site that count is usually
-zero, so almost all of the mass is one bar at zero, with a short tail at
-1 or 2. `x3` and `x4` are the third and fourth alleles. They are zero at
-nearly every site, so the panel is only that bar at zero. A histogram of
-a single value has nothing else to plot. The observed and simulated bars
-of a zero channel lie on top of each other.
+Read the non-SNP panels as follows. Those sites are the window sites,
+which keep total coverage of at least 10, so the observed reference
+counts (`x1`) start at that floor and are tallest there. The fit reports
+that floor as `lower` and samples `x1` from a left-truncated law, and
+the simulated bars should start at the same count and follow the
+observed tail. `x2` is the largest non-reference count. At a non-SNP
+site that count is usually zero, so almost all of the mass is one bar at
+zero, with a short tail at 1 or 2. `x3` and `x4` are the third and
+fourth alleles. They are zero at nearly every site, so the panel is only
+that bar at zero. A histogram of a single value has nothing else to
+plot. The observed and simulated bars of a zero channel lie on top of
+each other.
 
 The two non-SNP figures can look the same when AIC keeps gamma, which is
 the default law.
@@ -358,7 +403,7 @@ laws are not fitted again. `xmax` is omitted, so the axis stops at the
 ``` r
 
 lawComparison <- compareLaws(
-    chr22Pileup, kept,
+    snpCounts, snpLabels,
     laws = "all", group = "non_snp"
 )
 lawComparison[
@@ -366,19 +411,19 @@ lawComparison[
     c("law", "status", "delta", "selected", "lower")
 ]
 #>           law status       delta selected lower
-#> 1       gamma fitted    24.52835    FALSE    10
-#> 2     weibull fitted    25.45234    FALSE    10
-#> 3      normal fitted   292.72374    FALSE    10
-#> 4   lognormal fitted    83.58296    FALSE    10
-#> 5 exponential fitted   289.91375    FALSE    10
-#> 6     poisson fitted 81243.33583    FALSE    10
+#> 1       gamma fitted    24.53729    FALSE    10
+#> 2     weibull fitted    25.51792    FALSE    10
+#> 3      normal fitted   292.00056    FALSE    10
+#> 4   lognormal fitted    84.04667    FALSE    10
+#> 5 exponential fitted   289.09392    FALSE    10
+#> 6     poisson fitted 81360.07560    FALSE    10
 #> 7      nbinom fitted     0.00000     TRUE    10
 ```
 
 ``` r
 
 plotLawFit(
-    chr22Pileup, kept,
+    snpCounts, snpLabels,
     comparison = lawComparison,
     laws = c("nbinom", "gamma", "weibull"),
     group = "non_snp", channels = "x1"
@@ -397,7 +442,7 @@ rounded to an integer.
 ``` r
 
 plotChannelFit(
-    chr22Pileup, kept, parametric,
+    snpCounts, snpLabels, parametric,
     group = "non_snp", n = 2000, seed = 4
 )
 ```
@@ -407,72 +452,40 @@ plotChannelFit(
 ``` r
 
 plotChannelFit(
-    chr22Pileup, kept, compared,
+    snpCounts, snpLabels, compared,
     group = "non_snp", n = 2000, seed = 4
 )
 ```
 
 ![](SNPSimulatoR_files/figure-html/channels-compared-1.png)
 
-The window keeps only a few dozen SNP labels, which is too few for a
-histogram. `chr22SnpSample` holds 2,000 other chromosome 22 sites from
-the same NA12878 pile-up. Each one is an HG001 single-nucleotide variant
-with at least one non-reference read, and none of them falls inside the
-window. The fit below keeps every non-SNP site of the window and adds
-these sites, together with the labels kept above, to the SNP class. The
-two site tables are row-bound with
-[`BiocGenerics::rbind()`](https://rdrr.io/pkg/BiocGenerics/man/cbind.html).
-`n = 2000` samples a simulated SNP set of about that size. The observed
-bars still use every labelled site.
+The same fit supplies the SNP panels. `group = "snp"` uses the 4003
+labelled sites. `n = 2000` samples a simulated SNP set of about that
+size. The observed bars still use every labelled site.
 
-On the SNP panels, `x1` is the reference count. About a quarter of the
+On the SNP panels, `x1` is the reference count. About 30% of the
 labelled sites have no reference read. That share is printed on the
 panel, and the bars are the positive counts, so the tail is not
 flattened by the bar at zero. `x2` is the largest non-reference count.
 Every labelled site has one, and the simulated bars should follow that
 tail. `x3` is mostly zero, with a short positive tail. `x4` has fewer
 than `minPositive` positive counts, so it is stored as a point mass at
-zero. A few observed non-zeros can be placed beside that bar.
-
-``` r
-
-data(chr22SnpSample)
-snpCounts <- BiocGenerics::rbind(chr22Pileup, chr22SnpSample)
-snpLabels <- c(
-    GenomicRanges::granges(kept),
-    GenomicRanges::granges(SummarizedExperiment::rowRanges(chr22SnpSample))
-)
-snpFit <- fitSimulation(
-    snpCounts, snpLabels,
-    method = "parametric", laws = "gamma",
-    verbose = FALSE
-)
-snpFit
-#> SNP simulation fit
-#> Method: parametric
-#> Laws: gamma
-#> SNP sites: 2053
-#>   laws: x1=gamma, x2=gamma, x3=gamma, x4=point
-#>   zero mass: 0.243, 0, 0.962, 1
-#> Non-SNP sites: 19947
-#>   laws: x1=gamma, x2=gamma, x3=point, x4=point
-#>   zero mass: 0, 0.97, 1, 1
-#>   lower: 10, 0, 0, 0
-```
+zero. The one observed non-zero can be placed beside that bar.
 
 ``` r
 
 plotChannelFit(
-    snpCounts, snpLabels, snpFit,
+    snpCounts, snpLabels, parametric,
     group = "snp", n = 2000, seed = 4
 )
 ```
 
 ![](SNPSimulatoR_files/figure-html/channels-snp-1.png)
 
-The AIC table for the SNP class uses the 2,053 labelled sites, not the
-53 labels inside the window. `x2` is the largest non-reference count.
-Every labelled site has one, so there is no bar at zero.
+The AIC table for the SNP class uses the 4003 labelled sites: the three
+window labels that have a non-reference read, and the 4000 sites in
+`chr22SnpSample`. `x2` is the largest non-reference count. Every
+labelled site has one, so there is no bar at zero.
 
 ``` r
 
@@ -485,12 +498,12 @@ snpLaws[
     c("law", "status", "delta", "selected")
 ]
 #>            law status       delta selected
-#> 8        gamma fitted    24.40223    FALSE
-#> 9      weibull fitted   102.75236    FALSE
-#> 10      normal fitted   179.60188    FALSE
-#> 11   lognormal fitted    21.99791    FALSE
-#> 12 exponential fitted   177.48897    FALSE
-#> 13     poisson fitted 22085.82106    FALSE
+#> 8        gamma fitted    31.59253    FALSE
+#> 9      weibull fitted   135.61771    FALSE
+#> 10      normal fitted   375.35137    FALSE
+#> 11   lognormal fitted   151.30087    FALSE
+#> 12 exponential fitted   452.14023    FALSE
+#> 13     poisson fitted 32315.74102    FALSE
 #> 14      nbinom fitted     0.00000     TRUE
 ```
 
@@ -516,7 +529,8 @@ the class sizes. `seqname` and `start` are omitted, so the sites lie on
 `chr22` from coordinate 1 upward. `data` is a site table and `target` is
 a `GRanges` of the simulated SNP sites. `seed` fixes the shuffle and the
 bootstrap or copula samples. The summary of the simulated table should
-follow the summary of the window the generator was fitted on.
+follow the two classes in `parametric`: the window supplies the non-SNP
+sites, and the 4003 labelled sites supply the SNP class.
 
 ``` r
 
@@ -526,9 +540,9 @@ simulated <- simulateSites(
 )
 summarisePileup(simulated$data, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22    1200   400        10       14           20       29       139
+#> 1      chr22    1200   400         1       13           19       30       157
 #>   alt_site_fraction
-#> 1         0.3566667
+#> 1            0.3575
 ```
 
 ## Adding noise
@@ -562,12 +576,12 @@ counts <- sapply(c("A", "C", "G", "T"), function(base) {
     SummarizedExperiment::assay(noisy, base)[, 1L]
 })
 range(counts)
-#> [1]   0 116
+#> [1]   0 110
 summarisePileup(noisy, simulated$target)
 #>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
-#> 1      chr22    1200   400         9       14           20       29       137
+#> 1      chr22    1200   400         1       13           19       30       166
 #>   alt_site_fraction
-#> 1         0.3566667
+#> 1            0.3575
 ```
 
 ``` r
@@ -622,12 +636,12 @@ snpAt <- paste0(
 features$class <- ifelse(features$position %in% snpAt, "SNP", "non-SNP")
 head(features)
 #>   x_sum_norm total position   class
-#> 1  0.2702703    37  chr22:1     SNP
+#> 1  0.5909091    44  chr22:1     SNP
 #> 2  0.0000000    17  chr22:2 non-SNP
-#> 3  0.0000000    12  chr22:3 non-SNP
-#> 4  0.4736842    19  chr22:4     SNP
-#> 5  0.0000000    13  chr22:5 non-SNP
-#> 6  0.0000000    18  chr22:6 non-SNP
+#> 3  0.0000000    11  chr22:3 non-SNP
+#> 4  1.0000000    25  chr22:4     SNP
+#> 5  0.0000000    16  chr22:5 non-SNP
+#> 6  0.0000000    16  chr22:6 non-SNP
 ggplot2::ggplot(features, ggplot2::aes(x = x_sum_norm, fill = class)) +
     ggplot2::geom_histogram(position = "identity", alpha = 0.55, bins = 30) +
     ggplot2::theme_bw() +
@@ -685,12 +699,12 @@ trained <- trainCallers(
 )
 evaluateCallers(trained)
 #>         model  Accuracy Precision Recall        F1       MCC
-#> 1       rpart 0.9791667 0.9411765   1.00 0.9696970 0.9548637
-#> 2         SVM 0.9708333 0.9620253   0.95 0.9559748 0.9342106
-#> 3     log_reg 0.9541667 0.9600000   0.90 0.9290323 0.8962548
-#> 4 rand_forest 0.9875000 0.9638554   1.00 0.9815951 0.9725138
-#> 5     xgboost 0.9791667 0.9411765   1.00 0.9696970 0.9548637
-#> 6        nnet 0.9791667 0.9411765   1.00 0.9696970 0.9548637
+#> 1       rpart 0.9833333 0.9750000 0.9750 0.9750000 0.9625000
+#> 2         SVM 0.9791667 0.9870130 0.9500 0.9681529 0.9530656
+#> 3     log_reg 0.9791667 0.9870130 0.9500 0.9681529 0.9530656
+#> 4 rand_forest 0.9791667 0.9746835 0.9625 0.9685535 0.9530202
+#> 5     xgboost 0.9791667 0.9629630 0.9750 0.9689441 0.9533127
+#> 6        nnet 0.9833333 0.9750000 0.9750 0.9750000 0.9625000
 ```
 
 ``` r
@@ -715,31 +729,29 @@ other five callers.
 ## Callers trained on chromosome 22
 
 [`loadChr22Callers()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/loadChr22Callers.md)
-returns callers stored in the package dataset `chr22Callers`. Five of
-them were fitted on the NA12878 GRCh37 pile-up of chromosome 22. That
-table has 29,633,768 sites with coverage of at least 10. Labels are the
-44,767 HG001 expert SNVs that have at least one non-reference read, and
-44,767 non-SNP sites are sampled from the other sites of that table.
-This is much larger than the 20,000-site window above. The features are
-still `total` and `x_sum_norm`, and the six names are
-`SUPPORTED_ML_MODELS`.
+returns the six callers stored in `chr22Callers`. They were fitted on
+the bundled site tables. The SNP class is every labelled site with
+coverage of at least 10: the three window labels that have a
+non-reference read, and the sites in `chr22SnpSample` that also reach
+that coverage. That is 3493 sites. The non-SNP class is the same number
+of sites drawn from the HG001 v4.2.1 high-confidence regions on
+chromosome 22, at positions with no benchmark SNV call. This window
+overlaps those regions in only about 16 kb, so the non-SNP sites are
+taken from the rest of the chromosome and counted with base quality 20
+and mapping quality 20. The features are `total` and `x_sum_norm`, and
+the six names are `SUPPORTED_ML_MODELS`.
 
-Five callers are tuned by cross-validated MCC on the same grid as
-[`trainCallers()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/trainCallers.md).
-The random forest is stored with 100 trees and a terminal node of 300
-sites. A node of 1 on this sample would make the saved forest too large
-to ship. The threshold is 0.5. On the held-out fifth of this
-chromosome-wide sample those five callers have a Matthews correlation of
-about 0.97.
+The callers are tuned by cross-validated MCC on the same grid as
+[`trainCallers()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/trainCallers.md),
+with five folds. The random forest is stored with 100 trees, one
+candidate feature at each split and a terminal node of 5 sites. The
+threshold is 0.5. On the held-out fifth of this sample every caller has
+a Matthews correlation of 0.996.
 
 The SVM is an L2-loss linear SVC. LiblineaR returns a probability only
 for its logistic models, so this caller calibrates the decision value
 with a logistic regression and stores the centering and scaling of
-`total` and `x_sum_norm`. The full chromosome is not in the package, so
-this SVM is fitted on the bundled site tables: the labelled sites of
-`chr22Pileup` and `chr22SnpSample`, plus an equal number of non-SNP
-sites from the window. On the held-out fifth of that sample its Matthews
-correlation is 0.95. The object is an `SNPModel`, so
+`total` and `x_sum_norm`. The object is an `SNPModel`, so
 [`callSites()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/callSites.md)
 and
 [`writeVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/writeVcf.md)
@@ -756,8 +768,8 @@ chr22Caller
 #> Threshold: 0.5
 chr22Scores <- callSites(chr22Pileup, chr22Caller, probability = TRUE)
 summary(SummarizedExperiment::rowData(chr22Scores)$ML_Prediction)
-#>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-#> 0.006637 0.006825 0.007320 0.025267 0.008301 1.000000
+#>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+#> 0.0001509 0.0011249 0.0013369 0.0091782 0.0014575 1.0000000
 ```
 
 ## Calling and VCF
@@ -795,21 +807,21 @@ the total alternative support (`MMsum`) and the per-allele support
 scores <- callSites(chr22Pileup, trained$models$log_reg, probability = TRUE)
 called <- scores[SummarizedExperiment::rowData(scores)$ML_Prediction >= 0.5, ]
 nrow(called)
-#> [1] 405
+#> [1] 63
 calledAt <- paste0(
     GenomicRanges::seqnames(called), ":", GenomicRanges::start(called)
 )
 sum(calledAt %in% paste0(
     GenomicRanges::seqnames(kept), ":", GenomicRanges::start(kept)
 ))
-#> [1] 49
+#> [1] 3
 length(kept)
-#> [1] 53
+#> [1] 3
 vcfPath <- file.path(tempdir(), "chr22_log_reg.vcf")
 vcf <- writeVcf(called, vcfPath)
 vcf
 #> class: CollapsedVCF 
-#> dim: 382 0 
+#> dim: 63 0 
 #> rowRanges(vcf):
 #>   GRanges with 4 metadata columns: REF, ALT, QUAL, FILTER
 #> info(vcf):
@@ -822,14 +834,14 @@ vcf
 #> geno(vcf):
 #>   List of length 0:
 readLines(vcfPath, n = 8)
-#> [1] "##fileDate=20261206"                                                                                        
+#> [1] "##fileDate=20261207"                                                                                        
 #> [2] "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Read depth\">"                                            
 #> [3] "##INFO=<ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative alleles\">" 
 #> [4] "##INFO=<ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\">"
 #> [5] "##contig=<ID=chr22>"                                                                                        
 #> [6] "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"                                                              
-#> [7] "chr22\t20455178\tchr22:20455178_A/T\tA\tT\t3.8208\t.\tDP=18;MMsum=1;MM=1"                                   
-#> [8] "chr22\t20455214\tchr22:20455214_A/G\tA\tG\t13.2623\t.\tDP=24;MMsum=2;MM=2"
+#> [7] "chr22\t20457067\tchr22:20457067_A/G\tA\tG\t5.3852\t.\tDP=13;MMsum=2;MM=2"                                   
+#> [8] "chr22\t20457204\tchr22:20457204_G/A\tG\tA\t70.1225\t.\tDP=12;MMsum=6;MM=6"
 ```
 
 [`saveModel()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/saveModel.md)
@@ -992,52 +1004,55 @@ sessionInfo()
 #> [1] SNPSimulatoR_0.99.0 BiocStyle_2.40.0   
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] farver_2.1.2                blob_1.3.0                 
-#>  [3] Biostrings_2.80.2           S7_1.0.0                   
-#>  [5] bitops_1.1-0                RCurl_1.98-1.20            
-#>  [7] fastmap_1.2.0               VariantAnnotation_1.58.0   
-#>  [9] GenomicAlignments_1.48.0    pROC_1.19.1                
-#> [11] XML_3.99-0.25               digest_0.6.39              
-#> [13] rpart_4.1.27                lifecycle_1.0.5            
-#> [15] KEGGREST_1.52.2             RSQLite_3.54.1             
-#> [17] compiler_4.6.2              rlang_1.3.0                
-#> [19] sass_0.5.0                  tools_4.6.2                
-#> [21] yaml_2.3.12                 data.table_1.18.6.1        
-#> [23] rtracklayer_1.72.0          knitr_1.52                 
-#> [25] S4Arrays_1.12.1             labeling_0.4.3             
-#> [27] curl_8.2.0                  bit_4.6.0                  
-#> [29] xgboost_3.2.1.1             DelayedArray_0.38.2        
-#> [31] LiblineaR_2.50-2            RColorBrewer_1.1-3         
-#> [33] abind_1.4-8                 BiocParallel_1.46.0        
-#> [35] withr_3.0.3                 BiocGenerics_0.58.1        
-#> [37] desc_1.4.3                  nnet_7.3-21                
-#> [39] grid_4.6.2                  stats4_4.6.2               
-#> [41] ggplot2_4.0.5               scales_1.4.0               
-#> [43] MASS_7.3-66                 SummarizedExperiment_1.42.0
-#> [45] cli_3.6.6                   rmarkdown_2.32             
-#> [47] crayon_1.5.3                ragg_1.5.2                 
-#> [49] generics_0.1.4              otel_0.3.0                 
-#> [51] RcppParallel_6.2.1          rjson_0.2.23               
-#> [53] httr_1.4.9                  DBI_1.4.0                  
-#> [55] cachem_1.1.0                parallel_4.6.2             
-#> [57] AnnotationDbi_1.74.0        restfulr_0.0.17            
-#> [59] BiocManager_1.30.27         XVector_0.52.0             
-#> [61] matrixStats_1.5.0           vctrs_0.7.3                
-#> [63] Matrix_1.7-6                jsonlite_2.0.0             
-#> [65] bookdown_0.48               IRanges_2.46.0             
-#> [67] S4Vectors_0.50.3            bit64_4.8.6                
-#> [69] systemfonts_1.3.5           GenomicFeatures_1.64.0     
-#> [71] jquerylib_0.1.4             glue_1.8.1                 
-#> [73] pkgdown_2.2.1               codetools_0.2-20           
-#> [75] gtable_0.3.6                BiocIO_1.22.0              
-#> [77] GenomicRanges_1.64.0        htmltools_0.5.9            
-#> [79] Seqinfo_1.2.0               randomForest_4.7-1.2       
-#> [81] BSgenome_1.80.0             R6_2.6.1                   
-#> [83] textshaping_1.1.0           evaluate_1.0.5             
-#> [85] lattice_0.23-1              Biobase_2.72.0             
-#> [87] cigarillo_1.2.1             png_0.1-9                  
-#> [89] Rsamtools_2.28.0            memoise_2.0.1              
-#> [91] bslib_0.12.0                Rcpp_1.1.2                 
-#> [93] SparseArray_1.12.3          xfun_0.63                  
-#> [95] fs_2.1.0                    MatrixGenerics_1.24.0
+#>   [1] tidyselect_1.2.1            dplyr_1.2.1                
+#>   [3] farver_2.1.2                blob_1.3.0                 
+#>   [5] Biostrings_2.80.2           S7_1.0.1                   
+#>   [7] bitops_1.1-0                RCurl_1.98-1.20            
+#>   [9] fastmap_1.2.0               VariantAnnotation_1.58.0   
+#>  [11] GenomicAlignments_1.48.0    pROC_1.19.1                
+#>  [13] XML_3.99-0.25               digest_0.6.39              
+#>  [15] rpart_4.1.27                lifecycle_1.0.5            
+#>  [17] KEGGREST_1.52.2             RSQLite_3.54.1             
+#>  [19] magrittr_2.0.5              compiler_4.6.2             
+#>  [21] rlang_1.3.0                 sass_0.5.0                 
+#>  [23] tools_4.6.2                 yaml_2.3.12                
+#>  [25] data.table_1.18.6.1         rtracklayer_1.72.0         
+#>  [27] knitr_1.52                  S4Arrays_1.12.1            
+#>  [29] labeling_0.4.3              curl_8.2.0                 
+#>  [31] bit_4.6.0                   xgboost_3.2.1.1            
+#>  [33] DelayedArray_0.38.2         LiblineaR_2.50-2           
+#>  [35] RColorBrewer_1.1-3          abind_1.4-8                
+#>  [37] BiocParallel_1.46.0         withr_3.0.3                
+#>  [39] BiocGenerics_0.58.1         desc_1.4.3                 
+#>  [41] nnet_7.3-21                 grid_4.6.2                 
+#>  [43] stats4_4.6.2                ggplot2_4.0.5              
+#>  [45] scales_1.4.0                MASS_7.3-66                
+#>  [47] SummarizedExperiment_1.42.0 cli_3.6.6                  
+#>  [49] rmarkdown_2.32              crayon_1.5.3               
+#>  [51] ragg_1.5.2                  generics_0.1.4             
+#>  [53] otel_0.3.0                  RcppParallel_6.2.1         
+#>  [55] rjson_0.2.23                httr_1.4.9                 
+#>  [57] DBI_1.4.0                   cachem_1.1.0               
+#>  [59] parallel_4.6.2              AnnotationDbi_1.74.0       
+#>  [61] restfulr_0.0.17             BiocManager_1.30.27        
+#>  [63] XVector_0.52.0              matrixStats_1.5.0          
+#>  [65] vctrs_0.7.3                 Matrix_1.7-6               
+#>  [67] jsonlite_2.0.0              bookdown_0.48              
+#>  [69] IRanges_2.46.0              S4Vectors_0.50.3           
+#>  [71] bit64_4.8.6                 systemfonts_1.3.5          
+#>  [73] GenomicFeatures_1.64.0      jquerylib_0.1.4            
+#>  [75] glue_1.8.1                  pkgdown_2.2.1              
+#>  [77] codetools_0.2-20            gtable_0.3.6               
+#>  [79] BiocIO_1.22.0               GenomicRanges_1.64.0       
+#>  [81] tibble_3.3.1                pillar_1.11.1              
+#>  [83] htmltools_0.5.9             Seqinfo_1.2.0              
+#>  [85] randomForest_4.7-1.2        BSgenome_1.80.0            
+#>  [87] R6_2.6.1                    textshaping_1.1.0          
+#>  [89] evaluate_1.0.5              lattice_0.23-1             
+#>  [91] Biobase_2.72.0              cigarillo_1.2.1            
+#>  [93] png_0.1-9                   Rsamtools_2.28.0           
+#>  [95] memoise_2.0.1               bslib_0.12.0               
+#>  [97] Rcpp_1.1.2                  SparseArray_1.12.3         
+#>  [99] xfun_0.63                   fs_2.1.0                   
+#> [101] MatrixGenerics_1.24.0       pkgconfig_2.0.3
 ```

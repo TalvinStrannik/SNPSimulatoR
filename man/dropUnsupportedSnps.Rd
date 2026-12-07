@@ -7,7 +7,7 @@
 dropUnsupportedSnps(data, target)
 }
 \arguments{
-\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup},
+\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup},
 \code{simulateSites} or \code{callSites}}
 
 \item{target}{SNP positions as a \code{GRanges}}
@@ -25,7 +25,7 @@ allele, so those labels are removed. The site table itself is left
 unchanged. \code{metadata(kept)$n_dropped} is the number of removed labels.
 }
 \examples{
-sites <- siteTable(data.frame(
+sites <- asSiteTable(data.frame(
     position = c("chr1:10", "chr1:20"),
     reference = c("A", "C"),
     A = c(10L, 0L),

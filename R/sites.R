@@ -124,7 +124,7 @@
 
 #' Build a site table from a table or a file
 #'
-#' \code{siteTable} is the entry point for a data.frame or a count file.
+#' \code{asSiteTable} is the entry point for a data.frame or a count file.
 #' Every other function expects the \code{RangedSummarizedExperiment}
 #' this constructor returns.
 #'
@@ -135,7 +135,7 @@
 #' may use \code{seqnames} and \code{start} instead of \code{position}.
 #' An existing site table is returned in the same shape.
 #' \code{collectBasesPileup}, \code{callSites} and \code{simulateSites}
-#' already return this object, so they do not need \code{siteTable}.
+#' already return this object, so they do not need \code{asSiteTable}.
 #'
 #' @param data A data.frame, a file path, or a site table
 #' @param sample Sample name used as the single column name. Ignored when
@@ -153,9 +153,9 @@
 #'     T = c(0L, 0L),
 #'     stringsAsFactors = FALSE
 #' )
-#' siteTable(sites)
+#' asSiteTable(sites)
 #' @export
-siteTable <- function(data, sample = "sample") {
+asSiteTable <- function(data, sample = "sample") {
     if (inherits(data, "VCF")) {
         stop("A VCF is not a site count table")
     }
@@ -174,7 +174,7 @@ siteTable <- function(data, sample = "sample") {
         }
         data <- data.table::fread(data, data.table = FALSE)
     } else if (!is.data.frame(data)) {
-        stop("siteTable accepts a data.frame, a file path, or a site table")
+        stop("asSiteTable accepts a data.frame, a file path, or a site table")
     }
     .asSites(.validatePileup(.withPosition(data)), sample = sample)
 }

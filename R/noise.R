@@ -62,7 +62,7 @@
 #' nucleotides, in that order. A \code{sigma} of 0 leaves that column
 #' unchanged.
 #'
-#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param sigma A numeric vector of length 1 or 4. It sets the non-negative
 #'     noise level. Default is 0.1
 #' @param type The noise model. One name from \code{SUPPORTED_NOISE}.
@@ -80,8 +80,8 @@
 #'     T = c(0L, 0L),
 #'     stringsAsFactors = FALSE
 #' )
-#' addNoise(siteTable(sites), sigma = 0)
-#' addNoise(siteTable(sites), sigma = 1, type = "poisson", seed = 1)
+#' addNoise(asSiteTable(sites), sigma = 0)
+#' addNoise(asSiteTable(sites), sigma = 1, type = "poisson", seed = 1)
 #' @export
 addNoise <- function(data,
     sigma = 0.1,

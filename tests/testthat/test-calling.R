@@ -15,7 +15,7 @@ test_that("callers separate a simple contrast on the test set", {
 })
 
 test_that("evaluateCallers stays low when both classes share the same counts", {
-    sites <- siteTable(data.frame(
+    sites <- asSiteTable(data.frame(
         position = paste0("chr1:", seq_len(40)),
         reference = "A",
         A = rep(c(30L, 18L), 20),
@@ -93,7 +93,7 @@ test_that("writeVcf keeps alternative alleles and the score", {
     )
     dir <- tempfile("vcf")
     dir.create(dir)
-    vcf <- writeVcf(siteTable(calls), "sites", vcfDir = dir)
+    vcf <- writeVcf(asSiteTable(calls), "sites", vcfDir = dir)
     path <- file.path(dir, "sites.vcf")
     expect_s4_class(vcf, "CollapsedVCF")
     expect_true(file.exists(path))
@@ -114,9 +114,9 @@ test_that("writeVcf keeps alternative alleles and the score", {
     expect_equal(length(body), 3L)
     expect_match(body[[1L]], "^chr1\t100\t")
     expect_true(any(grepl("MMsum=5", body)))
-    bare <- writeVcf(siteTable(calls))
+    bare <- writeVcf(asSiteTable(calls))
     expect_s4_class(bare, "CollapsedVCF")
-    copied <- writeVcf(siteTable(calls), phred = FALSE)
+    copied <- writeVcf(asSiteTable(calls), phred = FALSE)
     expect_equal(VariantAnnotation::qual(copied), c(0.9, 0.7, 0.2))
     unlink(dir, recursive = TRUE)
 })
@@ -134,7 +134,7 @@ test_that("writeVcf can store a Phred quality", {
     )
     dir <- tempfile("phred")
     dir.create(dir)
-    vcf <- writeVcf(siteTable(calls), "phred", vcfDir = dir, phred = TRUE)
+    vcf <- writeVcf(asSiteTable(calls), "phred", vcfDir = dir, phred = TRUE)
     path <- file.path(dir, "phred.vcf")
     expect_equal(VariantAnnotation::qual(vcf), c(10, 100))
     body <- readLines(path)
@@ -142,12 +142,12 @@ test_that("writeVcf can store a Phred quality", {
     expect_match(body[[1L]], "\t10\t")
     expect_match(body[[2L]], "\t100\t")
     expect_error(
-        writeVcf(siteTable(calls), "bad", vcfDir = tempdir(), phred = "yes"),
+        writeVcf(asSiteTable(calls), "bad", vcfDir = tempdir(), phred = "yes"),
         "phred"
     )
     calls$ML_Prediction <- c(0.9, 1.2)
     expect_error(
-        writeVcf(siteTable(calls), "bad", vcfDir = tempdir(), phred = TRUE),
+        writeVcf(asSiteTable(calls), "bad", vcfDir = tempdir(), phred = TRUE),
         "between 0 and 1"
     )
     unlink(path)

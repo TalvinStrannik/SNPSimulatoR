@@ -274,7 +274,7 @@ utils::globalVariables(c(
 #' \code{probability = TRUE} stores the SNP probability in
 #' \code{ML_Prediction}. The probability is a number from 0 to 1.
 #'
-#' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param model An \code{SNPModel} from \code{trainCallers}
 #' @param probability If \code{TRUE}, \code{ML_Prediction} is the SNP
 #'     probability. If \code{FALSE}, \code{ML_Prediction} is the class label
@@ -297,7 +297,7 @@ utils::globalVariables(c(
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' sites <- siteTable(sites)
+#' sites <- asSiteTable(sites)
 #' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,
@@ -384,7 +384,7 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
 #'     ML_Prediction = c(0.9, 0.2),
 #'     stringsAsFactors = FALSE
 #' )
-#' writeVcf(siteTable(calls), "example", vcfDir = tempdir())
+#' writeVcf(asSiteTable(calls), "example", vcfDir = tempdir())
 #' @export
 writeVcf <- function(calls, file = NULL, vcfDir = NULL, workDir = NULL,
     score = "ML_Prediction", phred = TRUE) {

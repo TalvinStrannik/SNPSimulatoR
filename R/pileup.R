@@ -1,6 +1,6 @@
 #' Read a site table
 #'
-#' A data.frame or a file is accepted only by \code{siteTable}
+#' A data.frame or a file is accepted only by \code{asSiteTable}
 #'
 #' @param data A \code{RangedSummarizedExperiment} site table
 #' @return A data.frame with the pileup columns coerced to the expected types
@@ -20,9 +20,9 @@
     }
     if (!inherits(data, "SummarizedExperiment")) {
         stop(
-            "Pass a site table from siteTable, collectBasesPileup, ",
+            "Pass a site table from asSiteTable, collectBasesPileup, ",
             "simulateSites or callSites. ",
-            "A data.frame or a file goes through siteTable"
+            "A data.frame or a file goes through asSiteTable"
         )
     }
     .validatePileup(.tableFromSites(data))
@@ -143,11 +143,11 @@
 #' quantiles and the fraction of sites that carry at least one non-reference
 #' read. Pass \code{target} to also count labelled SNP positions.
 #' \code{n_snp} is \code{NA} when \code{target} is missing.
-#' Pass a site table from \code{siteTable}, \code{collectBasesPileup},
+#' Pass a site table from \code{asSiteTable}, \code{collectBasesPileup},
 #' \code{simulateSites} or \code{callSites}. Build that table from a BAM
 #' file with \code{collectBasesPileup}.
 #'
-#' @param data A site table from \code{siteTable}, \code{collectBasesPileup},
+#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup},
 #'     \code{simulateSites} or \code{callSites}
 #' @param target Optional SNP positions as a \code{GRanges}. \code{NULL}
 #'     skips the SNP count
@@ -165,7 +165,7 @@
 #'     T = c(0L, 2L, 8L),
 #'     stringsAsFactors = FALSE
 #' )
-#' summarisePileup(siteTable(sites))
+#' summarisePileup(asSiteTable(sites))
 #' @export
 summarisePileup <- function(data, target = NULL) {
     data <- .readPileup(data)
@@ -216,13 +216,13 @@ summarisePileup <- function(data, target = NULL) {
 #' allele, so those labels are removed. The site table itself is left
 #' unchanged. \code{metadata(kept)$n_dropped} is the number of removed labels.
 #'
-#' @param data A site table from \code{siteTable}, \code{collectBasesPileup},
+#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup},
 #'     \code{simulateSites} or \code{callSites}
 #' @param target SNP positions as a \code{GRanges}
 #' @return The \code{GRanges} of labels that still have an alternative read.
 #'     \code{metadata(kept)$n_dropped} is the number of removed labels
 #' @examples
-#' sites <- siteTable(data.frame(
+#' sites <- asSiteTable(data.frame(
 #'     position = c("chr1:10", "chr1:20"),
 #'     reference = c("A", "C"),
 #'     A = c(10L, 0L),

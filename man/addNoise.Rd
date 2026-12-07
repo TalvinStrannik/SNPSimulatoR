@@ -12,7 +12,7 @@ addNoise(
 )
 }
 \arguments{
-\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
+\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{sigma}{A numeric vector of length 1 or 4. It sets the non-negative
 noise level. Default is 0.1}
@@ -66,6 +66,6 @@ sites <- data.frame(
     T = c(0L, 0L),
     stringsAsFactors = FALSE
 )
-addNoise(siteTable(sites), sigma = 0)
-addNoise(siteTable(sites), sigma = 1, type = "poisson", seed = 1)
+addNoise(asSiteTable(sites), sigma = 0)
+addNoise(asSiteTable(sites), sigma = 1, type = "poisson", seed = 1)
 }

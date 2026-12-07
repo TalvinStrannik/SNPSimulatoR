@@ -17,7 +17,7 @@ trainCallers(
 )
 }
 \arguments{
-\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
+\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{target}{SNP positions as a \code{GRanges}}
 
@@ -74,7 +74,7 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-sites <- siteTable(sites)
+sites <- asSiteTable(sites)
 labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 trainCallers(sites, labels, models = "rpart", tune = FALSE, verbose = FALSE)
 }

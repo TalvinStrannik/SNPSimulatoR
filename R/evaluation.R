@@ -85,7 +85,7 @@ utils::globalVariables(c("fpr", "tpr", "model"))
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' sites <- siteTable(sites)
+#' sites <- asSiteTable(sites)
 #' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,
@@ -141,7 +141,7 @@ evaluateCallers <- function(trained, metrics = SUPPORTED_ACCURACY_METRICS) {
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' sites <- siteTable(sites)
+#' sites <- asSiteTable(sites)
 #' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,
@@ -219,7 +219,7 @@ plotRoc <- function(trained) {
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' sites <- siteTable(sites)
+#' sites <- asSiteTable(sites)
 #' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,

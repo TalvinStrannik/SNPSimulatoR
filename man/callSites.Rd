@@ -7,7 +7,7 @@
 callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 }
 \arguments{
-\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
+\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{model}{An \code{SNPModel} from \code{trainCallers}}
 
@@ -53,7 +53,7 @@ sites <- data.frame(
     T = 0L,
     stringsAsFactors = FALSE
 )
-sites <- siteTable(sites)
+sites <- asSiteTable(sites)
 labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 trained <- trainCallers(
     sites, labels,

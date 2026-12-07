@@ -63,5 +63,5 @@ calls <- data.frame(
     ML_Prediction = c(0.9, 0.2),
     stringsAsFactors = FALSE
 )
-writeVcf(siteTable(calls), "example", vcfDir = tempdir())
+writeVcf(asSiteTable(calls), "example", vcfDir = tempdir())
 }

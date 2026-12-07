@@ -7,7 +7,7 @@
 plotSnpDensity(data, target = NULL, maxBins = 2000L)
 }
 \arguments{
-\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
+\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{target}{Optional SNP positions as a \code{GRanges}}
 
@@ -40,7 +40,7 @@ sites <- data.frame(
     T = c(0L, 0L, 1L),
     stringsAsFactors = FALSE
 )
-sites <- siteTable(sites)
+sites <- asSiteTable(sites)
 labels <- GenomicRanges::GRanges(
     "chr1", IRanges::IRanges(5000L, width = 1L)
 )

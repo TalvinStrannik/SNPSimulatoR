@@ -1,4 +1,5 @@
 Changes in version 0.99.0 (2026-11-29)
++ siteTable is now asSiteTable
 + The manual fits the generators on the window together with
   chr22SnpSample. The three SNP labels inside the window are too few
   for that fit

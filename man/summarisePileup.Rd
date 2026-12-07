@@ -7,7 +7,7 @@
 summarisePileup(data, target = NULL)
 }
 \arguments{
-\item{data}{A site table from \code{siteTable}, \code{collectBasesPileup},
+\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup},
 \code{simulateSites} or \code{callSites}}
 
 \item{target}{Optional SNP positions as a \code{GRanges}. \code{NULL}
@@ -28,7 +28,7 @@ The summary reports, for each chromosome, the number of sites, depth
 quantiles and the fraction of sites that carry at least one non-reference
 read. Pass \code{target} to also count labelled SNP positions.
 \code{n_snp} is \code{NA} when \code{target} is missing.
-Pass a site table from \code{siteTable}, \code{collectBasesPileup},
+Pass a site table from \code{asSiteTable}, \code{collectBasesPileup},
 \code{simulateSites} or \code{callSites}. Build that table from a BAM
 file with \code{collectBasesPileup}.
 }
@@ -42,5 +42,5 @@ sites <- data.frame(
     T = c(0L, 2L, 8L),
     stringsAsFactors = FALSE
 )
-summarisePileup(siteTable(sites))
+summarisePileup(asSiteTable(sites))
 }

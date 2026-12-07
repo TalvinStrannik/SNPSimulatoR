@@ -8,17 +8,17 @@ test_that("feature extraction matches coverage and the alt fraction", {
         T = c(0L, 0L, 0L),
         stringsAsFactors = FALSE
     )
-    features <- extractFeatures(siteTable(sites))
+    features <- extractFeatures(asSiteTable(sites))
     expect_equal(features$total, c(9, 10, 0))
     expect_equal(features$x_sum_norm, c(1 / 9, 0.1, NA_real_))
-    expect_equal(extractFeatures(siteTable(sites), threads = 1L), features)
-    expect_error(extractFeatures(siteTable(sites), threads = 0), "threads")
-    expect_error(extractFeatures(sites), "siteTable")
+    expect_equal(extractFeatures(asSiteTable(sites), threads = 1L), features)
+    expect_error(extractFeatures(asSiteTable(sites), threads = 0), "threads")
+    expect_error(extractFeatures(sites), "asSiteTable")
     ranged <- GenomicRanges::GRanges(
         seqnames = c("chr1", "chr1", "chr1"),
         ranges = IRanges::IRanges(c(1L, 2L, 3L), width = 1L)
     )
-    expect_error(extractFeatures(ranged), "siteTable")
+    expect_error(extractFeatures(ranged), "asSiteTable")
 })
 
 test_that("a BAM path is refused", {
@@ -38,7 +38,7 @@ test_that("unsupported SNP labels are removed", {
         T = c(0L, 0L),
         stringsAsFactors = FALSE
     )
-    sites <- siteTable(sites)
+    sites <- asSiteTable(sites)
     labels <- GenomicRanges::GRanges(
         c("chr1", "chr1"),
         IRanges::IRanges(c(10L, 20L), width = 1L)
@@ -61,7 +61,7 @@ test_that("the summary reports depth and labelled SNPs", {
         T = c(0L, 0L, 0L),
         stringsAsFactors = FALSE
     )
-    sites <- siteTable(sites)
+    sites <- asSiteTable(sites)
     labels <- GenomicRanges::GRanges(
         "chr1", IRanges::IRanges(20L, width = 1L)
     )
@@ -87,7 +87,7 @@ test_that("empty density bins stay open", {
         T = c(0L, 0L),
         stringsAsFactors = FALSE
     )
-    plot <- plotSnpDensity(siteTable(sites), maxBins = 5)
+    plot <- plotSnpDensity(asSiteTable(sites), maxBins = 5)
     built <- ggplot2::ggplot_build(plot)
     rects <- Filter(
         function(layer) inherits(layer$geom, "GeomRect"),

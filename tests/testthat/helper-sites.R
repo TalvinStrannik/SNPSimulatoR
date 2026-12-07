@@ -1,5 +1,5 @@
 toy_sites <- function(n_snp = 20L, n_non = 40L) {
-    siteTable(data.frame(
+    asSiteTable(data.frame(
         position = paste0("chr1:", seq_len(n_snp + n_non)),
         reference = "A",
         A = c(rep(20L, n_snp), rep(40L, n_non)),
@@ -12,7 +12,7 @@ toy_sites <- function(n_snp = 20L, n_non = 40L) {
 
 toy_labels <- function(sites, n_snp) {
     if (!inherits(sites, "SummarizedExperiment")) {
-        sites <- siteTable(sites)
+        sites <- asSiteTable(sites)
     }
     SummarizedExperiment::rowRanges(sites)[seq_len(n_snp)]
 }

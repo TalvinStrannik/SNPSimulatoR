@@ -22,7 +22,7 @@
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' sites <- siteTable(sites)
+#' sites <- asSiteTable(sites)
 #' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,
@@ -60,7 +60,7 @@ saveModel <- function(model, file) {
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' sites <- siteTable(sites)
+#' sites <- asSiteTable(sites)
 #' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,
@@ -108,7 +108,7 @@ loadModel <- function(file) {
 #'     T = 0L,
 #'     stringsAsFactors = FALSE
 #' )
-#' sites <- siteTable(sites)
+#' sites <- asSiteTable(sites)
 #' labels <- SummarizedExperiment::rowRanges(sites)[1:20]
 #' trained <- trainCallers(
 #'     sites, labels,

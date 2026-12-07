@@ -97,7 +97,7 @@ test_that("the largest alternate count follows the observed substitution", {
         "chr1", IRanges::IRanges(seq_len(n * 2), width = 1L)
     )
     fit <- fitSimulation(
-        siteTable(sites), labels,
+        asSiteTable(sites), labels,
         method = "empirical", minPositive = 5, verbose = FALSE
     )
     drawn <- simulateSites(fit, nSnp = 400, nNonSnp = 0, seed = 5)
@@ -172,7 +172,7 @@ test_that("empirical sampling stays on the stored values", {
 
 test_that("bootstrap keeps the requested class sizes", {
     sites <- toy_sites(12, 20)
-    sites <- siteTable(sites)
+    sites <- asSiteTable(sites)
     labels <- toy_labels(sites, 12)
     fit <- fitSimulation(sites, labels, method = "bootstrap", verbose = FALSE)
     drawn <- simulateSites(fit, nSnp = 7, nNonSnp = 9, seed = 3)
@@ -194,7 +194,7 @@ test_that("an empty channel is a point mass", {
         T = 0L,
         stringsAsFactors = FALSE
     )
-    sites <- siteTable(sites)
+    sites <- asSiteTable(sites)
     labels <- toy_labels(sites, 15)
     fit <- fitSimulation(
         sites, labels,
@@ -223,7 +223,7 @@ test_that("the default parametric law is gamma", {
     )
     sites$A <- pmax(1L, as.integer(round(sites$A)))
     sites$C <- pmax(1L, as.integer(round(sites$C)))
-    sites <- siteTable(sites)
+    sites <- asSiteTable(sites)
     labels <- toy_labels(sites, 30)
     fit <- fitSimulation(sites, labels, minPositive = 10, verbose = FALSE)
     expect_equal(fit$laws, "gamma")
@@ -258,7 +258,7 @@ test_that("a coverage floor is fitted as a left-truncated law", {
         T = 0L,
         stringsAsFactors = FALSE
     )
-    sites <- siteTable(sites)
+    sites <- asSiteTable(sites)
     labels <- toy_labels(sites, 40)
     fit <- fitSimulation(sites, labels, minPositive = 10, verbose = FALSE)
     expect_equal(fit$non_snp$margins$x1$family, "gamma")
@@ -334,7 +334,7 @@ test_that("a channel histogram can be drawn from a fit", {
         T = 0L,
         stringsAsFactors = FALSE
     )
-    sites <- siteTable(sites)
+    sites <- asSiteTable(sites)
     labels <- toy_labels(sites, 15)
     fit <- fitSimulation(
         sites, labels,
@@ -356,7 +356,7 @@ test_that("channel panels drop a deep tail and a minority zero bar", {
         T = 0L,
         stringsAsFactors = FALSE
     )
-    sites <- siteTable(sites)
+    sites <- asSiteTable(sites)
     labels <- toy_labels(sites, n - 1L)
     fit <- fitSimulation(sites, labels, minPositive = 20, verbose = FALSE)
     body <- plotChannelFit(sites, labels, fit, n = 200, seed = 2)
@@ -428,7 +428,7 @@ test_that("compareLaws marks the same winner fitSimulation stores", {
         T = 0L,
         stringsAsFactors = FALSE
     )
-    sites <- siteTable(sites)
+    sites <- asSiteTable(sites)
     labels <- toy_labels(sites, nSnp)
     laws <- c("gamma", "poisson", "nbinom")
     fit <- fitSimulation(

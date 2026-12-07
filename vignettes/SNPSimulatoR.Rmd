@@ -166,7 +166,7 @@ collectBasesPileup(
 ```
 
 The following functions take that site table. A `data.frame` or a count file
-is read only by `siteTable()`. A `GRanges` is used for the regions passed to
+is read only by `asSiteTable()`. A `GRanges` is used for the regions passed to
 `collectBasesPileup()` and for SNP positions, not as another copy of the
 count table. Passing a BAM path to the later functions is an error: the
 count table has to be built first.

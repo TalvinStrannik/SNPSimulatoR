@@ -1,20 +1,19 @@
-# Rebuild the chromosome 22 example from the public GIAB files
-#
-# The BAM is the 10x Genomics NA12878 phased alignment on GRCh37:
-# https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/NA12878_phased_possorted_bam.bam
-# SNP labels are the HG001 GRCh37 v4.2.1 benchmark
-# With no arguments the script downloads the BAM, its index, the benchmark
-# and chr22 of hg19 into the cache
-# Pass a local BAM path to reuse a copy that is already on disk
-# The script still checks that the FTP file answers
-#
-# Run from the package root:
-#   Rscript inst/scripts/make-chr22-example.R
-#   Rscript inst/scripts/make-chr22-example.R D:/path/to/NA12878_phased_possorted_bam.bam
-#
-# Cache is SNPSIM_CACHE, or SNPSimulatoR-cache in the working directory
-# A local BAM uses SNPSimulatoR-cache next to that file when SNPSIM_CACHE
-# is unset
+#' @title Rebuild the chromosome 22 example
+#' @description Download the public 10x Genomics NA12878 phased BAM, the
+#'   HG001 GRCh37 v4.2.1 benchmark and chromosome 22 of hg19 with
+#'   BiocFileCache, count the vignette window and fit the bundled callers.
+#'   Pass a local BAM path to reuse a copy that is already on disk.
+#'
+#' Run from the package root:
+#'   Rscript inst/scripts/make-chr22-example.R
+#'   Rscript inst/scripts/make-chr22-example.R D:/path/to/NA12878_phased_possorted_bam.bam
+#'
+#' The cache is SNPSIM_CACHE, or SNPSimulatoR-cache in the working directory
+#' A local BAM uses SNPSimulatoR-cache next to that file when SNPSIM_CACHE
+#' is unset
+#'
+#' The BAM is the 10x Genomics NA12878 phased alignment on GRCh37:
+#' https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/NA12878_phased_possorted_bam.bam
 
 bamUrl <- paste0(
     "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/",
@@ -45,37 +44,27 @@ baseq <- 20
 mapq <- 20
 seed <- 1L
 
-remote_starts <- function(url) {
-    tmp <- tempfile("remote-start")
-    on.exit(unlink(tmp), add = TRUE)
-    status <- system2(
-        "curl",
-        c(
-            "--fail", "--silent", "--show-error",
-            "--range", "0-15", "--output", tmp, url
-        )
-    )
-    if (status != 0L || !file.exists(tmp) || file.info(tmp)$size < 4L) {
-        stop("The remote file did not start: ", url)
-    }
-    message("Remote file answered: ", url)
-    invisible(TRUE)
+# Return the cached copy of a public file, downloading it when needed
+cached_file <- function(bfc, url) {
+    path <- BiocFileCache::bfcrpath(bfc, url)
+    message("Cached ", url)
+    path
 }
 
-fetch <- function(url, dest) {
-    if (file.exists(dest) && file.info(dest)$size > 0L) {
-        message("Using the cached file: ", dest)
+# Put an index beside the file a reader expects
+place_beside <- function(source, dest) {
+    if (file.exists(dest)) {
         return(invisible(dest))
     }
-    dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
-    remote_starts(url)
-    message("Downloading ", url)
-    status <- system2(
-        "curl",
-        c("--fail", "--location", "--silent", "--show-error", "--output", dest, url)
-    )
-    if (status != 0L || !file.exists(dest) || file.info(dest)$size < 1L) {
-        stop("Download failed: ", url)
+    linked <- suppressWarnings(file.link(source, dest))
+    if (!isTRUE(linked)) {
+        linked <- suppressWarnings(file.symlink(source, dest))
+    }
+    if (!isTRUE(linked) || !file.exists(dest)) {
+        copied <- file.copy(source, dest)
+        if (!isTRUE(copied)) {
+            stop("Could not place ", dest)
+        }
     }
     invisible(dest)
 }
@@ -94,40 +83,10 @@ alt_of <- function(sites) {
     totals_of(sites) - refCount
 }
 
-count_loci <- function(bam, ranges, genome) {
-    pile <- Rsamtools::pileup(
-        bam,
-        scanBamParam = Rsamtools::ScanBamParam(which = ranges),
-        pileupParam = Rsamtools::PileupParam(
-            max_depth = 1e6,
-            min_base_quality = baseq,
-            min_mapq = mapq,
-            distinguish_strands = FALSE,
-            include_deletions = FALSE,
-            include_insertions = FALSE
-        )
-    )
-    table <- SNPSimulatoR:::.summarizePileupCounts(pile)
-    table <- SNPSimulatoR:::.assignReferenceNucleotides(table, genome)
-    keepRef <- toupper(table$reference) %in% c("A", "C", "G", "T")
-    if (!any(keepRef)) {
-        stop("None of the requested sites have an A, C, G or T reference base")
-    }
-    sites <- SNPSimulatoR:::.asSites(
-        as.data.frame(table[keepRef, , drop = FALSE]),
-        sample = "NA12878"
-    )
-    order <- order(GenomicRanges::start(SummarizedExperiment::rowRanges(sites)))
-    sites[order]
-}
-
-count_region <- function(bam, genome, start, end) {
-    region <- GenomicRanges::GRanges(
-        "chr22", IRanges::IRanges(start, end)
-    )
+count_ranges <- function(bam, ranges, genome) {
     counted <- collectBasesPileup(
         bamFile = bam,
-        gr = region,
+        gr = ranges,
         canChr = TRUE,
         baseq = baseq,
         mapq = mapq,
@@ -135,6 +94,7 @@ count_region <- function(bam, genome, start, end) {
         genome = genome,
         threads = 1L
     )
+    colnames(counted) <- "NA12878"
     order <- order(GenomicRanges::start(SummarizedExperiment::rowRanges(counted)))
     counted[order]
 }
@@ -151,12 +111,9 @@ localBam <- if (length(args) >= 1L && nzchar(args[[1L]])) args[[1L]] else ""
 cache <- Sys.getenv("SNPSIM_CACHE", unset = "")
 if (nzchar(localBam)) {
     bam <- normalizePath(localBam, winslash = "/", mustWork = TRUE)
-    bai <- paste0(bam, ".bai")
-    if (!file.exists(bai)) {
-        stop("The BAM index is not beside the BAM: ", bai)
+    if (!file.exists(paste0(bam, ".bai"))) {
+        stop("The BAM index is not beside the BAM: ", paste0(bam, ".bai"))
     }
-    remote_starts(bamUrl)
-    remote_starts(baiUrl)
     message(
         "Using a local copy of ", bamUrl,
         " (", round(file.info(bam)$size / 1e9, 1), " GB)"
@@ -164,32 +121,22 @@ if (nzchar(localBam)) {
     if (!nzchar(cache)) {
         cache <- file.path(dirname(bam), "SNPSimulatoR-cache")
     }
-} else {
-    if (!nzchar(cache)) {
-        cache <- "SNPSimulatoR-cache"
-    }
-    dir.create(cache, recursive = TRUE, showWarnings = FALSE)
-    bam <- fetch(
-        bamUrl,
-        file.path(cache, "NA12878_phased_possorted_bam.bam")
-    )
-    fetch(baiUrl, paste0(bam, ".bai"))
+} else if (!nzchar(cache)) {
+    cache <- "SNPSimulatoR-cache"
+}
+bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
+if (!nzchar(localBam)) {
+    bam <- cached_file(bfc, bamUrl)
+    place_beside(cached_file(bfc, baiUrl), paste0(bam, ".bai"))
     message(
         "BAM from the FTP server: ", bamUrl,
         " (", round(file.info(bam)$size / 1e9, 1), " GB)"
     )
 }
-dir.create(cache, recursive = TRUE, showWarnings = FALSE)
-vcfPath <- fetch(
-    vcfUrl,
-    file.path(cache, "HG001_GRCh37_1_22_v4.2.1_benchmark.vcf.gz")
-)
-fetch(paste0(vcfUrl, ".tbi"), paste0(vcfPath, ".tbi"))
-bedPath <- fetch(
-    bedUrl,
-    file.path(cache, "HG001_GRCh37_1_22_v4.2.1_benchmark.bed")
-)
-fastaPath <- fetch(fastaUrl, file.path(cache, "chr22.fa.gz"))
+vcfPath <- cached_file(bfc, vcfUrl)
+place_beside(cached_file(bfc, paste0(vcfUrl, ".tbi")), paste0(vcfPath, ".tbi"))
+bedPath <- cached_file(bfc, bedUrl)
+fastaPath <- cached_file(bfc, fastaUrl)
 
 reference <- Biostrings::readDNAStringSet(fastaPath)
 names(reference) <- sub(" .*", "", names(reference))
@@ -200,7 +147,10 @@ if (!"chr22" %in% names(reference)) {
 message("Counting a window that starts at chr22:", windowStart)
 end <- windowStart + 200000L
 repeat {
-    counted <- count_region(bam, reference, windowStart, end)
+    region <- GenomicRanges::GRanges(
+        "chr22", IRanges::IRanges(windowStart, end)
+    )
+    counted <- count_ranges(bam, region, reference)
     deep <- totals_of(counted) >= 10L
     message(
         "Region chr22:", windowStart, "-", end,
@@ -275,9 +225,7 @@ candidateN <- min(length(outside), extraTarget * 2L)
 candidates <- outside[sample.int(length(outside), candidateN)]
 candidates <- candidates[order(GenomicRanges::start(candidates))]
 message("Counting ", length(candidates), " candidate SNP sites outside the window")
-# One pileup over the scattered sites. A separate range per site is slow
-# on this BAM
-extra <- count_loci(bam, candidates, reference)
+extra <- count_ranges(bam, candidates, reference)
 extra <- extra[alt_of(extra) > 0L]
 extra <- extra[order(GenomicRanges::start(SummarizedExperiment::rowRanges(extra)))]
 if (nrow(extra) < extraTarget) {
@@ -317,7 +265,7 @@ if (length(negPos) < nrow(positive)) {
     stop("Only ", length(negPos), " high-confidence non-SNP positions were drawn")
 }
 message("Counting ", length(negPos), " candidate non-SNP sites")
-negative <- count_loci(
+negative <- count_ranges(
     bam,
     GenomicRanges::GRanges("chr22", IRanges::IRanges(negPos, width = 1L)),
     reference

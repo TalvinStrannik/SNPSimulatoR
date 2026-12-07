@@ -1,4 +1,6 @@
 Changes in version 0.99.0 (2026-11-29)
++ The example script stores public files in BiocFileCache and counts
+  sites with collectBasesPileup
 + siteTable is now asSiteTable
 + The manual fits the generators on the window together with
   chr22SnpSample. The three SNP labels inside the window are too few

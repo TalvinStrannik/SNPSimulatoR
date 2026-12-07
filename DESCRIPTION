@@ -60,6 +60,7 @@ LinkingTo:
     Rcpp,
     RcppParallel
 Suggests:
+    BiocFileCache,
     BiocStyle,
     BSgenome.Hsapiens.UCSC.hg19,
     knitr,

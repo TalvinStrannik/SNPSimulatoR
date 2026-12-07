@@ -77,6 +77,26 @@ test_that("the density plot is a ggplot", {
     expect_s3_class(plot, "gg")
 })
 
+test_that("empty density bins stay open", {
+    sites <- data.frame(
+        position = c("chr1:1", "chr1:10001"),
+        reference = c("A", "A"),
+        A = c(20L, 30L),
+        C = c(0L, 0L),
+        G = c(0L, 0L),
+        T = c(0L, 0L),
+        stringsAsFactors = FALSE
+    )
+    plot <- plotSnpDensity(siteTable(sites), maxBins = 5)
+    built <- ggplot2::ggplot_build(plot)
+    rects <- Filter(
+        function(layer) inherits(layer$geom, "GeomRect"),
+        plot$layers
+    )
+    expect_length(rects, 1L)
+    expect_true(anyNA(built$data[[2L]]$y))
+})
+
 test_that("the chromosome 22 window has labelled and unsupported SNPs", {
     data(chr22Pileup, package = "SNPSimulatoR")
     data(chr22Snps, package = "SNPSimulatoR")

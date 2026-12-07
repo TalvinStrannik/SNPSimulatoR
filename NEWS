@@ -1,4 +1,6 @@
 Changes in version 0.99.0 (2026-11-29)
++ plotSnpDensity draws a grey band where a bin has no sites, so a
+  coverage filter is not drawn as a line across that gap
 + The default reference is BSgenome.Hsapiens.UCSC.hg19
 + Poisson and negative binomial counts use the left inverse of the
   distribution function, so a plotted law no longer skips integers

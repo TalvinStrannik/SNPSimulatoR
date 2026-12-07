@@ -1,7 +1,7 @@
 utils::globalVariables(c(
     ".", ":=", "pos", "width", "bin", "depth", "snp", "chrom",
     "value", "source", "channel", "type", "note",
-    "k", "fraction", "probability", "law"
+    "k", "fraction", "probability", "law", "start", "end", "step"
 ))
 
 #' Choose a bin width that stays under a site budget
@@ -27,7 +27,11 @@ utils::globalVariables(c(
 #' Whole-chromosome tracks use fixed-width bins rather than one point per
 #' site, so a long contig stays readable. SNP density is the number of
 #' labelled SNP positions per kilobase. Without \code{target} that track is
-#' zero. \code{maxBins} is the maximum number of bins on one chromosome.
+#' zero on bins that contain sites. A bin with no sites is drawn as a grey
+#' band, and the line stops there. A coverage filter removes stretches of
+#' the chromosome from the table, and those stretches are the grey bands
+#' rather than a slope between the neighbouring bins. \code{maxBins} is the
+#' maximum number of bins on one chromosome.
 #'
 #' @param data A site table from \code{siteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target Optional SNP positions as a \code{GRanges}
@@ -69,11 +73,19 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
         snp = as.integer(isSnp)
     )
     dt[, width := .binWidth(pos, maxBins), by = chrom]
-    dt[, bin := floor(pos / width) * width]
-    summary <- dt[, .(
+    dt[, bin := floor(as.numeric(pos) / as.numeric(width)) * as.numeric(width)]
+    occupied <- dt[, .(
         depth = mean(depth),
-        snp_per_kb = sum(snp) / (width[1L] / 1000)
+        snp_per_kb = sum(snp) / (as.numeric(width[1L]) / 1000)
     ), by = .(chrom, bin)]
+    grid <- dt[, {
+        step <- as.numeric(width[1L])
+        first <- floor(min(pos) / step) * step
+        last <- floor(max(pos) / step) * step
+        .(bin = seq(first, last, by = step), step = step)
+    }, by = chrom]
+    summary <- merge(grid, occupied, by = c("chrom", "bin"), all.x = TRUE)
+    summary <- summary[order(summary$chrom, summary$bin), ]
     long <- rbind(
         data.frame(
             chrom = summary$chrom,
@@ -91,11 +103,73 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
         )
     )
     long$panel <- factor(long$panel, levels = c("Mean depth", "SNP per kb"))
-    ggplot2::ggplot(long, ggplot2::aes(x = bin, y = value)) +
+    gaps <- .densityGaps(summary)
+    plot <- ggplot2::ggplot(long, ggplot2::aes(x = bin, y = value))
+    if (nrow(gaps) > 0L) {
+        plot <- plot + ggplot2::geom_rect(
+            data = gaps,
+            ggplot2::aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE,
+            fill = "grey85",
+            colour = NA
+        )
+    }
+    plot +
         ggplot2::geom_line() +
         ggplot2::facet_grid(panel ~ chrom, scales = "free_y") +
         ggplot2::theme_bw() +
-        ggplot2::labs(x = "Genomic position", y = NULL)
+        ggplot2::labs(
+            x = "Genomic position",
+            y = NULL,
+            caption = if (nrow(gaps) > 0L) {
+                "Grey bands have no sites in the table"
+            } else {
+                NULL
+            }
+        )
+}
+
+#' Grey bands for bins the site table does not contain
+#'
+#' @param summary One row per bin, with missing depth where the bin is empty
+#' @return A data.frame of gap intervals for both panels
+#' @keywords internal
+#' @noRd
+.densityGaps <- function(summary) {
+    pieces <- lapply(split(summary, summary$chrom), function(part) {
+        part <- part[order(part$bin), ]
+        missing <- is.na(part$depth)
+        if (!any(missing)) {
+            return(NULL)
+        }
+        run <- rle(missing)
+        endIndex <- cumsum(run$lengths)
+        startIndex <- endIndex - run$lengths + 1L
+        keep <- which(run$values)
+        data.frame(
+            chrom = part$chrom[startIndex[keep]],
+            start = part$bin[startIndex[keep]],
+            end = part$bin[endIndex[keep]] + part$step[endIndex[keep]],
+            stringsAsFactors = FALSE
+        )
+    })
+    gaps <- do.call(rbind, pieces)
+    if (is.null(gaps) || nrow(gaps) == 0L) {
+        return(data.frame(
+            chrom = character(),
+            start = numeric(),
+            end = numeric(),
+            panel = factor(character(), levels = c("Mean depth", "SNP per kb")),
+            stringsAsFactors = FALSE
+        ))
+    }
+    rownames(gaps) <- NULL
+    both <- rbind(gaps, gaps)
+    both$panel <- factor(
+        rep(c("Mean depth", "SNP per kb"), each = nrow(gaps)),
+        levels = c("Mean depth", "SNP per kb")
+    )
+    both
 }
 
 #' Keep the body of a channel histogram inside the panel

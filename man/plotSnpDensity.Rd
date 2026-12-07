@@ -24,7 +24,11 @@ Plot mean coverage and SNP density in genomic bins.
 Whole-chromosome tracks use fixed-width bins rather than one point per
 site, so a long contig stays readable. SNP density is the number of
 labelled SNP positions per kilobase. Without \code{target} that track is
-zero. \code{maxBins} is the maximum number of bins on one chromosome.
+zero on bins that contain sites. A bin with no sites is drawn as a grey
+band, and the line stops there. A coverage filter removes stretches of
+the chromosome from the table, and those stretches are the grey bands
+rather than a slope between the neighbouring bins. \code{maxBins} is the
+maximum number of bins on one chromosome.
 }
 \examples{
 sites <- data.frame(

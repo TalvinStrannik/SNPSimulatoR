@@ -26,7 +26,7 @@ a file}
 \item{workDir}{Working directory. \code{NULL} uses the current directory.
 A relative \code{vcfDir} is resolved inside it}
 
-\item{score}{Name of the column copied into \code{QUAL}. Default is
+\item{score}{Name of the column copied into \code{QUAL}. Default value is
 \code{ML_Prediction}. With \code{phred = TRUE}, \code{ML_Probability}
 is used instead when that column is present}
 

@@ -20,19 +20,19 @@ compareLaws(
 
 \item{target}{SNP positions as a \code{GRanges}}
 
-\item{laws}{Positive-count laws to compare. Default is \code{"all"}}
+\item{laws}{Positive-count laws to compare. Default value is \code{"all"}}
 
-\item{group}{\code{both}, \code{snp} or \code{non_snp}. Default is
+\item{group}{\code{both}, \code{snp} or \code{non_snp}. Default value is
 \code{both}}
 
 \item{minPositive}{Minimum number of positive counts required before a law
-is fitted. Default is 30}
+is fitted. Default value is 30}
 
 \item{lower}{Smallest total coverage kept in the sample. \code{NULL}
 detects a floor, and \code{0} turns truncation off}
 
 \item{threads}{Workers used while the four channels are extracted.
-Default is 1}
+Default value is 1}
 }
 \value{
 A data.frame of class \code{LawComparison}, one row per class,

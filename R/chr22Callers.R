@@ -49,7 +49,7 @@
 #' Pass the result to \code{callSites}.
 #'
 #' @param model One or more names from \code{SUPPORTED_ML_MODELS}.
-#'     \code{NULL} returns every caller. Default is \code{NULL}
+#'     \code{NULL} returns every caller. Default value is \code{NULL}
 #' @return One \code{SNPModel} when \code{model} has length 1, otherwise a
 #'     named list of callers
 #' @examples

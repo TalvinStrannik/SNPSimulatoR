@@ -36,7 +36,8 @@ utils::globalVariables(c(
 #' @param data A site table from \code{asSiteTable},
 #'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target Optional SNP positions as a \code{GRanges}
-#' @param maxBins Maximum number of bins on one chromosome. Default is 2000
+#' @param maxBins Maximum number of bins on one chromosome. Default value
+#'     is 2000
 #' @return A ggplot object with one column per chromosome and two rows,
 #'     mean depth and SNP density
 #' @examples
@@ -374,7 +375,7 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
 
 #' Compare observed channels with a sample from a fitted generator
 #'
-#' Plot observed nucleotide-channel histograms against a sample from a
+#' Compare observed nucleotide-channel histograms with a sample from a
 #' fitted generator.
 #'
 #' @details
@@ -399,7 +400,7 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
 #'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target SNP positions as a \code{GRanges}
 #' @param fit An \code{SNPSimFit} from \code{fitSimulation}
-#' @param group \code{snp} or \code{non_snp}. Default is \code{snp}
+#' @param group \code{snp} or \code{non_snp}. Default value is \code{snp}
 #' @param n Number of sites sampled from the fit. \code{NULL} uses the
 #'     number of observed sites in the selected class
 #' @param seed An optional seed for the random number generator. \code{NULL}
@@ -721,15 +722,16 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
 #' @param data A site table from \code{asSiteTable},
 #'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target SNP positions as a \code{GRanges}
-#' @param laws Positive-count laws to plot. Default is \code{"all"}. Names
+#' @param laws Positive-count laws to plot. Default value is \code{"all"}. Names
 #'     that are absent from \code{comparison} are skipped
-#' @param group \code{snp} or \code{non_snp}. Default is \code{non_snp}
-#' @param channels Channel names. Default is \code{x1}, \code{x2}, \code{x3}
+#' @param group \code{snp} or \code{non_snp}. Default value is \code{non_snp}
+#' @param channels Channel names. Default value is \code{x1}, \code{x2},
+#'     \code{x3}
 #'     and \code{x4}
 #' @param comparison A \code{LawComparison} table from \code{compareLaws}.
 #'     \code{NULL} fits \code{laws} itself
 #' @param minPositive Minimum number of positive counts used when
-#'     \code{comparison} is \code{NULL}. Default is 30
+#'     \code{comparison} is \code{NULL}. Default value is 30
 #' @param lower Coverage floor used when \code{comparison} is \code{NULL}.
 #'     \code{NULL} detects a floor
 #' @param xmax Upper limit of the read-count axis. \code{NULL} uses the 99th
@@ -796,7 +798,7 @@ plotLawFit <- function(data, target, laws = "all",
 
 #' Compare one base column under several noise models
 #'
-#' Plot one nucleotide column next to a noisy copy from each requested
+#' Compare one nucleotide column with a noisy copy from each requested
 #' model.
 #'
 #' @details
@@ -808,11 +810,11 @@ plotLawFit <- function(data, target, laws = "all",
 #' @param data A site table from \code{asSiteTable},
 #'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param sigma A numeric vector of length 1 or 4. It sets the non-negative
-#'     noise level. Default is 0.1
-#' @param types Noise models to plot. Default is every name in
+#'     noise level. Default value is 0.1
+#' @param types Noise models to plot. Default value is every name in
 #'     \code{SUPPORTED_NOISE}
-#' @param column Nucleotide column to plot. Default is \code{A}
-#' @param n Maximum number of sites drawn from the table. Default is 5000.
+#' @param column Nucleotide column to plot. Default value is \code{A}
+#' @param n Maximum number of sites drawn from the table. Default value is 5000.
 #'     \code{NULL} uses every site
 #' @param seed Optional seed, reused for every model so the comparison does
 #'     not depend on the order of the random stream

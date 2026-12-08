@@ -28,7 +28,7 @@ is \code{"gamma"}. \code{"all"} uses \code{SUPPORTED_SIM_LAWS}. Ignored
 by the empirical and bootstrap generators}
 
 \item{minPositive}{Minimum number of positive counts required before a
-continuous or empirical law is fitted. Default is 30}
+continuous or empirical law is fitted. Default value is 30}
 
 \item{lower}{Smallest total coverage kept in the sample. \code{NULL}
 detects a floor, and \code{0} turns truncation off}
@@ -36,7 +36,7 @@ detects a floor, and \code{0} turns truncation off}
 \item{verbose}{If \code{TRUE}, print the class sizes and chosen laws}
 
 \item{threads}{Workers used while the four channels are extracted.
-Default is 1. The bootstrap generator does not use them}
+Default value is 1. The bootstrap generator does not use them}
 }
 \value{
 An object of class \code{SNPSimFit}

@@ -21,15 +21,15 @@ simulateSites(
 
 \item{nNonSnp}{Number of non-SNP sites to sample}
 
-\item{seqname}{Chromosome name of the simulated sites. Default is
+\item{seqname}{Chromosome name of the simulated sites. Default value is
 \code{chr22}}
 
-\item{start}{First genomic coordinate. Default is 1}
+\item{start}{First genomic coordinate. Default value is 1}
 
 \item{seed}{An optional seed for the random number generator. \code{NULL}
 does not reset the generator}
 
-\item{threads}{Workers used by the copula sampler. Default is 1.
+\item{threads}{Workers used by the copula sampler. Default value is 1.
 The bootstrap generator does not use them. A fixed \code{seed}
 draws the same sites for every \code{threads} value}
 }

@@ -15,14 +15,14 @@ callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 \item{probability}{If \code{TRUE}, \code{ML_Prediction} is the SNP
 probability. If \code{FALSE}, \code{ML_Prediction} is the class label
 0 or 1. The probability is always stored in \code{ML_Probability}.
-Default is \code{FALSE}}
+Default value is \code{FALSE}}
 
 \item{threshold}{Decision threshold used when \code{probability} is
 \code{FALSE}. \code{NULL} uses the threshold stored in \code{model}.
 \code{trainCallers} stores 0.5}
 
 \item{threads}{Workers used while the two features are extracted.
-Default is 1}
+Default value is 1}
 }
 \value{
 A \code{RangedSummarizedExperiment}. \code{ML_Probability} holds
@@ -30,8 +30,8 @@ the SNP probability. \code{ML_Prediction} holds that probability or
 the class label
 }
 \description{
-Score each site that has reads and return the SNP probability or the
-class label.
+Compute the SNP probability and the class label for each site that has
+reads.
 }
 \details{
 The function returns a site table. The SNP probability is stored in the

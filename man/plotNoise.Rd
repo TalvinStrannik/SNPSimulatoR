@@ -18,14 +18,14 @@ plotNoise(
 \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{sigma}{A numeric vector of length 1 or 4. It sets the non-negative
-noise level. Default is 0.1}
+noise level. Default value is 0.1}
 
-\item{types}{Noise models to plot. Default is every name in
+\item{types}{Noise models to plot. Default value is every name in
 \code{SUPPORTED_NOISE}}
 
-\item{column}{Nucleotide column to plot. Default is \code{A}}
+\item{column}{Nucleotide column to plot. Default value is \code{A}}
 
-\item{n}{Maximum number of sites drawn from the table. Default is 5000.
+\item{n}{Maximum number of sites drawn from the table. Default value is 5000.
 \code{NULL} uses every site}
 
 \item{seed}{Optional seed, reused for every model so the comparison does
@@ -35,7 +35,7 @@ not depend on the order of the random stream}
 A ggplot object, one panel per model
 }
 \description{
-Plot one nucleotide column next to a noisy copy from each requested
+Compare one nucleotide column with a noisy copy from each requested
 model.
 }
 \details{

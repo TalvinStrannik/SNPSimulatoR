@@ -648,19 +648,19 @@
 #'     A relative path is resolved from \code{workDir}.
 #'     An absolute path is used as given
 #' @param canChr Drop contigs outside the canonical chromosome set when
-#'     \code{TRUE}. Default is \code{TRUE}
-#' @param depth Maximum overlapping alignments at one position. Default is
+#'     \code{TRUE}. Default value is \code{TRUE}
+#' @param depth Maximum overlapping alignments at one position. Default value is
 #'     \code{1e6}
-#' @param baseq Minimum base quality. Default is 20
-#' @param mapq Minimum mapping quality. Default is 20
+#' @param baseq Minimum base quality. Default value is 20
+#' @param mapq Minimum mapping quality. Default value is 20
 #' @param coverage Minimum sum of the A, C, G and T nucleotide counts.
 #'     \code{NULL} keeps every piled position
 #' @param genome BSgenome package name, a BSgenome object, or named reference
-#'     sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg19}
-#' @param tmpDir Directory for chunk files. Default is \code{tempdir}
+#'     sequences. Default value is \code{BSgenome.Hsapiens.UCSC.hg19}
+#' @param tmpDir Directory for chunk files. Default value is \code{tempdir}
 #' @param postfix Text used when writing \code{<bam>.<postfix>.csv} beside
 #'     the BAM file. \code{NULL}, the default, does not write that file
-#' @param threads Workers for the pileup. Default is 1, which stays in the
+#' @param threads Workers for the pileup. Default value is 1, which stays in the
 #'     current process. A larger value uses a PSOCK cluster and needs this
 #'     package to be installed
 #' @param workDir Directory used to resolve a relative BAM file name and a

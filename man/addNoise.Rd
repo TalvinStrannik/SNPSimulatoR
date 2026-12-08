@@ -16,10 +16,10 @@ addNoise(
 \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{sigma}{A numeric vector of length 1 or 4. It sets the non-negative
-noise level. Default is 0.1}
+noise level. Default value is 0.1}
 
 \item{type}{The noise model. One name from \code{SUPPORTED_NOISE}.
-Default is \code{lognormal}}
+Default value is \code{lognormal}}
 
 \item{seed}{An optional seed for the random number generator. \code{NULL}
 does not reset the generator}

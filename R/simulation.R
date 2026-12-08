@@ -1125,12 +1125,12 @@ print.SNPSimFit <- function(x, ...) {
 #'     is \code{"gamma"}. \code{"all"} uses \code{SUPPORTED_SIM_LAWS}. Ignored
 #'     by the empirical and bootstrap generators
 #' @param minPositive Minimum number of positive counts required before a
-#'     continuous or empirical law is fitted. Default is 30
+#'     continuous or empirical law is fitted. Default value is 30
 #' @param lower Smallest total coverage kept in the sample. \code{NULL}
 #'     detects a floor, and \code{0} turns truncation off
 #' @param verbose If \code{TRUE}, print the class sizes and chosen laws
 #' @param threads Workers used while the four channels are extracted.
-#'     Default is 1. The bootstrap generator does not use them
+#'     Default value is 1. The bootstrap generator does not use them
 #' @return An object of class \code{SNPSimFit}
 #' @examples
 #' set.seed(1)
@@ -1392,15 +1392,15 @@ fitSimulation <- function(data, target,
 #' @param data A site table from \code{asSiteTable},
 #'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target SNP positions as a \code{GRanges}
-#' @param laws Positive-count laws to compare. Default is \code{"all"}
-#' @param group \code{both}, \code{snp} or \code{non_snp}. Default is
+#' @param laws Positive-count laws to compare. Default value is \code{"all"}
+#' @param group \code{both}, \code{snp} or \code{non_snp}. Default value is
 #'     \code{both}
 #' @param minPositive Minimum number of positive counts required before a law
-#'     is fitted. Default is 30
+#'     is fitted. Default value is 30
 #' @param lower Smallest total coverage kept in the sample. \code{NULL}
 #'     detects a floor, and \code{0} turns truncation off
 #' @param threads Workers used while the four channels are extracted.
-#'     Default is 1
+#'     Default value is 1
 #' @return A data.frame of class \code{LawComparison}, one row per class,
 #'     channel and law. Columns are \code{class}, \code{channel}, \code{law},
 #'     \code{status}, \code{aic}, \code{delta}, \code{selected}, \code{p1},
@@ -1604,12 +1604,12 @@ compareLaws <- function(data, target, laws = "all",
 #' @param fit An \code{SNPSimFit} object from \code{fitSimulation}
 #' @param nSnp Number of SNP sites to sample
 #' @param nNonSnp Number of non-SNP sites to sample
-#' @param seqname Chromosome name of the simulated sites. Default is
+#' @param seqname Chromosome name of the simulated sites. Default value is
 #'     \code{chr22}
-#' @param start First genomic coordinate. Default is 1
+#' @param start First genomic coordinate. Default value is 1
 #' @param seed An optional seed for the random number generator. \code{NULL}
 #'     does not reset the generator
-#' @param threads Workers used by the copula sampler. Default is 1.
+#' @param threads Workers used by the copula sampler. Default value is 1.
 #'     The bootstrap generator does not use them. A fixed \code{seed}
 #'     draws the same sites for every \code{threads} value
 #' @return A list with \code{data}, a \code{RangedSummarizedExperiment}, and

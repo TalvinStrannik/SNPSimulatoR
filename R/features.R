@@ -39,7 +39,7 @@
 #'
 #' @param data A site table from \code{asSiteTable},
 #'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
-#' @param threads Workers for the count. Default is 1
+#' @param threads Workers for the count. Default value is 1
 #' @return A data.frame with columns \code{x_sum_norm} and \code{total}, in
 #'     that order, and one row per input site
 #' @examples

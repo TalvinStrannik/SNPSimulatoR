@@ -11,7 +11,7 @@ exportModels(trained, dir = ".")
 list of \code{SNPModel} objects}
 
 \item{dir}{Directory that receives the files. It is created when missing
-Default is the current directory}
+Default value is the current directory}
 }
 \value{
 The file paths of the RDS files that were written. The value is

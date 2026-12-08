@@ -94,7 +94,7 @@ loadModel <- function(file) {
 #' @param trained An \code{SNPTrainResult}, one \code{SNPModel}, or a named
 #'     list of \code{SNPModel} objects
 #' @param dir Directory that receives the files. It is created when missing
-#'     Default is the current directory
+#'     Default value is the current directory
 #' @return The file paths of the RDS files that were written. The value is
 #'     invisible, so assign it or pass it to \code{print} to see the paths
 #' @examples

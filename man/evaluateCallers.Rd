@@ -10,7 +10,7 @@ evaluateCallers(trained, metrics = SUPPORTED_ACCURACY_METRICS)
 \item{trained}{An \code{SNPTrainResult} from \code{trainCallers}}
 
 \item{metrics}{Character vector. Any of \code{Accuracy}, \code{Precision},
-\code{Recall}, \code{F1} and \code{MCC}. Default is all of them}
+\code{Recall}, \code{F1} and \code{MCC}. Default value is all of them}
 }
 \value{
 A data.frame with one row per model

@@ -22,19 +22,20 @@ plotLawFit(
 
 \item{target}{SNP positions as a \code{GRanges}}
 
-\item{laws}{Positive-count laws to plot. Default is \code{"all"}. Names
+\item{laws}{Positive-count laws to plot. Default value is \code{"all"}. Names
 that are absent from \code{comparison} are skipped}
 
-\item{group}{\code{snp} or \code{non_snp}. Default is \code{non_snp}}
+\item{group}{\code{snp} or \code{non_snp}. Default value is \code{non_snp}}
 
-\item{channels}{Channel names. Default is \code{x1}, \code{x2}, \code{x3}
+\item{channels}{Channel names. Default value is \code{x1}, \code{x2},
+\code{x3}
 and \code{x4}}
 
 \item{comparison}{A \code{LawComparison} table from \code{compareLaws}.
 \code{NULL} fits \code{laws} itself}
 
 \item{minPositive}{Minimum number of positive counts used when
-\code{comparison} is \code{NULL}. Default is 30}
+\code{comparison} is \code{NULL}. Default value is 30}
 
 \item{lower}{Coverage floor used when \code{comparison} is \code{NULL}.
 \code{NULL} detects a floor}

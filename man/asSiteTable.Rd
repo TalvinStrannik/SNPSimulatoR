@@ -10,7 +10,7 @@ asSiteTable(data, sample = "sample")
 \item{data}{A data.frame, a file path, or a site table}
 
 \item{sample}{Sample name used as the single column name. Ignored when
-\code{data} is already a one-sample site table. Default is
+\code{data} is already a one-sample site table. Default value is
 \code{sample}}
 }
 \value{
@@ -18,7 +18,7 @@ A \code{RangedSummarizedExperiment} with assays \code{A},
 \code{C}, \code{G} and \code{T}
 }
 \description{
-\code{asSiteTable} is the entry point for a data.frame or a count file.
+Build a site table from a data.frame or a count file.
 Every other function expects the \code{RangedSummarizedExperiment}
 this constructor returns.
 }

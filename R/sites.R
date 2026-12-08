@@ -127,7 +127,7 @@
 
 #' Build a site table from a table or a file
 #'
-#' \code{asSiteTable} is the entry point for a data.frame or a count file.
+#' Build a site table from a data.frame or a count file.
 #' Every other function expects the \code{RangedSummarizedExperiment}
 #' this constructor returns.
 #'
@@ -142,7 +142,7 @@
 #'
 #' @param data A data.frame, a file path, or a site table
 #' @param sample Sample name used as the single column name. Ignored when
-#'     \code{data} is already a one-sample site table. Default is
+#'     \code{data} is already a one-sample site table. Default value is
 #'     \code{sample}
 #' @return A \code{RangedSummarizedExperiment} with assays \code{A},
 #'     \code{C}, \code{G} and \code{T}

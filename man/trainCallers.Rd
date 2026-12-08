@@ -22,26 +22,26 @@ trainCallers(
 
 \item{target}{SNP positions as a \code{GRanges}}
 
-\item{models}{Character vector of model names. Default is every supported
-model}
+\item{models}{Character vector of model names. Default value is every
+supported model}
 
 \item{tune}{If \code{TRUE}, select parameters on the grid. If \code{FALSE},
 use one fixed parameter set}
 
 \item{testFraction}{Fraction of each class held out for the final metrics
-Default is 0.2}
+Default value is 0.2}
 
 \item{folds}{Number of cross-validation folds used while tuning
-Default is 5. It is reduced when a class is smaller than that}
+Default value is 5. It is reduced when a class is smaller than that}
 
 \item{seed}{Seed for the split and the parameter search. \code{NULL} does
-not reset the random number generator. Default is 1}
+not reset the random number generator. Default value is 1}
 
 \item{verbose}{If \code{TRUE}, print the model being trained and the
 cross-validated Matthews correlation}
 
 \item{threads}{Workers for feature extraction and for \code{xgboost}.
-The other callers stay on one thread. Default is 1}
+The other callers stay on one thread. Default value is 1}
 }
 \value{
 An object of class \code{SNPTrainResult}. \code{models} is a named

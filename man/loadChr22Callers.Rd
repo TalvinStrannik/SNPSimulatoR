@@ -8,7 +8,7 @@ loadChr22Callers(model = NULL)
 }
 \arguments{
 \item{model}{One or more names from \code{SUPPORTED_ML_MODELS}.
-\code{NULL} returns every caller. Default is \code{NULL}}
+\code{NULL} returns every caller. Default value is \code{NULL}}
 }
 \value{
 One \code{SNPModel} when \code{model} has length 1, otherwise a

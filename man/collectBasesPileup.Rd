@@ -40,27 +40,27 @@ A relative path is resolved from \code{workDir}.
 An absolute path is used as given}
 
 \item{canChr}{Drop contigs outside the canonical chromosome set when
-\code{TRUE}. Default is \code{TRUE}}
+\code{TRUE}. Default value is \code{TRUE}}
 
-\item{depth}{Maximum overlapping alignments at one position. Default is
+\item{depth}{Maximum overlapping alignments at one position. Default value is
 \code{1e6}}
 
-\item{baseq}{Minimum base quality. Default is 20}
+\item{baseq}{Minimum base quality. Default value is 20}
 
-\item{mapq}{Minimum mapping quality. Default is 20}
+\item{mapq}{Minimum mapping quality. Default value is 20}
 
 \item{coverage}{Minimum sum of the A, C, G and T nucleotide counts.
 \code{NULL} keeps every piled position}
 
 \item{genome}{BSgenome package name, a BSgenome object, or named reference
-sequences. Default is \code{BSgenome.Hsapiens.UCSC.hg19}}
+sequences. Default value is \code{BSgenome.Hsapiens.UCSC.hg19}}
 
-\item{tmpDir}{Directory for chunk files. Default is \code{tempdir}}
+\item{tmpDir}{Directory for chunk files. Default value is \code{tempdir}}
 
 \item{postfix}{Text used when writing \code{<bam>.<postfix>.csv} beside
 the BAM file. \code{NULL}, the default, does not write that file}
 
-\item{threads}{Workers for the pileup. Default is 1, which stays in the
+\item{threads}{Workers for the pileup. Default value is 1, which stays in the
 current process. A larger value uses a PSOCK cluster and needs this
 package to be installed}
 

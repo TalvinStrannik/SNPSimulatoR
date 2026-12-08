@@ -72,7 +72,7 @@ utils::globalVariables(c("fpr", "tpr", "model"))
 #'
 #' @param trained An \code{SNPTrainResult} from \code{trainCallers}
 #' @param metrics Character vector. Any of \code{Accuracy}, \code{Precision},
-#'     \code{Recall}, \code{F1} and \code{MCC}. Default is all of them
+#'     \code{Recall}, \code{F1} and \code{MCC}. Default value is all of them
 #' @return A data.frame with one row per model
 #' @examples
 #' set.seed(1)

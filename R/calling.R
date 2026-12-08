@@ -282,8 +282,8 @@ utils::globalVariables(c(
 
 #' Compute a classifier score for each site
 #'
-#' Score each site that has reads and return the SNP probability or the
-#' class label.
+#' Compute the SNP probability and the class label for each site that has
+#' reads.
 #'
 #' @details
 #' The function returns a site table. The SNP probability is stored in the
@@ -303,12 +303,12 @@ utils::globalVariables(c(
 #' @param probability If \code{TRUE}, \code{ML_Prediction} is the SNP
 #'     probability. If \code{FALSE}, \code{ML_Prediction} is the class label
 #'     0 or 1. The probability is always stored in \code{ML_Probability}.
-#'     Default is \code{FALSE}
+#'     Default value is \code{FALSE}
 #' @param threshold Decision threshold used when \code{probability} is
 #'     \code{FALSE}. \code{NULL} uses the threshold stored in \code{model}.
 #'     \code{trainCallers} stores 0.5
 #' @param threads Workers used while the two features are extracted.
-#'     Default is 1
+#'     Default value is 1
 #' @return A \code{RangedSummarizedExperiment}. \code{ML_Probability} holds
 #'     the SNP probability. \code{ML_Prediction} holds that probability or
 #'     the class label
@@ -402,7 +402,7 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
 #'     \code{workDir}
 #' @param workDir Working directory. \code{NULL} uses the current directory.
 #'     A relative \code{vcfDir} is resolved inside it
-#' @param score Name of the column copied into \code{QUAL}. Default is
+#' @param score Name of the column copied into \code{QUAL}. Default value is
 #'     \code{ML_Prediction}. With \code{phred = TRUE}, \code{ML_Probability}
 #'     is used instead when that column is present
 #' @param phred If \code{TRUE}, the default, convert the score to a Phred

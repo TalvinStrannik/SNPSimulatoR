@@ -12,7 +12,8 @@ plotSnpDensity(data, target = NULL, maxBins = 2000L)
 
 \item{target}{Optional SNP positions as a \code{GRanges}}
 
-\item{maxBins}{Maximum number of bins on one chromosome. Default is 2000}
+\item{maxBins}{Maximum number of bins on one chromosome. Default value
+is 2000}
 }
 \value{
 A ggplot object with one column per chromosome and two rows,

@@ -22,7 +22,7 @@ plotChannelFit(
 
 \item{fit}{An \code{SNPSimFit} from \code{fitSimulation}}
 
-\item{group}{\code{snp} or \code{non_snp}. Default is \code{snp}}
+\item{group}{\code{snp} or \code{non_snp}. Default value is \code{snp}}
 
 \item{n}{Number of sites sampled from the fit. \code{NULL} uses the
 number of observed sites in the selected class}
@@ -39,7 +39,7 @@ A ggplot object, one panel per channel. The vertical axis is the
 fraction of sites in that series
 }
 \description{
-Plot observed nucleotide-channel histograms against a sample from a
+Compare observed nucleotide-channel histograms with a sample from a
 fitted generator.
 }
 \details{

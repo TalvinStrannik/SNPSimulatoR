@@ -1,2 +1,2 @@
-# Unix link line. Windows uses Makevars.win and does not call a shell
-PKG_LIBS = $(shell "$(R_HOME)/bin/Rscript" -e "RcppParallel::RcppParallelLibs()")
+# POSIX command substitution. Windows uses Makevars.win
+PKG_LIBS = `$(R_HOME)/bin/Rscript -e "RcppParallel::RcppParallelLibs()"`

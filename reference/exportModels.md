@@ -18,7 +18,7 @@ exportModels(trained, dir = ".")
 - dir:
 
   Directory that receives the files. It is created when missing Default
-  is the current directory
+  value is the current directory
 
 ## Value
 

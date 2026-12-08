@@ -18,7 +18,7 @@ extractFeatures(data, threads = 1L)
 
 - threads:
 
-  Workers for the count. Default is 1
+  Workers for the count. Default value is 1
 
 ## Value
 

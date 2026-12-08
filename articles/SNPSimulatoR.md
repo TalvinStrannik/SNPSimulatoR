@@ -153,7 +153,7 @@ counted
 #> dim: 3136 1 
 #> metadata(0):
 #> assays(4): A C G T
-#> rownames(3136): seq1:1 seq1:10 ... seq2:998 seq2:999
+#> rownames(3136): seq1:1 seq1:2 ... seq2:1566 seq2:1567
 #> rowData names(1): reference
 #> colnames(1): ex1
 #> colData names(0):
@@ -754,7 +754,7 @@ with a logistic regression and stores the centering and scaling of
 `total` and `x_sum_norm`. The object is an `SNPModel`, so
 [`callSites()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/callSites.md)
 and
-[`writeVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/writeVcf.md)
+[`convertCallsToVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/convertCallsToVcf.md)
 take it as they take a model from
 [`trainCallers()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/trainCallers.md).
 
@@ -776,31 +776,32 @@ summary(SummarizedExperiment::rowData(chr22Scores)$ML_Prediction)
 
 [`callSites()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/callSites.md)
 computes a score for a site table with one stored model.
-`probability = FALSE`, the default, returns the class 0 or 1.
-`probability = TRUE` returns the SNP probability instead. The score is
-the rowData column `ML_Prediction`. `threshold` is omitted, so the cut
-stored in the model is used, which is 0.5. Here the chromosome 22 window
-is processed with the logistic regression trained on the simulated
-table. The first number below is the size of the call set at probability
-0.5. The next two are how many of those calls were among the cleaned
-labels, and how many cleaned labels there were.
+`probability = FALSE`, the default, stores the class 0 or 1 in
+`ML_Prediction`. `probability = TRUE` stores the SNP probability there
+instead. Either way, the probability is also stored in `ML_Probability`.
+`threshold` is omitted, so the cut stored in the model is used, which is
+0.5. Here the chromosome 22 window is processed with the logistic
+regression trained on the simulated table. The first number below is the
+size of the call set at probability 0.5. The next two are how many of
+those calls were among the cleaned labels, and how many cleaned labels
+there were.
 
-[`writeVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/writeVcf.md)
-builds a `CollapsedVCF` for each called site that has an alternative
-allele. `file` is omitted by default, so nothing is written. Passing a
-file name writes that object with
+[`convertCallsToVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/convertCallsToVcf.md)
+converts each called site that has an alternative allele into a
+`CollapsedVCF`. `file` is omitted by default, so nothing is written.
+Passing a file name writes that object with
 [`VariantAnnotation::writeVcf()`](https://rdrr.io/pkg/VariantAnnotation/man/writeVcf-methods.html),
 and `.vcf` is added when it is missing. `vcfDir` is the output
 directory. An absolute path, such as
 [`tempdir()`](https://rdrr.io/r/base/tempfile.html), is used as given. A
 relative `vcfDir` is resolved inside `workDir`, and both default to the
-current directory when they are omitted. `score` is omitted, so the
-`ML_Prediction` column is copied into `QUAL`. The default,
-`phred = TRUE`, stores the Phred quality of the call,
+current directory when they are omitted. `score` is omitted. With
+`phred = TRUE`, `QUAL` is the Phred quality of `ML_Probability` when
+that column is present, and of `ML_Prediction` otherwise:
 `-10 * log10(1 - p)`. A probability of 1 is stored as 100.
-`phred = FALSE` copies the score unchanged. `INFO` carries depth (`DP`),
-the total alternative support (`MMsum`) and the per-allele support
-(`MM`).
+`phred = FALSE` copies `ML_Prediction` unchanged, so a class label stays
+0 or 1. `INFO` carries depth (`DP`), the total alternative support
+(`MMsum`) and the per-allele support (`MM`).
 
 ``` r
 
@@ -818,7 +819,7 @@ sum(calledAt %in% paste0(
 length(kept)
 #> [1] 3
 vcfPath <- file.path(tempdir(), "chr22_log_reg.vcf")
-vcf <- writeVcf(called, vcfPath)
+vcf <- convertCallsToVcf(called, vcfPath)
 vcf
 #> class: CollapsedVCF 
 #> dim: 63 0 
@@ -881,14 +882,29 @@ loaded
 
 ## Citation
 
-If you use SNPSimulatoR in a scientific publication, cite the package.
-The authors are those recorded in `Authors@R`:
+If you use SNPSimulatoR in a scientific publication, cite the package
+and the article. `citation("SNPSimulatoR")` prints both records from
+`inst/CITATION`.
 
-Sarnatski, D. D., Yatskou, M. M. and Grinev, V. V. (2026). Simulate SNP
-pileups and train SNP callers. Belarusian State University. R package
-version 0.99.0. <https://github.com/TalvinStrannik/SNPSimulatoR>
+``` r
 
-`citation("SNPSimulatoR")` prints the same record from `inst/CITATION`.
+citation("SNPSimulatoR")
+#> To cite SNPSimulatoR in publications use:
+#> 
+#>   Sarnatski, D. D., Yatskou, M. M. and Grinev, V. V. (2026).
+#>   SNPSimulatoR: Simulate SNP Pileups and Train SNP Callers. Belarusian
+#>   State University. R package version 0.99.0.
+#>   https://github.com/TalvinStrannik/SNPSimulatoR
+#> 
+#>   Yatskou, M. M., Sarnatski, D. D., Skakun, V. V., Grinev, V. V.
+#>   (2025). Software complex for simulation modelling of single
+#>   nucleotide genetic polymorphism sites. Informatika, 22(2), 81-94.
+#>   https://doi.org/10.37661/1816-0301-2025-22-2-81-94
+#> 
+#> To see these entries in BibTeX format, use 'print(<citation>,
+#> bibtex=TRUE)', 'toBibtex(.)', or set
+#> 'options(citation.bibtex.max=999)'.
+```
 
 ## References
 

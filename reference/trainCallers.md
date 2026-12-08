@@ -32,7 +32,8 @@ trainCallers(
 
 - models:
 
-  Character vector of model names. Default is every supported model
+  Character vector of model names. Default value is every supported
+  model
 
 - tune:
 
@@ -41,17 +42,18 @@ trainCallers(
 
 - testFraction:
 
-  Fraction of each class held out for the final metrics Default is 0.2
+  Fraction of each class held out for the final metrics Default value is
+  0.2
 
 - folds:
 
-  Number of cross-validation folds used while tuning Default is 5. It is
-  reduced when a class is smaller than that
+  Number of cross-validation folds used while tuning Default value is 5.
+  It is reduced when a class is smaller than that
 
 - seed:
 
   Seed for the split and the parameter search. `NULL` does not reset the
-  random number generator. Default is 1
+  random number generator. Default value is 1
 
 - verbose:
 
@@ -61,7 +63,7 @@ trainCallers(
 - threads:
 
   Workers for feature extraction and for `xgboost`. The other callers
-  stay on one thread. Default is 1
+  stay on one thread. Default value is 1
 
 ## Value
 

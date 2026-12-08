@@ -1,6 +1,6 @@
 # Compare observed channels with a sample from a fitted generator
 
-Plot observed nucleotide-channel histograms against a sample from a
+Compare observed nucleotide-channel histograms with a sample from a
 fitted generator.
 
 ## Usage
@@ -34,7 +34,7 @@ plotChannelFit(
 
 - group:
 
-  `snp` or `non_snp`. Default is `snp`
+  `snp` or `non_snp`. Default value is `snp`
 
 - n:
 

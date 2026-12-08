@@ -32,11 +32,11 @@ simulateSites(
 
 - seqname:
 
-  Chromosome name of the simulated sites. Default is `chr22`
+  Chromosome name of the simulated sites. Default value is `chr22`
 
 - start:
 
-  First genomic coordinate. Default is 1
+  First genomic coordinate. Default value is 1
 
 - seed:
 
@@ -45,7 +45,7 @@ simulateSites(
 
 - threads:
 
-  Workers used by the copula sampler. Default is 1. The bootstrap
+  Workers used by the copula sampler. Default value is 1. The bootstrap
   generator does not use them. A fixed `seed` draws the same sites for
   every `threads` value
 

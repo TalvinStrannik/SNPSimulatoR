@@ -52,6 +52,9 @@
 - [`compareLaws()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/compareLaws.md)
   : Compare positive-count laws by the Akaike information criterion
 
+- [`convertCallsToVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/convertCallsToVcf.md)
+  : Convert scored sites to a VCF object
+
 - [`dropUnsupportedSnps()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/dropUnsupportedSnps.md)
   : Drop SNP labels that have no alternative reads
 
@@ -104,6 +107,3 @@
 
 - [`trainCallers()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/trainCallers.md)
   : Train SNP callers and keep a stratified test set
-
-- [`writeVcf()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/writeVcf.md)
-  : Write scored sites to a VCF object

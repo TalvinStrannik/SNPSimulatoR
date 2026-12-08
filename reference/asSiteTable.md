@@ -1,7 +1,7 @@
 # Build a site table from a table or a file
 
-`asSiteTable` is the entry point for a data.frame or a count file. Every
-other function expects the `RangedSummarizedExperiment` this constructor
+Build a site table from a data.frame or a count file. Every other
+function expects the `RangedSummarizedExperiment` this constructor
 returns.
 
 ## Usage
@@ -19,7 +19,7 @@ asSiteTable(data, sample = "sample")
 - sample:
 
   Sample name used as the single column name. Ignored when `data` is
-  already a one-sample site table. Default is `sample`
+  already a one-sample site table. Default value is `sample`
 
 ## Value
 

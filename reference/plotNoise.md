@@ -1,6 +1,6 @@
 # Compare one base column under several noise models
 
-Plot one nucleotide column next to a noisy copy from each requested
+Compare one nucleotide column with a noisy copy from each requested
 model.
 
 ## Usage
@@ -26,20 +26,20 @@ plotNoise(
 - sigma:
 
   A numeric vector of length 1 or 4. It sets the non-negative noise
-  level. Default is 0.1
+  level. Default value is 0.1
 
 - types:
 
-  Noise models to plot. Default is every name in `SUPPORTED_NOISE`
+  Noise models to plot. Default value is every name in `SUPPORTED_NOISE`
 
 - column:
 
-  Nucleotide column to plot. Default is `A`
+  Nucleotide column to plot. Default value is `A`
 
 - n:
 
-  Maximum number of sites drawn from the table. Default is 5000. `NULL`
-  uses every site
+  Maximum number of sites drawn from the table. Default value is 5000.
+  `NULL` uses every site
 
 - seed:
 

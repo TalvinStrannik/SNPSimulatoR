@@ -48,19 +48,19 @@ collectBasesPileup(
 - canChr:
 
   Drop contigs outside the canonical chromosome set when `TRUE`. Default
-  is `TRUE`
+  value is `TRUE`
 
 - depth:
 
-  Maximum overlapping alignments at one position. Default is `1e6`
+  Maximum overlapping alignments at one position. Default value is `1e6`
 
 - baseq:
 
-  Minimum base quality. Default is 20
+  Minimum base quality. Default value is 20
 
 - mapq:
 
-  Minimum mapping quality. Default is 20
+  Minimum mapping quality. Default value is 20
 
 - coverage:
 
@@ -70,11 +70,11 @@ collectBasesPileup(
 - genome:
 
   BSgenome package name, a BSgenome object, or named reference
-  sequences. Default is `BSgenome.Hsapiens.UCSC.hg19`
+  sequences. Default value is `BSgenome.Hsapiens.UCSC.hg19`
 
 - tmpDir:
 
-  Directory for chunk files. Default is `tempdir`
+  Directory for chunk files. Default value is `tempdir`
 
 - postfix:
 
@@ -83,7 +83,7 @@ collectBasesPileup(
 
 - threads:
 
-  Workers for the pileup. Default is 1, which stays in the current
+  Workers for the pileup. Default value is 1, which stays in the current
   process. A larger value uses a PSOCK cluster and needs this package to
   be installed
 
@@ -162,7 +162,7 @@ if (nzchar(bam)) {
 #> dim: 3136 1 
 #> metadata(0):
 #> assays(4): A C G T
-#> rownames(3136): seq1:1 seq1:10 ... seq2:998 seq2:999
+#> rownames(3136): seq1:1 seq1:2 ... seq2:1566 seq2:1567
 #> rowData names(1): reference
 #> colnames(1): ex1
 #> colData names(0):

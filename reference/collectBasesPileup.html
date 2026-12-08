@@ -86,20 +86,20 @@ An absolute path is used as given</p></dd>
 
 <dt id="arg-canchr">canChr<a class="anchor" aria-label="anchor" href="#arg-canchr"></a></dt>
 <dd><p>Drop contigs outside the canonical chromosome set when
-<code>TRUE</code>. Default is <code>TRUE</code></p></dd>
+<code>TRUE</code>. Default value is <code>TRUE</code></p></dd>
 
 
 <dt id="arg-depth">depth<a class="anchor" aria-label="anchor" href="#arg-depth"></a></dt>
-<dd><p>Maximum overlapping alignments at one position. Default is
+<dd><p>Maximum overlapping alignments at one position. Default value is
 <code>1e6</code></p></dd>
 
 
 <dt id="arg-baseq">baseq<a class="anchor" aria-label="anchor" href="#arg-baseq"></a></dt>
-<dd><p>Minimum base quality. Default is 20</p></dd>
+<dd><p>Minimum base quality. Default value is 20</p></dd>
 
 
 <dt id="arg-mapq">mapq<a class="anchor" aria-label="anchor" href="#arg-mapq"></a></dt>
-<dd><p>Minimum mapping quality. Default is 20</p></dd>
+<dd><p>Minimum mapping quality. Default value is 20</p></dd>
 
 
 <dt id="arg-coverage">coverage<a class="anchor" aria-label="anchor" href="#arg-coverage"></a></dt>
@@ -109,11 +109,11 @@ An absolute path is used as given</p></dd>
 
 <dt id="arg-genome">genome<a class="anchor" aria-label="anchor" href="#arg-genome"></a></dt>
 <dd><p>BSgenome package name, a BSgenome object, or named reference
-sequences. Default is <code>BSgenome.Hsapiens.UCSC.hg19</code></p></dd>
+sequences. Default value is <code>BSgenome.Hsapiens.UCSC.hg19</code></p></dd>
 
 
 <dt id="arg-tmpdir">tmpDir<a class="anchor" aria-label="anchor" href="#arg-tmpdir"></a></dt>
-<dd><p>Directory for chunk files. Default is <code>tempdir</code></p></dd>
+<dd><p>Directory for chunk files. Default value is <code>tempdir</code></p></dd>
 
 
 <dt id="arg-postfix">postfix<a class="anchor" aria-label="anchor" href="#arg-postfix"></a></dt>
@@ -122,7 +122,7 @@ the BAM file. <code>NULL</code>, the default, does not write that file</p></dd>
 
 
 <dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
-<dd><p>Workers for the pileup. Default is 1, which stays in the
+<dd><p>Workers for the pileup. Default value is 1, which stays in the
 current process. A larger value uses a PSOCK cluster and needs this
 package to be installed</p></dd>
 
@@ -206,7 +206,7 @@ Set <code>canChr = FALSE</code> to keep every contig in the header.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> dim: 3136 1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> metadata(0):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> assays(4): A C G T</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> rownames(3136): seq1:1 seq1:10 ... seq2:998 seq2:999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rownames(3136): seq1:1 seq1:2 ... seq2:1566 seq2:1567</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> rowData names(1): reference</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> colnames(1): ex1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> colData names(0):</span>

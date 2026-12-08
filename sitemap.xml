@@ -21,6 +21,7 @@
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Snps.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/compareLaws.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/convertCallsToVcf.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/dropUnsupportedSnps.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/evaluateCallers.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/exportModels.html</loc></url>
@@ -39,6 +40,5 @@
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/simulateSites.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/summarisePileup.html</loc></url>
 <url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/trainCallers.html</loc></url>
-<url><loc>https://talvinstrannik.github.io/SNPSimulatoR/reference/writeVcf.html</loc></url>
 </urlset>
 

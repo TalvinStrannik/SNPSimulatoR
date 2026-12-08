@@ -14,7 +14,7 @@ loadChr22Callers(model = NULL)
 - model:
 
   One or more names from `SUPPORTED_ML_MODELS`. `NULL` returns every
-  caller. Default is `NULL`
+  caller. Default value is `NULL`
 
 ## Value
 
@@ -39,7 +39,7 @@ head(callSites(chr22Pileup, model, probability = TRUE))
 #> assays(4): A C G T
 #> rownames(6): chr22:20454899 chr22:20454900 ... chr22:20454903
 #>   chr22:20454904
-#> rowData names(2): reference ML_Prediction
+#> rowData names(3): reference ML_Probability ML_Prediction
 #> colnames(1): NA12878
 #> colData names(0):
 ```

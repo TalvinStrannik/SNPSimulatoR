@@ -42,7 +42,7 @@ fitSimulation(
 - minPositive:
 
   Minimum number of positive counts required before a continuous or
-  empirical law is fitted. Default is 30
+  empirical law is fitted. Default value is 30
 
 - lower:
 
@@ -55,8 +55,8 @@ fitSimulation(
 
 - threads:
 
-  Workers used while the four channels are extracted. Default is 1. The
-  bootstrap generator does not use them
+  Workers used while the four channels are extracted. Default value
+  is 1. The bootstrap generator does not use them
 
 ## Value
 

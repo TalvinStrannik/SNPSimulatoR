@@ -32,16 +32,16 @@ plotLawFit(
 
 - laws:
 
-  Positive-count laws to plot. Default is `"all"`. Names that are absent
-  from `comparison` are skipped
+  Positive-count laws to plot. Default value is `"all"`. Names that are
+  absent from `comparison` are skipped
 
 - group:
 
-  `snp` or `non_snp`. Default is `non_snp`
+  `snp` or `non_snp`. Default value is `non_snp`
 
 - channels:
 
-  Channel names. Default is `x1`, `x2`, `x3` and `x4`
+  Channel names. Default value is `x1`, `x2`, `x3` and `x4`
 
 - comparison:
 
@@ -50,7 +50,7 @@ plotLawFit(
 - minPositive:
 
   Minimum number of positive counts used when `comparison` is `NULL`.
-  Default is 30
+  Default value is 30
 
 - lower:
 

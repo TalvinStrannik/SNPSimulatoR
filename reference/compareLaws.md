@@ -30,16 +30,16 @@ compareLaws(
 
 - laws:
 
-  Positive-count laws to compare. Default is `"all"`
+  Positive-count laws to compare. Default value is `"all"`
 
 - group:
 
-  `both`, `snp` or `non_snp`. Default is `both`
+  `both`, `snp` or `non_snp`. Default value is `both`
 
 - minPositive:
 
   Minimum number of positive counts required before a law is fitted.
-  Default is 30
+  Default value is 30
 
 - lower:
 
@@ -48,7 +48,7 @@ compareLaws(
 
 - threads:
 
-  Workers used while the four channels are extracted. Default is 1
+  Workers used while the four channels are extracted. Default value is 1
 
 ## Value
 

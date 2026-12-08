@@ -17,7 +17,7 @@ evaluateCallers(trained, metrics = SUPPORTED_ACCURACY_METRICS)
 - metrics:
 
   Character vector. Any of `Accuracy`, `Precision`, `Recall`, `F1` and
-  `MCC`. Default is all of them
+  `MCC`. Default value is all of them
 
 ## Value
 

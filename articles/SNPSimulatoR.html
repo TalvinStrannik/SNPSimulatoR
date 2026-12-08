@@ -206,7 +206,7 @@ CSV path.</p>
 <span><span class="co">#&gt; dim: 3136 1 </span></span>
 <span><span class="co">#&gt; metadata(0):</span></span>
 <span><span class="co">#&gt; assays(4): A C G T</span></span>
-<span><span class="co">#&gt; rownames(3136): seq1:1 seq1:10 ... seq2:998 seq2:999</span></span>
+<span><span class="co">#&gt; rownames(3136): seq1:1 seq1:2 ... seq2:1566 seq2:1567</span></span>
 <span><span class="co">#&gt; rowData names(1): reference</span></span>
 <span><span class="co">#&gt; colnames(1): ex1</span></span>
 <span><span class="co">#&gt; colData names(0):</span></span>
@@ -721,7 +721,7 @@ only for its logistic models, so this caller calibrates the decision
 value with a logistic regression and stores the centering and scaling of
 <code>total</code> and <code>x_sum_norm</code>. The object is an
 <code>SNPModel</code>, so <code><a href="../reference/callSites.html">callSites()</a></code> and
-<code><a href="../reference/writeVcf.html">writeVcf()</a></code> take it as they take a model from
+<code><a href="../reference/convertCallsToVcf.html">convertCallsToVcf()</a></code> take it as they take a model from
 <code><a href="../reference/trainCallers.html">trainCallers()</a></code>.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">chr22Caller</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/loadChr22Callers.html">loadChr22Callers</a></span><span class="op">(</span><span class="st">"log_reg"</span><span class="op">)</span></span>
@@ -739,31 +739,33 @@ value with a logistic regression and stores the centering and scaling of
 <h2 id="calling-and-vcf">Calling and VCF<a class="anchor" aria-label="anchor" href="#calling-and-vcf"></a>
 </h2>
 <p><code><a href="../reference/callSites.html">callSites()</a></code> computes a score for a site table with one
-stored model. <code>probability = FALSE</code>, the default, returns the
-class 0 or 1. <code>probability = TRUE</code> returns the SNP
-probability instead. The score is the rowData column
-<code>ML_Prediction</code>. <code>threshold</code> is omitted, so the
+stored model. <code>probability = FALSE</code>, the default, stores the
+class 0 or 1 in <code>ML_Prediction</code>.
+<code>probability = TRUE</code> stores the SNP probability there
+instead. Either way, the probability is also stored in
+<code>ML_Probability</code>. <code>threshold</code> is omitted, so the
 cut stored in the model is used, which is 0.5. Here the chromosome 22
 window is processed with the logistic regression trained on the
 simulated table. The first number below is the size of the call set at
 probability 0.5. The next two are how many of those calls were among the
 cleaned labels, and how many cleaned labels there were.</p>
-<p><code><a href="../reference/writeVcf.html">writeVcf()</a></code> builds a <code>CollapsedVCF</code> for each
-called site that has an alternative allele. <code>file</code> is omitted
-by default, so nothing is written. Passing a file name writes that
-object with <code><a href="https://rdrr.io/pkg/VariantAnnotation/man/writeVcf-methods.html" class="external-link">VariantAnnotation::writeVcf()</a></code>, and
-<code>.vcf</code> is added when it is missing. <code>vcfDir</code> is
-the output directory. An absolute path, such as <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code>,
-is used as given. A relative <code>vcfDir</code> is resolved inside
-<code>workDir</code>, and both default to the current directory when
-they are omitted. <code>score</code> is omitted, so the
-<code>ML_Prediction</code> column is copied into <code>QUAL</code>. The
-default, <code>phred = TRUE</code>, stores the Phred quality of the
-call, <code>-10 * log10(1 - p)</code>. A probability of 1 is stored as
-100. <code>phred = FALSE</code> copies the score unchanged.
-<code>INFO</code> carries depth (<code>DP</code>), the total alternative
-support (<code>MMsum</code>) and the per-allele support
-(<code>MM</code>).</p>
+<p><code><a href="../reference/convertCallsToVcf.html">convertCallsToVcf()</a></code> converts each called site that has
+an alternative allele into a <code>CollapsedVCF</code>.
+<code>file</code> is omitted by default, so nothing is written. Passing
+a file name writes that object with
+<code><a href="https://rdrr.io/pkg/VariantAnnotation/man/writeVcf-methods.html" class="external-link">VariantAnnotation::writeVcf()</a></code>, and <code>.vcf</code> is
+added when it is missing. <code>vcfDir</code> is the output directory.
+An absolute path, such as <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code>, is used as given. A
+relative <code>vcfDir</code> is resolved inside <code>workDir</code>,
+and both default to the current directory when they are omitted.
+<code>score</code> is omitted. With <code>phred = TRUE</code>,
+<code>QUAL</code> is the Phred quality of <code>ML_Probability</code>
+when that column is present, and of <code>ML_Prediction</code>
+otherwise: <code>-10 * log10(1 - p)</code>. A probability of 1 is stored
+as 100. <code>phred = FALSE</code> copies <code>ML_Prediction</code>
+unchanged, so a class label stays 0 or 1. <code>INFO</code> carries
+depth (<code>DP</code>), the total alternative support
+(<code>MMsum</code>) and the per-allele support (<code>MM</code>).</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/callSites.html">callSites</a></span><span class="op">(</span><span class="va">chr22Pileup</span>, <span class="va">trained</span><span class="op">$</span><span class="va">models</span><span class="op">$</span><span class="va">log_reg</span>, probability <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">called</span> <span class="op">&lt;-</span> <span class="va">scores</span><span class="op">[</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">scores</span><span class="op">)</span><span class="op">$</span><span class="va">ML_Prediction</span> <span class="op">&gt;=</span> <span class="fl">0.5</span>, <span class="op">]</span></span>
@@ -779,7 +781,7 @@ support (<code>MMsum</code>) and the per-allele support
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">kept</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 3</span></span>
 <span><span class="va">vcfPath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"chr22_log_reg.vcf"</span><span class="op">)</span></span>
-<span><span class="va">vcf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/writeVcf.html">writeVcf</a></span><span class="op">(</span><span class="va">called</span>, <span class="va">vcfPath</span><span class="op">)</span></span>
+<span><span class="va">vcf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/convertCallsToVcf.html">convertCallsToVcf</a></span><span class="op">(</span><span class="va">called</span>, <span class="va">vcfPath</span><span class="op">)</span></span>
 <span><span class="va">vcf</span></span>
 <span><span class="co">#&gt; class: CollapsedVCF </span></span>
 <span><span class="co">#&gt; dim: 63 0 </span></span>
@@ -835,13 +837,26 @@ the same kind of object. Any of them can be passed to
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>If you use SNPSimulatoR in a scientific publication, cite the
-package. The authors are those recorded in <code>Authors@R</code>:</p>
-<p>Sarnatski, D. D., Yatskou, M. M. and Grinev, V. V. (2026). Simulate
-SNP pileups and train SNP callers. Belarusian State University. R
-package version 0.99.0. <a href="https://github.com/TalvinStrannik/SNPSimulatoR" class="external-link uri">https://github.com/TalvinStrannik/SNPSimulatoR</a></p>
-<p><code>citation("SNPSimulatoR")</code> prints the same record from
-<code>inst/CITATION</code>.</p>
+<p>If you use SNPSimulatoR in a scientific publication, cite the package
+and the article. <code>citation("SNPSimulatoR")</code> prints both
+records from <code>inst/CITATION</code>.</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"SNPSimulatoR"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; To cite SNPSimulatoR in publications use:</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Sarnatski, D. D., Yatskou, M. M. and Grinev, V. V. (2026).</span></span>
+<span><span class="co">#&gt;   SNPSimulatoR: Simulate SNP Pileups and Train SNP Callers. Belarusian</span></span>
+<span><span class="co">#&gt;   State University. R package version 0.99.0.</span></span>
+<span><span class="co">#&gt;   https://github.com/TalvinStrannik/SNPSimulatoR</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Yatskou, M. M., Sarnatski, D. D., Skakun, V. V., Grinev, V. V.</span></span>
+<span><span class="co">#&gt;   (2025). Software complex for simulation modelling of single</span></span>
+<span><span class="co">#&gt;   nucleotide genetic polymorphism sites. Informatika, 22(2), 81-94.</span></span>
+<span><span class="co">#&gt;   https://doi.org/10.37661/1816-0301-2025-22-2-81-94</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; To see these entries in BibTeX format, use 'print(&lt;citation&gt;,</span></span>
+<span><span class="co">#&gt; bibtex=TRUE)', 'toBibtex(.)', or set</span></span>
+<span><span class="co">#&gt; 'options(citation.bibtex.max=999)'.</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -923,7 +938,7 @@ resource]. 2025. Available at: <a href="https://dsa-cm.shinyapps.io/SNPSimulatoR
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>

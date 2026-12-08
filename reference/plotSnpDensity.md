@@ -21,7 +21,7 @@ plotSnpDensity(data, target = NULL, maxBins = 2000L)
 
 - maxBins:
 
-  Maximum number of bins on one chromosome. Default is 2000
+  Maximum number of bins on one chromosome. Default value is 2000
 
 ## Value
 

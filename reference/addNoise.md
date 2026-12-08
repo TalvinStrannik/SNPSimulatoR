@@ -23,11 +23,11 @@ addNoise(
 - sigma:
 
   A numeric vector of length 1 or 4. It sets the non-negative noise
-  level. Default is 0.1
+  level. Default value is 0.1
 
 - type:
 
-  The noise model. One name from `SUPPORTED_NOISE`. Default is
+  The noise model. One name from `SUPPORTED_NOISE`. Default value is
   `lognormal`
 
 - seed:

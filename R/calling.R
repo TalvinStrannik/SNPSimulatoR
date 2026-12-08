@@ -385,9 +385,9 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
 #'     ML_Prediction = c(0.9, 0.2),
 #'     stringsAsFactors = FALSE
 #' )
-#' writeVcf(asSiteTable(calls), "example", vcfDir = tempdir())
+#' callsToVcf(asSiteTable(calls), "example", vcfDir = tempdir())
 #' @export
-writeVcf <- function(calls, file = NULL, vcfDir = NULL, workDir = NULL,
+callsToVcf <- function(calls, file = NULL, vcfDir = NULL, workDir = NULL,
     score = "ML_Prediction", phred = TRUE) {
     if (!is.null(file) && (!is.character(file) || length(file) != 1L ||
         !nzchar(file))) {

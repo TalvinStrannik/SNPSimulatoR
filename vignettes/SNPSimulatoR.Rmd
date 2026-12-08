@@ -588,7 +588,7 @@ a Matthews correlation of 0.996.
 The SVM is an L2-loss linear SVC. LiblineaR returns a probability only for
 its logistic models, so this caller calibrates the decision value with a
 logistic regression and stores the centering and scaling of `total` and
-`x_sum_norm`. The object is an `SNPModel`, so `callSites()` and `writeVcf()`
+`x_sum_norm`. The object is an `SNPModel`, so `callSites()` and `callsToVcf()`
 take it as they take a model from `trainCallers()`.
 
 ```{r chr22-callers}
@@ -610,7 +610,7 @@ is the size of the call set at probability 0.5. The next two are how many of
 those calls were among the cleaned labels, and how many cleaned labels there
 were.
 
-`writeVcf()` builds a `CollapsedVCF` for each called site that has an
+`callsToVcf()` builds a `CollapsedVCF` for each called site that has an
 alternative allele. `file` is omitted by default, so nothing is written.
 Passing a file name writes that object with `VariantAnnotation::writeVcf()`,
 and `.vcf` is added when it is missing. `vcfDir` is the output directory.
@@ -635,7 +635,7 @@ sum(calledAt %in% paste0(
 ))
 length(kept)
 vcfPath <- file.path(tempdir(), "chr22_log_reg.vcf")
-vcf <- writeVcf(called, vcfPath)
+vcf <- callsToVcf(called, vcfPath)
 vcf
 readLines(vcfPath, n = 8)
 ```

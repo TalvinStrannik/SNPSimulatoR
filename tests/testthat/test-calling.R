@@ -80,7 +80,7 @@ test_that("callSites can return a probability or a label", {
     expect_true(all(site_meta(classes, "ML_Prediction")[1:30] == 1L))
 })
 
-test_that("writeVcf keeps alternative alleles and the score", {
+test_that("callsToVcf keeps alternative alleles and the score", {
     calls <- data.frame(
         position = c("chr2:50", "chr1:100", "chr1:200", "chr1:300"),
         reference = c("C", "A", "G", "A"),
@@ -93,7 +93,7 @@ test_that("writeVcf keeps alternative alleles and the score", {
     )
     dir <- tempfile("vcf")
     dir.create(dir)
-    vcf <- writeVcf(asSiteTable(calls), "sites", vcfDir = dir)
+    vcf <- callsToVcf(asSiteTable(calls), "sites", vcfDir = dir)
     path <- file.path(dir, "sites.vcf")
     expect_s4_class(vcf, "CollapsedVCF")
     expect_true(file.exists(path))
@@ -114,14 +114,14 @@ test_that("writeVcf keeps alternative alleles and the score", {
     expect_equal(length(body), 3L)
     expect_match(body[[1L]], "^chr1\t100\t")
     expect_true(any(grepl("MMsum=5", body)))
-    bare <- writeVcf(asSiteTable(calls))
+    bare <- callsToVcf(asSiteTable(calls))
     expect_s4_class(bare, "CollapsedVCF")
-    copied <- writeVcf(asSiteTable(calls), phred = FALSE)
+    copied <- callsToVcf(asSiteTable(calls), phred = FALSE)
     expect_equal(VariantAnnotation::qual(copied), c(0.9, 0.7, 0.2))
     unlink(dir, recursive = TRUE)
 })
 
-test_that("writeVcf can store a Phred quality", {
+test_that("callsToVcf can store a Phred quality", {
     calls <- data.frame(
         position = c("chr1:100", "chr1:200"),
         reference = c("A", "A"),
@@ -134,7 +134,7 @@ test_that("writeVcf can store a Phred quality", {
     )
     dir <- tempfile("phred")
     dir.create(dir)
-    vcf <- writeVcf(asSiteTable(calls), "phred", vcfDir = dir, phred = TRUE)
+    vcf <- callsToVcf(asSiteTable(calls), "phred", vcfDir = dir, phred = TRUE)
     path <- file.path(dir, "phred.vcf")
     expect_equal(VariantAnnotation::qual(vcf), c(10, 100))
     body <- readLines(path)
@@ -142,15 +142,39 @@ test_that("writeVcf can store a Phred quality", {
     expect_match(body[[1L]], "\t10\t")
     expect_match(body[[2L]], "\t100\t")
     expect_error(
-        writeVcf(asSiteTable(calls), "bad", vcfDir = tempdir(), phred = "yes"),
+        callsToVcf(asSiteTable(calls), "bad", vcfDir = tempdir(), phred = "yes"),
         "phred"
     )
     calls$ML_Prediction <- c(0.9, 1.2)
     expect_error(
-        writeVcf(asSiteTable(calls), "bad", vcfDir = tempdir(), phred = TRUE),
+        callsToVcf(asSiteTable(calls), "bad", vcfDir = tempdir(), phred = TRUE),
         "between 0 and 1"
     )
     unlink(path)
+})
+
+test_that("callsToVcf stays available when VariantAnnotation is attached", {
+    calls <- data.frame(
+        position = c("chr1:100", "chr1:200"),
+        reference = c("A", "C"),
+        A = c(10L, 1L),
+        C = c(0L, 12L),
+        G = c(6L, 0L),
+        T = c(0L, 0L),
+        ML_Prediction = c(0.9, 0.2),
+        stringsAsFactors = FALSE
+    )
+    calls <- asSiteTable(calls)
+    library(VariantAnnotation)
+    on.exit(detach("package:VariantAnnotation"), add = TRUE)
+    expect_false("writeVcf" %in% getNamespaceExports("SNPSimulatoR"))
+    expect_true(methods::isGeneric(
+        "writeVcf",
+        where = asNamespace("VariantAnnotation")
+    ))
+    vcf <- eval(bquote(callsToVcf(.(calls))), envir = globalenv())
+    expect_s4_class(vcf, "CollapsedVCF")
+    expect_equal(length(vcf), 2L)
 })
 
 test_that("models reload and export one native file per caller", {

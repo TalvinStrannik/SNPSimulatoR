@@ -40,7 +40,7 @@ Changes in version 0.99.0 (2026-11-29)
   same sites at every thread count
 + Region names gain a chr prefix when the BAM chromosomes use one. The
   style comes from the canonical contigs, not from the first header name
-+ writeVcf stores QUAL as a Phred quality unless phred is FALSE
++ callsToVcf stores QUAL as a Phred quality unless phred is FALSE
 + Simulated alternate counts are placed on a base drawn from the observed
   substitutions for that reference
 + Law curves use the same positive-count probabilities as the sampler
@@ -52,7 +52,7 @@ Changes in version 0.99.0 (2026-11-29)
 + Site tables are RangedSummarizedExperiment objects with one assay per
   base. A data.frame or a count file is read only by siteTable. SNP
   positions are a GRanges. collectBasesPileup accepts a BamFile and a
-  GRanges and writes a CSV only when file or postfix is set. writeVcf
+  GRanges and writes a CSV only when file or postfix is set. callsToVcf
   returns a CollapsedVCF and writes a file only when a path is given.
   simulateSites returns the site table and a GRanges of SNP positions.
   The chromosome 22 window, its SNP positions and the extra SNP sample are
@@ -62,7 +62,7 @@ Changes in version 0.99.0 (2026-11-29)
   every core for RcppParallel
 + Initial release
 + collectBasesPileup counts bases from a BAM file. Training uses coverage
-  and the alternative-allele fraction, and writeVcf writes the calls to a
+  and the alternative-allele fraction, and callsToVcf writes the calls to a
   VCF file
 + Parametric simulation defaults to a gamma law and can also fit Weibull,
   truncated normal, log-normal, exponential, Poisson and negative binomial
@@ -78,7 +78,7 @@ Changes in version 0.99.0 (2026-11-29)
   minority bar at zero is printed as a share so it does not flatten the tail
 + callSites returns a class label. probability = TRUE returns the SNP
   probability
-+ writeVcf stores the classifier score in QUAL. phred = TRUE writes that
++ callsToVcf stores the classifier score in QUAL. phred = TRUE writes that
   score on the Phred scale, and the default copies the score unchanged
 + compareLaws returns the AIC of every requested positive law, and plotLawFit
   draws those probabilities on the observed channel histogram

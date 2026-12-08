@@ -369,9 +369,10 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
     .asSites(out, sample = sample)
 }
 
-#' Write scored sites to a VCF object
+#' Convert scored sites to a VCF object
 #'
-#' Build a \code{CollapsedVCF} for sites that carry an alternative allele.
+#' Convert sites that carry an alternative allele into a
+#' \code{CollapsedVCF} object.
 #'
 #' @details
 #' Each site with at least one non-reference read becomes one record.
@@ -418,9 +419,9 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
 #'     ML_Prediction = c(0.9, 0.2),
 #'     stringsAsFactors = FALSE
 #' )
-#' callsToVcf(asSiteTable(calls), "example", vcfDir = tempdir())
+#' convertCallsToVcf(asSiteTable(calls), "example", vcfDir = tempdir())
 #' @export
-callsToVcf <- function(calls, file = NULL, vcfDir = NULL, workDir = NULL,
+convertCallsToVcf <- function(calls, file = NULL, vcfDir = NULL, workDir = NULL,
     score = "ML_Prediction", phred = TRUE) {
     if (!is.null(file) && (!is.character(file) || length(file) != 1L ||
         !nzchar(file))) {

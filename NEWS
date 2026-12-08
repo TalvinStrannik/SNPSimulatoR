@@ -37,7 +37,7 @@ Changes in version 0.99.0 (2026-12-06)
 + callSites stores the SNP probability in ML_Probability. ML_Prediction
   is the class label 0 or 1, or that probability when probability is TRUE
 
-+ callsToVcf returns a CollapsedVCF and writes a file only when a path is
++ convertCallsToVcf returns a CollapsedVCF and writes a file only when a path is
   given. QUAL is the Phred quality of ML_Probability when that column is
   present, and of the requested score otherwise. phred = FALSE copies the
   score unchanged

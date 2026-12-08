@@ -14,7 +14,8 @@ plotNoise(
 )
 }
 \arguments{
-\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
+\item{data}{A site table from \code{asSiteTable},
+\code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{sigma}{A numeric vector of length 1 or 4. It sets the non-negative
 noise level. Default is 0.1}

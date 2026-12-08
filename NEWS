@@ -1,4 +1,6 @@
 Changes in version 0.99.0 (2026-11-29)
++ plotLawFit keeps the site table when it fits the laws, and functions
+  longer than 50 lines are split so source lines stay within 80 characters
 + src/Makevars links RcppParallel with POSIX command substitution
 + The manual abstract separates the generative model from counting,
   simulation and calling, and magnitudes are written without a thousands

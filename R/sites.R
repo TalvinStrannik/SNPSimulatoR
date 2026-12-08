@@ -64,7 +64,10 @@
             return(as.integer(column[, base]))
         }
     }
-    stop("Site table needs assays A, C, G and T, or a counts assay with those columns")
+    stop(
+        "Site table needs assays A, C, G and T, ",
+        "or a counts assay with those columns"
+    )
 }
 
 #' Frequency table from a RangedSummarizedExperiment

@@ -37,7 +37,8 @@
 #' \code{threads} is the number of RcppParallel workers. The default is 1,
 #' which keeps examples and the build system on a single core.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param threads Workers for the count. Default is 1
 #' @return A data.frame with columns \code{x_sum_norm} and \code{total}, in
 #'     that order, and one row per input site

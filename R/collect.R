@@ -162,54 +162,69 @@
 #' @return A GRanges object
 #' @keywords internal
 #' @noRd
+.regionsFromGRanges <- function(gr, bam_link) {
+    regions <- data.frame(
+        seqnames = as.character(GenomicRanges::seqnames(gr)),
+        start = as.numeric(GenomicRanges::start(gr)),
+        end = as.numeric(GenomicRanges::end(gr)),
+        stringsAsFactors = FALSE
+    )
+    regions$seqnames <- .alignSeqnames(
+        regions$seqnames, .bamHasChrPrefix(bam_link)
+    )
+    regions
+}
+
+.regionsFromSeqinfo <- function(bam_link) {
+    info <- Rsamtools::seqinfo(bam_link)
+    regions <- data.frame(
+        seqnames = as.character(Seqinfo::seqnames(info)),
+        start = 1,
+        end = as.numeric(Seqinfo::seqlengths(info)),
+        stringsAsFactors = FALSE
+    )
+    if (any(!is.finite(regions$end) | regions$end < 1)) {
+        stop(
+            "The BAM header has no sequence lengths. ",
+            "Pass gr as a GRanges or a region file"
+        )
+    }
+    regions
+}
+
+.regionsFromFile <- function(gr, bam_link, workDir) {
+    path <- if (file.exists(gr)) gr else file.path(workDir, gr)
+    if (!file.exists(path)) {
+        stop("Region file not found: ", gr)
+    }
+    regions <- utils::read.table(
+        path,
+        sep = "\t",
+        header = TRUE,
+        quote = "\"",
+        as.is = TRUE
+    )
+    needed <- c("seqnames", "start", "end")
+    missing <- setdiff(needed, colnames(regions))
+    if (length(missing) > 0L) {
+        stop(
+            "The region file needs columns: ",
+            paste(needed, collapse = ", ")
+        )
+    }
+    regions$seqnames <- .alignSeqnames(
+        regions$seqnames, .bamHasChrPrefix(bam_link)
+    )
+    regions
+}
+
 .buildPileupRegions <- function(gr, canChr, bam_link, workDir) {
-    if (inherits(gr, "GRanges")) {
-        regions <- data.frame(
-            seqnames = as.character(GenomicRanges::seqnames(gr)),
-            start = as.numeric(GenomicRanges::start(gr)),
-            end = as.numeric(GenomicRanges::end(gr)),
-            stringsAsFactors = FALSE
-        )
-        regions$seqnames <- .alignSeqnames(
-            regions$seqnames, .bamHasChrPrefix(bam_link)
-        )
+    regions <- if (inherits(gr, "GRanges")) {
+        .regionsFromGRanges(gr, bam_link)
     } else if (identical(gr, "SeqInfo")) {
-        info <- Rsamtools::seqinfo(bam_link)
-        regions <- data.frame(
-            seqnames = as.character(Seqinfo::seqnames(info)),
-            start = 1,
-            end = as.numeric(Seqinfo::seqlengths(info)),
-            stringsAsFactors = FALSE
-        )
-        if (any(!is.finite(regions$end) | regions$end < 1)) {
-            stop(
-                "The BAM header has no sequence lengths. ",
-                "Pass gr as a GRanges or a region file"
-            )
-        }
+        .regionsFromSeqinfo(bam_link)
     } else {
-        path <- if (file.exists(gr)) gr else file.path(workDir, gr)
-        if (!file.exists(path)) {
-            stop("Region file not found: ", gr)
-        }
-        regions <- utils::read.table(
-            path,
-            sep = "\t",
-            header = TRUE,
-            quote = "\"",
-            as.is = TRUE
-        )
-        needed <- c("seqnames", "start", "end")
-        missing <- setdiff(needed, colnames(regions))
-        if (length(missing) > 0L) {
-            stop(
-                "The region file needs columns: ",
-                paste(needed, collapse = ", ")
-            )
-        }
-        regions$seqnames <- .alignSeqnames(
-            regions$seqnames, .bamHasChrPrefix(bam_link)
-        )
+        .regionsFromFile(gr, bam_link, workDir)
     }
     if (isTRUE(canChr)) {
         regions <- .filterCanonicalChromosomes(regions, bam_link)
@@ -580,6 +595,58 @@
 #'         workDir = workDir
 #'     )
 #' }
+#' Count every range and bind the chunk tables
+#'
+#' @param threads Worker count
+#' @param regions Ranges to scan
+#' @param bam_link A BamFile
+#' @param depth Maximum pileup depth
+#' @param baseq Minimum base quality
+#' @param mapq Minimum mapping quality
+#' @param coverage Optional coverage floor
+#' @param genome_obj Reference genome
+#' @param run_tmp Directory for chunk tables
+#' @return The combined frequency table
+#' @keywords internal
+#' @noRd
+.countedPileup <- function(threads, regions, bam_link, depth, baseq, mapq,
+    coverage, genome_obj, run_tmp) {
+    .runPileupInParallel(
+        threads = threads,
+        X = seq_along(regions),
+        FUN = .computePileupChunk,
+        GRs = regions,
+        bam_link = bam_link,
+        depth = depth,
+        baseq = baseq,
+        mapq = mapq,
+        coverage = coverage,
+        genome = genome_obj,
+        tmpDir = run_tmp,
+        summarize = .summarizePileupCounts,
+        assign_reference = .assignReferenceNucleotides,
+        write_chunk = .writePileupChunk
+    )
+    .consolidatePileupResults(run_tmp)
+}
+
+#' Path of the optional count file
+#'
+#' @param file Explicit path, or \code{NULL}
+#' @param postfix Suffix used when \code{file} is \code{NULL}
+#' @param bam BAM path
+#' @return A path, or \code{NULL} when no file is requested
+#' @keywords internal
+#' @noRd
+.pileupOutputPath <- function(file, postfix, bam) {
+    if (is.null(file) && !is.null(postfix) && nzchar(postfix)) {
+        return(paste0(
+            sub("\\.bam$", "", bam, ignore.case = TRUE), ".", postfix, ".csv"
+        ))
+    }
+    file
+}
+
 #' @export
 collectBasesPileup <- function(bamDir = NULL,
     bamFile,
@@ -609,29 +676,11 @@ collectBasesPileup <- function(bamDir = NULL,
     run_tmp <- tempfile(pattern = "SNPSimulatoR_pileup_", tmpdir = tmpDir)
     dir.create(run_tmp, recursive = TRUE, showWarnings = FALSE)
     on.exit(unlink(run_tmp, recursive = TRUE), add = TRUE)
-    .runPileupInParallel(
-        threads = threads,
-        X = seq_along(regions),
-        FUN = .computePileupChunk,
-        GRs = regions,
-        bam_link = bam_link,
-        depth = depth,
-        baseq = baseq,
-        mapq = mapq,
-        coverage = coverage,
-        genome = genome_obj,
-        tmpDir = run_tmp,
-        summarize = .summarizePileupCounts,
-        assign_reference = .assignReferenceNucleotides,
-        write_chunk = .writePileupChunk
+    table <- .countedPileup(
+        threads, regions, bam_link, depth, baseq, mapq,
+        coverage, genome_obj, run_tmp
     )
-    table <- .consolidatePileupResults(run_tmp)
-    outPath <- file
-    if (is.null(outPath) && !is.null(postfix) && nzchar(postfix)) {
-        outPath <- paste0(
-            sub("\\.bam$", "", bam, ignore.case = TRUE), ".", postfix, ".csv"
-        )
-    }
+    outPath <- .pileupOutputPath(file, postfix, bam)
     if (!is.null(outPath)) {
         .writeCountFile(table, outPath)
     }

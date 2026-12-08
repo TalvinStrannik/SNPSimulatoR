@@ -184,9 +184,7 @@
 # A non-positive slope means the fit did not follow the class-1 score
 .svmPlatt <- function(score, response) {
     calibration <- tryCatch(
-        suppressWarnings(stats::glm(
-            response ~ score, family = stats::binomial()
-        )),
+        .quietly(stats::glm(response ~ score, family = stats::binomial())),
         error = function(e) NULL
     )
     coefs <- if (is.null(calibration)) c(0, 1) else stats::coef(calibration)
@@ -571,7 +569,8 @@ print.SNPTrainResult <- function(x, ...) {
 #' \code{evaluateCallers} scores the sites held out by \code{testFraction}.
 #' The cross-validation score is used only to pick parameters.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target SNP positions as a \code{GRanges}
 #' @param models Character vector of model names. Default is every supported
 #'     model

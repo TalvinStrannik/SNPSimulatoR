@@ -2,26 +2,45 @@
 # Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 extract_features_cpp <- function(A, C, G, countT, refIndex, threads = 1L) {
-    .Call(`_SNPSimulatoR_extract_features_cpp`, A, C, G, countT, refIndex, threads)
+    .Call(
+        `_SNPSimulatoR_extract_features_cpp`,
+        A, C, G, countT, refIndex, threads
+    )
 }
 
 extract_channels_cpp <- function(A, C, G, countT, refIndex, threads = 1L) {
-    .Call(`_SNPSimulatoR_extract_channels_cpp`, A, C, G, countT, refIndex, threads)
+    .Call(
+        `_SNPSimulatoR_extract_channels_cpp`,
+        A, C, G, countT, refIndex, threads
+    )
 }
 
-simulate_counts_cpp <- function(n, cholesky, zeroProb, family, param1, param2, lower, empValues, empCdf, seed, threads = 1L) {
-    .Call(`_SNPSimulatoR_simulate_counts_cpp`, n, cholesky, zeroProb, family, param1, param2, lower, empValues, empCdf, seed, threads)
+simulate_counts_cpp <- function(n, cholesky, zeroProb, family,
+    param1, param2, lower, empValues, empCdf, seed, threads = 1L) {
+    .Call(
+        `_SNPSimulatoR_simulate_counts_cpp`,
+        n, cholesky, zeroProb, family, param1, param2, lower,
+        empValues, empCdf, seed, threads
+    )
 }
 
 channels_to_bases_cpp <- function(counts, reference) {
     .Call(`_SNPSimulatoR_channels_to_bases_cpp`, counts, reference)
 }
 
-sampler_positive_pmf_cpp <- function(ks, family, p1, p2, lower, empValues, empCdf) {
-    .Call(`_SNPSimulatoR_sampler_positive_pmf_cpp`, ks, family, p1, p2, lower, empValues, empCdf)
+sampler_positive_pmf_cpp <- function(ks, family, p1, p2, lower,
+    empValues, empCdf) {
+    .Call(
+        `_SNPSimulatoR_sampler_positive_pmf_cpp`,
+        ks, family, p1, p2, lower, empValues, empCdf
+    )
 }
 
-sampler_positive_cdf_cpp <- function(ks, family, p1, p2, lower, empValues, empCdf) {
-    .Call(`_SNPSimulatoR_sampler_positive_cdf_cpp`, ks, family, p1, p2, lower, empValues, empCdf)
+sampler_positive_cdf_cpp <- function(ks, family, p1, p2, lower,
+    empValues, empCdf) {
+    .Call(
+        `_SNPSimulatoR_sampler_positive_cdf_cpp`,
+        ks, family, p1, p2, lower, empValues, empCdf
+    )
 }
 

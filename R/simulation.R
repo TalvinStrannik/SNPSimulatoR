@@ -1117,7 +1117,8 @@ print.SNPSimFit <- function(x, ...) {
 #' or above that floor, so a rare alternate allele that starts at one stays
 #' untruncated.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target SNP positions as a \code{GRanges}
 #' @param method \code{parametric}, \code{empirical} or \code{bootstrap}
 #' @param laws Positive-count laws the parametric generator may use. Default
@@ -1388,7 +1389,8 @@ fitSimulation <- function(data, target,
 #' The zero probability is the observed share of zeros. It is the same for
 #' every law of a channel, and it is separate from the AIC.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target SNP positions as a \code{GRanges}
 #' @param laws Positive-count laws to compare. Default is \code{"all"}
 #' @param group \code{both}, \code{snp} or \code{non_snp}. Default is

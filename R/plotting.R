@@ -33,7 +33,8 @@ utils::globalVariables(c(
 #' rather than a slope between the neighbouring bins. \code{maxBins} is the
 #' maximum number of bins on one chromosome.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target Optional SNP positions as a \code{GRanges}
 #' @param maxBins Maximum number of bins on one chromosome. Default is 2000
 #' @return A ggplot object with one column per chromosome and two rows,
@@ -60,6 +61,19 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
     }
     maxBins <- as.integer(maxBins)
     data <- .readPileup(data)
+    tracks <- .densityTracks(data, target, maxBins)
+    .densityPlot(tracks$long, tracks$gaps)
+}
+
+#' Bin coverage and SNP density, including empty bins
+#'
+#' @param data A frequency table
+#' @param target Optional SNP labels
+#' @param maxBins Maximum number of bins on one chromosome
+#' @return A list with the long table and the gap intervals
+#' @keywords internal
+#' @noRd
+.densityTracks <- function(data, target, maxBins) {
     parts <- .splitPosition(data$position)
     depth <- .depthAndAlt(data)
     isSnp <- rep(FALSE, nrow(data))
@@ -103,7 +117,17 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
         )
     )
     long$panel <- factor(long$panel, levels = c("Mean depth", "SNP per kb"))
-    gaps <- .densityGaps(summary)
+    list(long = long, gaps = .densityGaps(summary))
+}
+
+#' Draw the density panels and the empty-bin bands
+#'
+#' @param long One row per bin and panel
+#' @param gaps Empty-bin intervals
+#' @return A ggplot object
+#' @keywords internal
+#' @noRd
+.densityPlot <- function(long, gaps) {
     plot <- ggplot2::ggplot(long, ggplot2::aes(x = bin, y = value))
     if (nrow(gaps) > 0L) {
         plot <- plot + ggplot2::geom_rect(
@@ -371,7 +395,8 @@ plotSnpDensity <- function(data, target = NULL, maxBins = 2000L) {
 #' rest, that share is printed on the panel and the bar is left off, so the
 #' positive counts keep their height.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target SNP positions as a \code{GRanges}
 #' @param fit An \code{SNPSimFit} from \code{fitSimulation}
 #' @param group \code{snp} or \code{non_snp}. Default is \code{snp}
@@ -693,7 +718,8 @@ plotChannelFit <- function(data, target, fit, group = c("snp", "non_snp"),
 #' and left off the panel, because every law of a channel has that same zero
 #' mass and the Akaike information criterion compares the positive counts.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param target SNP positions as a \code{GRanges}
 #' @param laws Positive-count laws to plot. Default is \code{"all"}. Names
 #'     that are absent from \code{comparison} are skipped
@@ -750,9 +776,9 @@ plotLawFit <- function(data, target, laws = "all",
     if (!is.null(comparison) && !inherits(comparison, "LawComparison")) {
         stop("comparison must be a table from compareLaws, or NULL")
     }
-    data <- .readPileup(data)
-    target <- .readTarget(target)
-    observed <- .lawFitClass(data, target, group)
+    table <- .readPileup(data)
+    labels <- .readTarget(target)
+    observed <- .lawFitClass(table, labels, group)
     if (is.null(comparison)) {
         comparison <- compareLaws(
             data, target,
@@ -779,7 +805,8 @@ plotLawFit <- function(data, target, laws = "all",
 #' \code{seed} is reused for every model. See \code{addNoise} for the
 #' definition of each model.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param sigma A numeric vector of length 1 or 4. It sets the non-negative
 #'     noise level. Default is 0.1
 #' @param types Noise models to plot. Default is every name in

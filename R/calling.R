@@ -274,7 +274,8 @@ utils::globalVariables(c(
 #' \code{probability = TRUE} stores the SNP probability in
 #' \code{ML_Prediction}. The probability is a number from 0 to 1.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param model An \code{SNPModel} from \code{trainCallers}
 #' @param probability If \code{TRUE}, \code{ML_Prediction} is the SNP
 #'     probability. If \code{FALSE}, \code{ML_Prediction} is the class label

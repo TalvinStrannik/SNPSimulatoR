@@ -7,7 +7,8 @@
 callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 }
 \arguments{
-\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
+\item{data}{A site table from \code{asSiteTable},
+\code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{model}{An \code{SNPModel} from \code{trainCallers}}
 

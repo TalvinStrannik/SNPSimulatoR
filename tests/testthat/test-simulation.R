@@ -472,7 +472,13 @@ test_that("compareLaws marks the same winner fitSimulation stores", {
         comparison = comparison,
         laws = c("gamma", "poisson"), group = "non_snp", channels = "x1"
     )
+    fittedPlot <- plotLawFit(
+        sites, labels,
+        laws = c("gamma", "poisson"),
+        group = "non_snp", channels = "x1", minPositive = 8
+    )
     expect_s3_class(plotted, "ggplot")
+    expect_s3_class(fittedPlot, "ggplot")
     geoms <- vapply(plotted$layers, function(layer) class(layer$geom)[1L], character(1))
     expect_true("GeomCol" %in% geoms)
     expect_true("GeomLine" %in% geoms)

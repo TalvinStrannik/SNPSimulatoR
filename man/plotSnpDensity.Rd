@@ -7,7 +7,8 @@
 plotSnpDensity(data, target = NULL, maxBins = 2000L)
 }
 \arguments{
-\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
+\item{data}{A site table from \code{asSiteTable},
+\code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{target}{Optional SNP positions as a \code{GRanges}}
 

@@ -17,7 +17,8 @@ plotLawFit(
 )
 }
 \arguments{
-\item{data}{A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
+\item{data}{A site table from \code{asSiteTable},
+\code{collectBasesPileup}, \code{simulateSites} or \code{callSites}}
 
 \item{target}{SNP positions as a \code{GRanges}}
 

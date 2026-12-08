@@ -62,7 +62,8 @@
 #' nucleotides, in that order. A \code{sigma} of 0 leaves that column
 #' unchanged.
 #'
-#' @param data A site table from \code{asSiteTable}, \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
+#' @param data A site table from \code{asSiteTable},
+#'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param sigma A numeric vector of length 1 or 4. It sets the non-negative
 #'     noise level. Default is 0.1
 #' @param type The noise model. One name from \code{SUPPORTED_NOISE}.
@@ -93,6 +94,18 @@ addNoise <- function(data,
     type <- match.arg(type)
     sample <- .sampleName(data)
     data <- .readPileup(data)
+    sigma <- .noiseSigma(sigma)
+    noisy <- .withOptionalSeed(seed, .drawNoise(data, sigma, type))
+    .asSites(noisy, sample = sample)
+}
+
+#' Check the per-base noise level
+#'
+#' @param sigma A numeric vector of length 1 or 4
+#' @return Four non-negative noise levels
+#' @keywords internal
+#' @noRd
+.noiseSigma <- function(sigma) {
     if (!is.numeric(sigma) || any(!is.finite(sigma)) || any(sigma < 0)) {
         stop("sigma must contain non-negative finite numbers")
     }
@@ -102,36 +115,45 @@ addNoise <- function(data,
     if (length(sigma) != 4L) {
         stop("sigma must have length 1 or 4")
     }
-    noisy <- .withOptionalSeed(seed, {
-        n <- nrow(data)
-        for (i in seq_along(BASES)) {
-            level <- sigma[[i]]
-            if (level == 0 || n == 0L) {
+    sigma
+}
+
+#' Add one noise draw to each base column
+#'
+#' @param data A frequency table
+#' @param sigma Four noise levels
+#' @param type Noise model name
+#' @return The same table with noisy counts
+#' @keywords internal
+#' @noRd
+.drawNoise <- function(data, sigma, type) {
+    n <- nrow(data)
+    for (i in seq_along(BASES)) {
+        level <- sigma[[i]]
+        if (level == 0 || n == 0L) {
+            next
+        }
+        values <- as.numeric(data[[BASES[[i]]]])
+        if (type == "lognormal") {
+            positive <- values > 0
+            if (!any(positive)) {
                 next
             }
-            values <- as.numeric(data[[BASES[[i]]]])
-            if (type == "lognormal") {
-                positive <- values > 0
-                if (!any(positive)) {
-                    next
-                }
-                draw <- stats::rnorm(sum(positive), mean = 0, sd = level)
-                values[positive] <- values[positive] * exp(draw)
-            } else if (type == "normal_right") {
-                values <- values + abs(stats::rnorm(n, mean = 0, sd = level))
-            } else if (type == "poisson") {
-                values <- values + stats::rpois(n, lambda = level)
-            } else if (type == "gaussian") {
-                values <- values + stats::rnorm(n, mean = 0, sd = level)
-            } else if (type == "exponential") {
-                values <- values + stats::rexp(n, rate = 1 / level)
-            }
-            values[!is.finite(values)] <- 2147483646
-            data[[BASES[[i]]]] <- as.integer(
-                pmin(2147483646, pmax(0, round(values)))
-            )
+            draw <- stats::rnorm(sum(positive), mean = 0, sd = level)
+            values[positive] <- values[positive] * exp(draw)
+        } else if (type == "normal_right") {
+            values <- values + abs(stats::rnorm(n, mean = 0, sd = level))
+        } else if (type == "poisson") {
+            values <- values + stats::rpois(n, lambda = level)
+        } else if (type == "gaussian") {
+            values <- values + stats::rnorm(n, mean = 0, sd = level)
+        } else if (type == "exponential") {
+            values <- values + stats::rexp(n, rate = 1 / level)
         }
-        data
-    })
-    .asSites(noisy, sample = sample)
+        values[!is.finite(values)] <- 2147483646
+        data[[BASES[[i]]]] <- as.integer(
+            pmin(2147483646, pmax(0, round(values)))
+        )
+    }
+    data
 }

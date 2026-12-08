@@ -148,7 +148,7 @@ test_that("pileup rows sort by chromosome and collapse when counts agree", {
     )
 })
 
-test_that("overlapping windows match at one and four threads", {
+test_that("overlapping windows match at one and several threads", {
     bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
     skip_if(!nzchar(bam))
     workDir <- tempfile("pileup-overlap")
@@ -188,8 +188,14 @@ test_that("overlapping windows match at one and four threads", {
             workDir = workDir
         )
     }
+    # R CMD check allows at most two BiocParallel workers
+    several <- if (nzchar(Sys.getenv("_R_CHECK_LIMIT_CORES_", ""))) {
+        2L
+    } else {
+        4L
+    }
     one <- pile(1L)
-    four <- pile(4L)
+    parallel <- pile(several)
     locus <- function(sites) {
         gr <- SummarizedExperiment::rowRanges(sites)
         paste(
@@ -200,15 +206,15 @@ test_that("overlapping windows match at one and four threads", {
     }
     expect_gt(length(windows), length(Seqinfo::seqnames(info)))
     expect_equal(anyDuplicated(locus(one)), 0L)
-    expect_identical(locus(one), locus(four))
+    expect_identical(locus(one), locus(parallel))
     for (base in c("A", "C", "G", "T")) {
         expect_identical(
-            SummarizedExperiment::assay(four, base),
+            SummarizedExperiment::assay(parallel, base),
             SummarizedExperiment::assay(one, base)
         )
     }
     expect_identical(
-        as.character(SummarizedExperiment::rowData(four)$reference),
+        as.character(SummarizedExperiment::rowData(parallel)$reference),
         as.character(SummarizedExperiment::rowData(one)$reference)
     )
     unlink(workDir, recursive = TRUE)

@@ -588,7 +588,8 @@ a Matthews correlation of 0.996.
 The SVM is an L2-loss linear SVC. LiblineaR returns a probability only for
 its logistic models, so this caller calibrates the decision value with a
 logistic regression and stores the centering and scaling of `total` and
-`x_sum_norm`. The object is an `SNPModel`, so `callSites()` and `convertCallsToVcf()`
+`x_sum_norm`. The object is an `SNPModel`, so `callSites()` and 
+`convertCallsToVcf()`
 take it as they take a model from `trainCallers()`.
 
 ```{r chr22-callers}

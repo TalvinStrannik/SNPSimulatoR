@@ -495,6 +495,58 @@
     as.integer(threads)
 }
 
+#' Count every range and bind the chunk tables
+#'
+#' @param threads Worker count
+#' @param regions Ranges to scan
+#' @param bam_link A BamFile
+#' @param depth Maximum pileup depth
+#' @param baseq Minimum base quality
+#' @param mapq Minimum mapping quality
+#' @param coverage Optional coverage floor
+#' @param genome_obj Reference genome
+#' @param run_tmp Directory for chunk tables
+#' @return The combined frequency table
+#' @keywords internal
+#' @noRd
+.countedPileup <- function(threads, regions, bam_link, depth, baseq, mapq,
+    coverage, genome_obj, run_tmp) {
+    .runPileupInParallel(
+        threads = threads,
+        X = seq_along(regions),
+        FUN = .computePileupChunk,
+        GRs = regions,
+        bam_link = bam_link,
+        depth = depth,
+        baseq = baseq,
+        mapq = mapq,
+        coverage = coverage,
+        genome = genome_obj,
+        tmpDir = run_tmp,
+        summarize = .summarizePileupCounts,
+        assign_reference = .assignReferenceNucleotides,
+        write_chunk = .writePileupChunk
+    )
+    .consolidatePileupResults(run_tmp)
+}
+
+#' Path of the optional count file
+#'
+#' @param file Explicit path, or \code{NULL}
+#' @param postfix Suffix used when \code{file} is \code{NULL}
+#' @param bam BAM path
+#' @return A path, or \code{NULL} when no file is requested
+#' @keywords internal
+#' @noRd
+.pileupOutputPath <- function(file, postfix, bam) {
+    if (is.null(file) && !is.null(postfix) && nzchar(postfix)) {
+        return(paste0(
+            sub("\\.bam$", "", bam, ignore.case = TRUE), ".", postfix, ".csv"
+        ))
+    }
+    file
+}
+
 #' Count A, C, G and T coverage in a BAM file
 #'
 #' Count A, C, G and T read coverage at piled positions.
@@ -595,58 +647,6 @@
 #'         workDir = workDir
 #'     )
 #' }
-#' Count every range and bind the chunk tables
-#'
-#' @param threads Worker count
-#' @param regions Ranges to scan
-#' @param bam_link A BamFile
-#' @param depth Maximum pileup depth
-#' @param baseq Minimum base quality
-#' @param mapq Minimum mapping quality
-#' @param coverage Optional coverage floor
-#' @param genome_obj Reference genome
-#' @param run_tmp Directory for chunk tables
-#' @return The combined frequency table
-#' @keywords internal
-#' @noRd
-.countedPileup <- function(threads, regions, bam_link, depth, baseq, mapq,
-    coverage, genome_obj, run_tmp) {
-    .runPileupInParallel(
-        threads = threads,
-        X = seq_along(regions),
-        FUN = .computePileupChunk,
-        GRs = regions,
-        bam_link = bam_link,
-        depth = depth,
-        baseq = baseq,
-        mapq = mapq,
-        coverage = coverage,
-        genome = genome_obj,
-        tmpDir = run_tmp,
-        summarize = .summarizePileupCounts,
-        assign_reference = .assignReferenceNucleotides,
-        write_chunk = .writePileupChunk
-    )
-    .consolidatePileupResults(run_tmp)
-}
-
-#' Path of the optional count file
-#'
-#' @param file Explicit path, or \code{NULL}
-#' @param postfix Suffix used when \code{file} is \code{NULL}
-#' @param bam BAM path
-#' @return A path, or \code{NULL} when no file is requested
-#' @keywords internal
-#' @noRd
-.pileupOutputPath <- function(file, postfix, bam) {
-    if (is.null(file) && !is.null(postfix) && nzchar(postfix)) {
-        return(paste0(
-            sub("\\.bam$", "", bam, ignore.case = TRUE), ".", postfix, ".csv"
-        ))
-    }
-    file
-}
-
 #' @export
 collectBasesPileup <- function(bamDir = NULL,
     bamFile,

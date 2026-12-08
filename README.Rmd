@@ -1,0 +1,89 @@
+---
+output: github_document
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    fig.path = "man/figures/README-",
+    out.width = "100%"
+)
+Sys.setlocale("LC_ALL", "C")
+```
+
+# SNPSimulatoR
+
+<!-- badges: start -->
+[![R build status](https://github.com/TalvinStrannik/SNPSimulatoR/actions/workflows/check-bioc.yml/badge.svg)](https://github.com/TalvinStrannik/SNPSimulatoR/actions/workflows/check-bioc.yml)
+[![GitHub issues](https://img.shields.io/github/issues/TalvinStrannik/SNPSimulatoR)](https://github.com/TalvinStrannik/SNPSimulatoR/issues)
+[![GitHub pulls](https://img.shields.io/github/issues-pr/TalvinStrannik/SNPSimulatoR)](https://github.com/TalvinStrannik/SNPSimulatoR/pulls)
+<!-- badges: end -->
+
+The package SNPSimulatoR performs generative modelling and intelligent
+identification of single nucleotide polymorphisms (SNPs) in the human
+genome. The generative model simulates the site coverage of nucleotide
+reads in the A, C, G and T channels, based on parametric and
+nonparametric methods for determining the probability distributions of
+SNP and non-SNP sites from the experimental sequencing data. It takes
+into account the statistical correlations between the coverage of the
+A, C, G and T channels, and adds predefined noise to the coverage for
+testing, comparative analysis and selection of SNP callers. The package
+counts the coverage of the nucleotides A, C, G and T from a BAM file,
+simulates SNP and non-SNP read counts, trains classifiers on coverage
+and the alternative-allele fraction, and returns the calls as a VCF
+object.
+
+## Installation instructions
+
+Get the latest stable `R` release from [CRAN](http://cran.r-project.org/). Then install `SNPSimulatoR` from [Bioconductor](http://bioconductor.org/) using the following code:
+
+```{r install, eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+
+BiocManager::install("SNPSimulatoR")
+```
+
+And the development version from [GitHub](https://github.com/TalvinStrannik/SNPSimulatoR) with:
+
+```{r install_dev, eval = FALSE}
+BiocManager::install("TalvinStrannik/SNPSimulatoR")
+```
+
+## Example
+
+This example builds a site table and summarises it. The package vignette
+is the user's manual.
+
+```{r example, eval = requireNamespace("SNPSimulatoR", quietly = TRUE)}
+library("SNPSimulatoR")
+sites <- data.frame(
+    position = c("chr1:10", "chr1:20", "chr1:30"),
+    reference = c("A", "C", "G"),
+    A = c(20L, 1L, 0L),
+    C = c(0L, 19L, 0L),
+    G = c(0L, 0L, 8L),
+    T = c(0L, 2L, 8L),
+    stringsAsFactors = FALSE
+)
+summarisePileup(asSiteTable(sites))
+```
+
+## Citation
+
+Below is the citation output from using `citation("SNPSimulatoR")` in R. Please
+run this yourself to check for any updates on how to cite __SNPSimulatoR__.
+
+```{r citation, eval = requireNamespace("SNPSimulatoR", quietly = TRUE)}
+print(citation("SNPSimulatoR"), bibtex = TRUE)
+```
+
+Please note that `SNPSimulatoR` was only made possible thanks to many other R and bioinformatics software authors, which are cited either in the vignettes and/or the paper(s) describing this package.
+
+## Code of Conduct
+
+Please note that the SNPSimulatoR project is released with a [Contributor Code of Conduct](http://bioconductor.org/about/code-of-conduct/). By contributing to this project, you agree to abide by its terms.

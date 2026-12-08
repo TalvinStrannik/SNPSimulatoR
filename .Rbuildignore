@@ -17,3 +17,4 @@
 ^SNPSimulatoR-cache$
 ^pkgdown$
 ^\.github$
+^README\.Rmd$

@@ -411,12 +411,12 @@ lawComparison[
     c("law", "status", "delta", "selected", "lower")
 ]
 #>           law status       delta selected lower
-#> 1       gamma fitted    24.53733    FALSE    10
-#> 2     weibull fitted    25.51796    FALSE    10
-#> 3      normal fitted   292.00177    FALSE    10
-#> 4   lognormal fitted    84.04671    FALSE    10
-#> 5 exponential fitted   289.09396    FALSE    10
-#> 6     poisson fitted 81360.07564    FALSE    10
+#> 1       gamma fitted    24.53729    FALSE    10
+#> 2     weibull fitted    25.51792    FALSE    10
+#> 3      normal fitted   292.00056    FALSE    10
+#> 4   lognormal fitted    84.04667    FALSE    10
+#> 5 exponential fitted   289.09392    FALSE    10
+#> 6     poisson fitted 81360.07560    FALSE    10
 #> 7      nbinom fitted     0.00000     TRUE    10
 ```
 

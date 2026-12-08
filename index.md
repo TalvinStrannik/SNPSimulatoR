@@ -1,31 +1,105 @@
 # SNPSimulatoR
 
-SNPSimulatoR counts A, C, G and T coverage in a human BAM file,
+The package SNPSimulatoR performs generative modelling and intelligent
+identification of single nucleotide polymorphisms (SNPs) in the human
+genome. The generative model simulates the site coverage of nucleotide
+reads in the A, C, G and T channels, based on parametric and
+nonparametric methods for determining the probability distributions of
+SNP and non-SNP sites from the experimental sequencing data. It takes
+into account the statistical correlations between the coverage of the A,
+C, G and T channels, and adds predefined noise to the coverage for
+testing, comparative analysis and selection of SNP callers. The package
+counts the coverage of the nucleotides A, C, G and T from a BAM file,
 simulates SNP and non-SNP read counts, trains classifiers on coverage
 and the alternative-allele fraction, and returns the calls as a VCF
-object. Counting, simulation and training can use several processor
-cores. Canonical contigs are chromosomes 1-22, X, Y, M and MT. The
-bundled chromosome 22 example uses GRCh37 coordinates.
+object.
 
-# Install
+## Installation instructions
+
+Get the latest stable `R` release from
+[CRAN](http://cran.r-project.org/). Then install `SNPSimulatoR` from
+[Bioconductor](http://bioconductor.org/) using the following code:
 
 ``` r
 
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
 }
+
 BiocManager::install("SNPSimulatoR")
 ```
 
-`collectBasesPileup` builds the frequency table. The parametric
-generator defaults to a gamma law and can compare other positive-count
-laws. Noise defaults to log-normal and can also be a right-shoulder
-normal, Poisson, Gaussian or exponential draw. `loadChr22Callers`
-returns six callers fitted on 3493 HG001 SNVs from the NA12878
-chromosome 22 pile-up and the same number of high-confidence non-SNP
-sites. The vignette walks through a 20000-site window of chromosome 22:
-summary, simulation, training, calling and VCF export.
+And the development version from
+[GitHub](https://github.com/TalvinStrannik/SNPSimulatoR) with:
 
-# Contact
+``` r
 
-<denisiussarnatski@gmail.com> <Yatskou@bsu.by> <Grinev_vv@bsu.by>
+BiocManager::install("TalvinStrannik/SNPSimulatoR")
+```
+
+## Example
+
+This example builds a site table and summarises it. The package vignette
+is the user’s manual.
+
+``` r
+
+library("SNPSimulatoR")
+sites <- data.frame(
+    position = c("chr1:10", "chr1:20", "chr1:30"),
+    reference = c("A", "C", "G"),
+    A = c(20L, 1L, 0L),
+    C = c(0L, 19L, 0L),
+    G = c(0L, 0L, 8L),
+    T = c(0L, 2L, 8L),
+    stringsAsFactors = FALSE
+)
+summarisePileup(asSiteTable(sites))
+#>   chromosome n_sites n_snp depth_min depth_q1 depth_median depth_q3 depth_max
+#> 1       chr1       3    NA        16       18           20       21        22
+#>   alt_site_fraction
+#> 1         0.6666667
+```
+
+## Citation
+
+Below is the citation output from using `citation("SNPSimulatoR")` in R.
+Please run this yourself to check for any updates on how to cite
+**SNPSimulatoR**.
+
+``` r
+
+print(citation("SNPSimulatoR"), bibtex = TRUE)
+#> To cite SNPSimulatoR in publications use:
+#> 
+#>   Yatskou, M. M., Sarnatski, D. D., Skakun, V. V., Grinev, V. V.
+#>   (2025). Software complex for simulation modelling of single
+#>   nucleotide genetic polymorphism sites. Informatika, 22(2), 81-94.
+#>   https://doi.org/10.37661/1816-0301-2025-22-2-81-94
+#> 
+#> A BibTeX entry for LaTeX users is
+#> 
+#>   @Article{,
+#>     title = {Software complex for simulation modelling of single nucleotide genetic polymorphism sites},
+#>     author = {Mikalai M. Yatskou and Dzianis D. Sarnatski and Vasiliy V. Skakun and Vasiliy V. Grinev},
+#>     journal = {Informatika},
+#>     year = {2025},
+#>     volume = {22},
+#>     number = {2},
+#>     pages = {81--94},
+#>     doi = {10.37661/1816-0301-2025-22-2-81-94},
+#>     url = {https://doi.org/10.37661/1816-0301-2025-22-2-81-94},
+#>     note = {R package version 0.99.0},
+#>   }
+```
+
+Please note that `SNPSimulatoR` was only made possible thanks to many
+other R and bioinformatics software authors, which are cited either in
+the vignettes and/or the paper(s) describing this package.
+
+## Code of Conduct
+
+Please note that the SNPSimulatoR project is released with a
+[Contributor Code of
+Conduct](http://bioconductor.org/about/code-of-conduct/). By
+contributing to this project, you agree to abide by its terms.

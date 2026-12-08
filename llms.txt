@@ -78,9 +78,6 @@ summary, simulation, training, calling and VCF export.
 - [`chr22Snps`](https://talvinstrannik.github.io/SNPSimulatoR/reference/chr22Snps.md)
   : SNP positions on the chromosome 22 window
 
-- [`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
-  : Count A, C, G and T coverage in a BAM file
-
 - [`compareLaws()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/compareLaws.md)
   : Compare positive-count laws by the Akaike information criterion
 

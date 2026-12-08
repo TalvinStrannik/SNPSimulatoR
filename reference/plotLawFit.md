@@ -101,5 +101,4 @@ plotLawFit(
     laws = c("gamma", "poisson"),
     group = "non_snp", channels = "x1", minPositive = 5
 )
-#> Error in .readPileup(data): Pass a site table from asSiteTable, collectBasesPileup, simulateSites or callSites. A data.frame or a file goes through asSiteTable
 ```

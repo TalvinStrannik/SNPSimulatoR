@@ -61,20 +61,38 @@
 
 #' Rank of a sequence name for pileup sorting
 #'
-#' Canonical names rank as 1-22, X, Y and M. Other names share one rank
+#' Canonical names rank as 1-22, X, Y and M. Other names follow the BAM
+#' header, after the canonical chromosomes
 #'
 #' @param seqnames Sequence names
+#' @param header BAM sequence names, or NULL
 #' @return Integer ranks
 #' @keywords internal
 #' @noRd
-.contigRank <- function(seqnames) {
+.contigRank <- function(seqnames, header = NULL) {
     bare <- sub("^chr", "", as.character(seqnames))
-    rank <- rep(100L, length(bare))
+    rank <- rep(10000L, length(bare))
     numeric <- grepl("^[0-9]+$", bare)
     rank[numeric] <- as.integer(bare[numeric])
     rank[bare == "X"] <- 23L
     rank[bare == "Y"] <- 24L
     rank[bare %in% c("M", "MT")] <- 25L
+    if (is.null(header) || !any(rank == 10000L)) {
+        return(rank)
+    }
+    unknown <- which(rank == 10000L)
+    names <- as.character(seqnames)[unknown]
+    header <- as.character(header)
+    idx <- match(names, header)
+    missing <- is.na(idx)
+    if (any(missing)) {
+        idx[missing] <- match(
+            sub("^chr", "", names[missing]),
+            sub("^chr", "", header)
+        )
+    }
+    found <- !is.na(idx)
+    rank[unknown[found]] <- 1000L + idx[found]
     rank
 }
 
@@ -412,26 +430,32 @@
 #' Sort count rows by chromosome rank, name and coordinate
 #'
 #' @param tables A list of count tables
+#' @param header BAM sequence names used to order non-canonical contigs
 #' @return One data.frame
 #' @keywords internal
 #' @noRd
-.mergePileupTables <- function(tables) {
+.mergePileupTables <- function(tables, header = NULL) {
     merged <- as.data.frame(
         data.table::rbindlist(tables),
         stringsAsFactors = FALSE
     )
     parts <- .splitPosition(merged$position)
-    ord <- order(.contigRank(parts$chrom), parts$chrom, parts$pos)
+    ord <- order(
+        .contigRank(parts$chrom, header),
+        parts$chrom,
+        parts$pos
+    )
     .oneRowPerPosition(merged[ord, , drop = FALSE])
 }
 
 #' Merge chunk files into one count table
 #'
 #' @param tmpDir Directory of \code{temp_stat_*.csv} files
+#' @param header BAM sequence names used to order non-canonical contigs
 #' @return A data.frame of pileup counts
 #' @keywords internal
 #' @noRd
-.consolidatePileupResults <- function(tmpDir) {
+.consolidatePileupResults <- function(tmpDir, header = NULL) {
     files <- list.files(tmpDir, pattern = "^temp_stat.*\\.csv$")
     if (length(files) == 0L) {
         stop("No pileup positions were written. Relax coverage, baseq or mapq")
@@ -439,7 +463,7 @@
     chunks <- lapply(files, function(file) {
         data.table::fread(file.path(tmpDir, file), data.table = FALSE)
     })
-    .mergePileupTables(chunks)
+    .mergePileupTables(chunks, header = header)
 }
 
 #' Write a count table when the caller asked for a file
@@ -554,7 +578,10 @@
         assign_reference = .assignReferenceNucleotides,
         write_chunk = .writePileupChunk
     )
-    .consolidatePileupResults(run_tmp)
+    .consolidatePileupResults(
+        run_tmp,
+        header = Seqinfo::seqnames(Rsamtools::seqinfo(bam_link))
+    )
 }
 
 #' Path of the optional count file

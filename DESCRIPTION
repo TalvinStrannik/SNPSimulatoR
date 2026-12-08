@@ -26,8 +26,8 @@ Description: A package for generative modelling and intelligent
     BSgenome.Hsapiens.UCSC.hg19.
 License: MIT + file LICENSE
 Encoding: UTF-8
-biocViews: Software, SNP, VariantDetection, Sequencing, Alignment,
-        GeneticVariability, WholeGenome, Classification, Coverage
+biocViews: Software, SNP, VariantDetection, Sequencing,
+        GeneticVariability, Classification, Coverage
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.6.0)
 Imports:

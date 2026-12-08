@@ -664,14 +664,13 @@ loaded
 
 # Citation
 
-If you use SNPSimulatoR in a scientific publication, cite the package.
-The authors are those recorded in `Authors@R`:
+If you use SNPSimulatoR in a scientific publication, cite the package and
+the article. `citation("SNPSimulatoR")` prints both records from
+`inst/CITATION`.
 
-Sarnatski, D. D., Yatskou, M. M. and Grinev, V. V. (2026). Simulate SNP
-pileups and train SNP callers. Belarusian State University. R package
-version 0.99.0. https://github.com/TalvinStrannik/SNPSimulatoR
-
-`citation("SNPSimulatoR")` prints the same record from `inst/CITATION`.
+```{r citation}
+citation("SNPSimulatoR")
+```
 
 # References
 

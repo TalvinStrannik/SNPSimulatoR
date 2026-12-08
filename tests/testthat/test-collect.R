@@ -99,3 +99,97 @@ test_that("collectBasesPileup returns base assays and can write a CSV", {
     )
     unlink(workDir, recursive = TRUE)
 })
+
+test_that("pileup rows sort by chromosome and collapse when counts agree", {
+    rows <- list(data.frame(
+        position = c("seq2:5", "seq1:20", "seq1:10", "chr1:3", "seq1:10"),
+        reference = c("C", "A", "G", "T", "G"),
+        A = c(0L, 2L, 1L, 0L, 1L),
+        C = c(4L, 0L, 0L, 0L, 0L),
+        G = c(0L, 0L, 3L, 0L, 3L),
+        T = c(0L, 1L, 0L, 5L, 0L),
+        stringsAsFactors = FALSE
+    ))
+    merged <- SNPSimulatoR:::.mergePileupTables(rows)
+    expect_equal(
+        merged$position,
+        c("chr1:3", "seq1:10", "seq1:20", "seq2:5")
+    )
+    expect_equal(
+        SNPSimulatoR:::.contigRank(c("chr2", "seq1", "chrX", "1", "MT")),
+        c(2L, 100L, 23L, 1L, 25L)
+    )
+    clash <- rows[[1L]]
+    first <- which(clash$position == "seq1:10")[[1L]]
+    clash$A[[first]] <- 9L
+    expect_error(
+        SNPSimulatoR:::.oneRowPerPosition(clash),
+        "disagree"
+    )
+})
+
+test_that("overlapping windows match at one and four threads", {
+    bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
+    skip_if(!nzchar(bam))
+    workDir <- tempfile("pileup-overlap")
+    dir.create(workDir)
+    file.copy(
+        c(bam, paste0(bam, ".bai")),
+        file.path(workDir, c("ex1.bam", "ex1.bam.bai"))
+    )
+    link <- Rsamtools::BamFile(file.path(workDir, "ex1.bam"))
+    info <- Rsamtools::seqinfo(link)
+    ref <- Biostrings::DNAStringSet(vapply(
+        Seqinfo::seqlengths(info),
+        function(n) paste(rep("A", n), collapse = ""),
+        character(1)
+    ))
+    names(ref) <- as.character(Seqinfo::seqnames(info))
+    windows <- unlist(GenomicRanges::GRangesList(lapply(
+        Seqinfo::seqnames(info),
+        function(seq) {
+            n <- Seqinfo::seqlengths(info)[[as.character(seq)]]
+            starts <- seq.int(1L, n, by = 75L)
+            GenomicRanges::GRanges(
+                seq,
+                IRanges::IRanges(starts, pmin(starts + 149L, n))
+            )
+        }
+    )), use.names = FALSE)
+    pile <- function(threads) {
+        collectBasesPileup(
+            bamFile = link,
+            gr = windows,
+            canChr = FALSE,
+            baseq = 0,
+            mapq = 0,
+            genome = ref,
+            threads = threads,
+            workDir = workDir
+        )
+    }
+    one <- pile(1L)
+    four <- pile(4L)
+    locus <- function(sites) {
+        gr <- SummarizedExperiment::rowRanges(sites)
+        paste(
+            as.character(GenomicRanges::seqnames(gr)),
+            GenomicRanges::start(gr),
+            sep = ":"
+        )
+    }
+    expect_gt(length(windows), length(Seqinfo::seqnames(info)))
+    expect_equal(anyDuplicated(locus(one)), 0L)
+    expect_identical(locus(one), locus(four))
+    for (base in c("A", "C", "G", "T")) {
+        expect_identical(
+            SummarizedExperiment::assay(four, base),
+            SummarizedExperiment::assay(one, base)
+        )
+    }
+    expect_identical(
+        as.character(SummarizedExperiment::rowData(four)$reference),
+        as.character(SummarizedExperiment::rowData(one)$reference)
+    )
+    unlink(workDir, recursive = TRUE)
+})

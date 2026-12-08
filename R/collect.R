@@ -59,30 +59,23 @@
     }, character(1))
 }
 
-#' Chromosome rank used to sort temporary pileup files
+#' Rank of a sequence name for pileup sorting
 #'
-#' @param filename Temporary file name \code{temp_stat_<seq>_<pos>.csv}
-#' @return A list with numeric \code{chr} and \code{pos}
+#' Canonical names rank as 1-22, X, Y and M. Other names share one rank
+#'
+#' @param seqnames Sequence names
+#' @return Integer ranks
 #' @keywords internal
 #' @noRd
-.extractChrPos <- function(filename) {
-    hit <- regexec("^temp_stat_(.+)_([0-9]+)\\.csv$", filename)
-    parts <- regmatches(filename, hit)[[1L]]
-    if (length(parts) != 3L) {
-        return(list(chr = Inf, pos = Inf))
-    }
-    chrom <- sub("^chr", "", parts[[2L]])
-    rank <- if (grepl("^[0-9]+$", chrom)) as.numeric(chrom) else NA_real_
-    if (is.na(rank)) {
-        rank <- switch(chrom,
-            X = 23,
-            Y = 24,
-            M = 25,
-            MT = 25,
-            100
-        )
-    }
-    list(chr = rank, pos = as.numeric(parts[[3L]]))
+.contigRank <- function(seqnames) {
+    bare <- sub("^chr", "", as.character(seqnames))
+    rank <- rep(100L, length(bare))
+    numeric <- grepl("^[0-9]+$", bare)
+    rank[numeric] <- as.integer(bare[numeric])
+    rank[bare == "X"] <- 23L
+    rank[bare == "Y"] <- 24L
+    rank[bare %in% c("M", "MT")] <- 25L
+    rank
 }
 
 #' Whether BAM sequence names use a chr prefix
@@ -302,17 +295,17 @@
 
 #' Write one chunk of pileup counts
 #'
+#' The file name is the range index, so overlapping windows do not share a file
+#'
 #' @param temp_stat Count table that still has a \code{position} column
 #' @param tmpDir Directory for the chunk
+#' @param index Range index
 #' @return Invisible NULL
 #' @keywords internal
 #' @noRd
-.writePileupChunk <- function(temp_stat, tmpDir) {
-    label <- gsub(":", "_", temp_stat$position[[1L]], fixed = TRUE)
-    data.table::fwrite(
-        temp_stat,
-        file.path(tmpDir, paste0("temp_stat_", label, ".csv"))
-    )
+.writePileupChunk <- function(temp_stat, tmpDir, index) {
+    name <- sprintf("temp_stat_%06d.csv", as.integer(index))
+    data.table::fwrite(temp_stat, file.path(tmpDir, name))
     invisible(NULL)
 }
 
@@ -363,7 +356,7 @@
         temp_stat$reference <- toupper(temp_stat$reference)
     }
     if (nrow(temp_stat) > 0L) {
-        write_chunk(temp_stat, tmpDir)
+        write_chunk(temp_stat, tmpDir, i)
     }
     NULL
 }
@@ -388,6 +381,50 @@
     BiocParallel::bplapply(..., BPPARAM = bpparam)
 }
 
+#' Keep one row per position when overlapping windows agree
+#'
+#' @param table Count rows, already in the order to keep
+#' @return The table with duplicate positions removed
+#' @keywords internal
+#' @noRd
+.oneRowPerPosition <- function(table) {
+    if (!anyDuplicated(table$position)) {
+        return(table)
+    }
+    dt <- data.table::as.data.table(table)
+    cols <- intersect(c("reference", BASES), names(dt))
+    forms <- dt[, .(nforms = data.table::uniqueN(.SD)),
+        by = "position", .SDcols = cols
+    ]
+    bad <- forms$position[forms$nforms > 1L]
+    if (length(bad) > 0L) {
+        shown <- paste(utils::head(bad, 5L), collapse = ", ")
+        stop(
+            "Overlapping ranges disagree at ", shown,
+            if (length(bad) > 5L) ", ..." else "",
+            call. = FALSE
+        )
+    }
+    kept <- unique(dt, by = "position")
+    as.data.frame(kept, stringsAsFactors = FALSE)
+}
+
+#' Sort count rows by chromosome rank, name and coordinate
+#'
+#' @param tables A list of count tables
+#' @return One data.frame
+#' @keywords internal
+#' @noRd
+.mergePileupTables <- function(tables) {
+    merged <- as.data.frame(
+        data.table::rbindlist(tables),
+        stringsAsFactors = FALSE
+    )
+    parts <- .splitPosition(merged$position)
+    ord <- order(.contigRank(parts$chrom), parts$chrom, parts$pos)
+    .oneRowPerPosition(merged[ord, , drop = FALSE])
+}
+
 #' Merge chunk files into one count table
 #'
 #' @param tmpDir Directory of \code{temp_stat_*.csv} files
@@ -399,20 +436,10 @@
     if (length(files) == 0L) {
         stop("No pileup positions were written. Relax coverage, baseq or mapq")
     }
-    info <- lapply(files, function(file) {
-        parsed <- .extractChrPos(file)
-        data.frame(
-            file = file, chr = parsed$chr, pos = parsed$pos,
-            stringsAsFactors = FALSE
-        )
-    })
-    info <- do.call(rbind, info)
-    info <- info[order(info$chr, info$pos), , drop = FALSE]
-    chunks <- lapply(info$file, function(file) {
+    chunks <- lapply(files, function(file) {
         data.table::fread(file.path(tmpDir, file), data.table = FALSE)
     })
-    merged <- data.table::rbindlist(chunks)
-    as.data.frame(merged[!duplicated(merged)])
+    .mergePileupTables(chunks)
 }
 
 #' Write a count table when the caller asked for a file

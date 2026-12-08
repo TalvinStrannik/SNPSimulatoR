@@ -30,21 +30,15 @@ object.
 ## Installation instructions
 
 Get the latest stable `R` release from
-[CRAN](http://cran.r-project.org/). Then install `SNPSimulatoR` from
-[Bioconductor](http://bioconductor.org/) using the following code:
+[CRAN](http://cran.r-project.org/). The package is on
+[GitHub](https://github.com/TalvinStrannik/SNPSimulatoR) while it is
+prepared for Bioconductor. Install it with:
 
 ``` r
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
 }
 
-BiocManager::install("SNPSimulatoR")
-```
-
-And the development version from
-[GitHub](https://github.com/TalvinStrannik/SNPSimulatoR) with:
-
-``` r
 BiocManager::install("TalvinStrannik/SNPSimulatoR")
 ```
 

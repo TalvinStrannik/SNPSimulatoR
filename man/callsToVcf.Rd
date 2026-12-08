@@ -27,9 +27,10 @@ a file}
 A relative \code{vcfDir} is resolved inside it}
 
 \item{score}{Name of the column copied into \code{QUAL}. Default is
-\code{ML_Prediction}}
+\code{ML_Prediction}. With \code{phred = TRUE}, \code{ML_Probability}
+is used instead when that column is present}
 
-\item{phred}{If \code{TRUE}, the default, convert \code{score} to a Phred
+\item{phred}{If \code{TRUE}, the default, convert the score to a Phred
 quality. If \code{FALSE}, copy the score as it is}
 }
 \value{
@@ -51,6 +52,12 @@ alternative reads are skipped, because a VCF record needs an ALT allele.
 \code{file = NULL} returns the object and does not write a file. A file
 name is resolved in \code{vcfDir}, and \code{.vcf} is added when it is
 missing. An absolute \code{file} is used as given.
+
+When \code{phred} is \code{TRUE} and \code{score} is \code{ML_Prediction},
+an \code{ML_Probability} column is the value converted to \code{QUAL}.
+A table that only has \code{ML_Prediction} is converted from that column.
+\code{phred = FALSE} copies \code{score} unchanged, including a class
+label.
 }
 \examples{
 calls <- data.frame(

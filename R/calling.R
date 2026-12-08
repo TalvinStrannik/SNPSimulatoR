@@ -26,6 +26,29 @@ utils::globalVariables(c(
     rank
 }
 
+#' Column converted to QUAL
+#'
+#' A class label in \code{ML_Prediction} is not a probability. When both
+#' columns are present, Phred conversion reads \code{ML_Probability}
+#'
+#' @param calls A site table
+#' @param score Requested score column
+#' @param phred Whether QUAL is a Phred quality
+#' @return Column name
+#' @keywords internal
+#' @noRd
+.phredScoreColumn <- function(calls, score, phred) {
+    if (!isTRUE(phred) || !identical(score, "ML_Prediction")) {
+        return(score)
+    }
+    names <- if (inherits(calls, "SummarizedExperiment")) {
+        colnames(SummarizedExperiment::rowData(calls))
+    } else {
+        colnames(calls)
+    }
+    if ("ML_Probability" %in% names) "ML_Probability" else score
+}
+
 #' Validate a scored call table
 #'
 #' @param calls A data.frame or a path
@@ -263,30 +286,32 @@ utils::globalVariables(c(
 #' class label.
 #'
 #' @details
-#' The function returns a site table. The score is stored in the rowData
-#' column \code{ML_Prediction}. Sites with no reads are omitted, because their
-#' allele fraction is undefined.
+#' The function returns a site table. The SNP probability is stored in the
+#' rowData column \code{ML_Probability}. Sites with no reads are omitted,
+#' because their allele fraction is undefined.
 #'
 #' \code{probability = FALSE} stores a class label in \code{ML_Prediction}.
 #' The label is 1 when the SNP probability is at least \code{threshold},
-#' and 0 otherwise.
+#' and 0 otherwise. The probability itself stays in \code{ML_Probability}.
 #'
-#' \code{probability = TRUE} stores the SNP probability in
-#' \code{ML_Prediction}. The probability is a number from 0 to 1.
+#' \code{probability = TRUE} stores that same probability in
+#' \code{ML_Prediction} as well. The probability is a number from 0 to 1.
 #'
 #' @param data A site table from \code{asSiteTable},
 #'     \code{collectBasesPileup}, \code{simulateSites} or \code{callSites}
 #' @param model An \code{SNPModel} from \code{trainCallers}
 #' @param probability If \code{TRUE}, \code{ML_Prediction} is the SNP
 #'     probability. If \code{FALSE}, \code{ML_Prediction} is the class label
-#'     0 or 1. Default is \code{FALSE}
+#'     0 or 1. The probability is always stored in \code{ML_Probability}.
+#'     Default is \code{FALSE}
 #' @param threshold Decision threshold used when \code{probability} is
 #'     \code{FALSE}. \code{NULL} uses the threshold stored in \code{model}.
 #'     \code{trainCallers} stores 0.5
 #' @param threads Workers used while the two features are extracted.
 #'     Default is 1
-#' @return A \code{RangedSummarizedExperiment}. The rowData column
-#'     \code{ML_Prediction} holds the probability or the class label
+#' @return A \code{RangedSummarizedExperiment}. \code{ML_Probability} holds
+#'     the SNP probability. \code{ML_Prediction} holds that probability or
+#'     the class label
 #' @examples
 #' set.seed(1)
 #' sites <- data.frame(
@@ -334,8 +359,9 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
         model$model, model$fit, features[ok, , drop = FALSE]
     )
     out <- data[ok, PILEUP_COLUMNS, drop = FALSE]
+    out$ML_Probability <- as.numeric(prob)
     if (probability) {
-        out$ML_Prediction <- as.numeric(prob)
+        out$ML_Prediction <- out$ML_Probability
     } else {
         out$ML_Prediction <- as.integer(prob >= threshold)
     }
@@ -361,6 +387,12 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
 #' name is resolved in \code{vcfDir}, and \code{.vcf} is added when it is
 #' missing. An absolute \code{file} is used as given.
 #'
+#' When \code{phred} is \code{TRUE} and \code{score} is \code{ML_Prediction},
+#' an \code{ML_Probability} column is the value converted to \code{QUAL}.
+#' A table that only has \code{ML_Prediction} is converted from that column.
+#' \code{phred = FALSE} copies \code{score} unchanged, including a class
+#' label.
+#'
 #' @param calls A site table from \code{callSites}. The score is a column of
 #'     the row data
 #' @param file File name or path. \code{NULL}, the default, does not write
@@ -370,8 +402,9 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
 #' @param workDir Working directory. \code{NULL} uses the current directory.
 #'     A relative \code{vcfDir} is resolved inside it
 #' @param score Name of the column copied into \code{QUAL}. Default is
-#'     \code{ML_Prediction}
-#' @param phred If \code{TRUE}, the default, convert \code{score} to a Phred
+#'     \code{ML_Prediction}. With \code{phred = TRUE}, \code{ML_Probability}
+#'     is used instead when that column is present
+#' @param phred If \code{TRUE}, the default, convert the score to a Phred
 #'     quality. If \code{FALSE}, copy the score as it is
 #' @return A \code{CollapsedVCF}
 #' @examples
@@ -396,6 +429,7 @@ callsToVcf <- function(calls, file = NULL, vcfDir = NULL, workDir = NULL,
     if (!is.logical(phred) || length(phred) != 1L || is.na(phred)) {
         stop("phred must be TRUE or FALSE")
     }
+    score <- .phredScoreColumn(calls, score, phred)
     calls <- .asCallTable(calls, score)
     vcf <- .asVcf(.prepareVcfTable(calls, score, phred))
     path <- .resolveVcfPath(file, vcfDir, workDir)

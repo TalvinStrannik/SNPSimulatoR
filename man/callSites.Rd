@@ -14,7 +14,8 @@ callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 
 \item{probability}{If \code{TRUE}, \code{ML_Prediction} is the SNP
 probability. If \code{FALSE}, \code{ML_Prediction} is the class label
-0 or 1. Default is \code{FALSE}}
+0 or 1. The probability is always stored in \code{ML_Probability}.
+Default is \code{FALSE}}
 
 \item{threshold}{Decision threshold used when \code{probability} is
 \code{FALSE}. \code{NULL} uses the threshold stored in \code{model}.
@@ -24,24 +25,25 @@ probability. If \code{FALSE}, \code{ML_Prediction} is the class label
 Default is 1}
 }
 \value{
-A \code{RangedSummarizedExperiment}. The rowData column
-\code{ML_Prediction} holds the probability or the class label
+A \code{RangedSummarizedExperiment}. \code{ML_Probability} holds
+the SNP probability. \code{ML_Prediction} holds that probability or
+the class label
 }
 \description{
 Score each site that has reads and return the SNP probability or the
 class label.
 }
 \details{
-The function returns a site table. The score is stored in the rowData
-column \code{ML_Prediction}. Sites with no reads are omitted, because their
-allele fraction is undefined.
+The function returns a site table. The SNP probability is stored in the
+rowData column \code{ML_Probability}. Sites with no reads are omitted,
+because their allele fraction is undefined.
 
 \code{probability = FALSE} stores a class label in \code{ML_Prediction}.
 The label is 1 when the SNP probability is at least \code{threshold},
-and 0 otherwise.
+and 0 otherwise. The probability itself stays in \code{ML_Probability}.
 
-\code{probability = TRUE} stores the SNP probability in
-\code{ML_Prediction}. The probability is a number from 0 to 1.
+\code{probability = TRUE} stores that same probability in
+\code{ML_Prediction} as well. The probability is a number from 0 to 1.
 }
 \examples{
 set.seed(1)

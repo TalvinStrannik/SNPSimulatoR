@@ -78,6 +78,38 @@ test_that("callSites can return a probability or a label", {
     classes <- callSites(sites, trained$models$rpart, probability = FALSE)
     expect_true(all(site_meta(probs, "ML_Prediction")[1:30] > 0.5))
     expect_true(all(site_meta(classes, "ML_Prediction")[1:30] == 1L))
+    expect_equal(
+        site_meta(classes, "ML_Probability"),
+        site_meta(probs, "ML_Prediction")
+    )
+    expect_equal(
+        site_meta(probs, "ML_Probability"),
+        site_meta(probs, "ML_Prediction")
+    )
+})
+
+test_that("class labels are not converted as if they were probabilities", {
+    calls <- data.frame(
+        position = c("chr1:100", "chr1:200"),
+        reference = c("A", "A"),
+        A = c(10L, 10L),
+        C = c(4L, 4L),
+        G = 0L,
+        T = 0L,
+        ML_Prediction = c(1L, 0L),
+        ML_Probability = c(0.9, 0.2),
+        stringsAsFactors = FALSE
+    )
+    vcf <- callsToVcf(asSiteTable(calls))
+    expect_equal(
+        VariantAnnotation::qual(vcf),
+        round(c(-10 * log10(0.1), -10 * log10(0.8)), 4)
+    )
+    labels <- callsToVcf(asSiteTable(calls), phred = FALSE)
+    expect_equal(VariantAnnotation::qual(labels), c(1, 0))
+    calls$ML_Probability <- NULL
+    fromLabel <- callsToVcf(asSiteTable(calls))
+    expect_equal(VariantAnnotation::qual(fromLabel), c(100, 0))
 })
 
 test_that("callsToVcf keeps alternative alleles and the score", {

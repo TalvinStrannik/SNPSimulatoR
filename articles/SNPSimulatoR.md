@@ -33,13 +33,15 @@ SNP callers. Counting, simulation and training can use several processor
 cores through the `threads` argument. Canonical contigs are chromosomes
 1-22, X, Y, M and MT. The bundled chromosome 22 window, SNP labels and
 extra SNP sample are GRCh37 coordinates. The default reference named by
-`collectBasesPileup()` is `BSgenome.Hsapiens.UCSC.hg19`.
+[`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
+is `BSgenome.Hsapiens.UCSC.hg19`.
 
 The example of the analysis pipeline has two parts. First, a BAM file
-shipped with Rsamtools is counted with `collectBasesPileup()`, using a
-stand-in reference made of A bases, so the call can be run without a
-predefined genome package. Second, the manual uses a 20000-site window
-of the public 10x Genomics NA12878 phased alignment,
+shipped with Rsamtools is counted with
+[`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md),
+using a stand-in reference made of A bases, so the call can be run
+without a predefined genome package. Second, the manual uses a
+20000-site window of the public 10x Genomics NA12878 phased alignment,
 `NA12878_phased_possorted_bam.bam` from the 10XGenomics folder at
 <https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/>.
 The counts use base quality 20, mapping quality 20 and the GRCh37
@@ -88,14 +90,15 @@ BiocManager::install("BSgenome.Hsapiens.UCSC.hg19")
 
 ## Counting nucleotide bases from a BAM file
 
-`collectBasesPileup()` is the start of the analysis pipeline. It piles
-alignments over the contigs in the BAM header, over a `GRanges`, or over
-intervals from a tab-separated file with columns `seqnames`, `start` and
-`end`. `bamFile` may be a file name or a `BamFile`. The return value is
-a one-sample `RangedSummarizedExperiment`: assays `A`, `C`, `G` and `T`,
-and the reference base on the row ranges. Nothing is written to disk
-unless `file` or `postfix` is set. `file` names the CSV path. `postfix`
-without `file` writes `<bam>.<postfix>.csv` beside the BAM file.
+[`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
+is the start of the analysis pipeline. It piles alignments over the
+contigs in the BAM header, over a `GRanges`, or over intervals from a
+tab-separated file with columns `seqnames`, `start` and `end`. `bamFile`
+may be a file name or a `BamFile`. The return value is a one-sample
+`RangedSummarizedExperiment`: assays `A`, `C`, `G` and `T`, and the
+reference base on the row ranges. Nothing is written to disk unless
+`file` or `postfix` is set. `file` names the CSV path. `postfix` without
+`file` writes `<bam>.<postfix>.csv` beside the BAM file.
 `workDir = NULL` resolves a relative BAM name or region file from the
 current directory. Counted rows are merged in memory: every chunk is
 read back into one table, and there is no streaming path. A
@@ -185,10 +188,11 @@ collectBasesPileup(
 The following functions take that site table. A `data.frame` or a count
 file is read only by
 [`asSiteTable()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/asSiteTable.md).
-A `GRanges` is used for the regions passed to `collectBasesPileup()` and
-for SNP positions, not as another copy of the count table. Passing a BAM
-path to the later functions is an error: the count table has to be built
-first.
+A `GRanges` is used for the regions passed to
+[`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
+and for SNP positions, not as another copy of the count table. Passing a
+BAM path to the later functions is an error: the count table has to be
+built first.
 
 ## Site table
 

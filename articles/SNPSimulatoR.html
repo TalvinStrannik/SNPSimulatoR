@@ -93,11 +93,11 @@ SNP callers. Counting, simulation and training can use several processor
 cores through the <code>threads</code> argument. Canonical contigs are
 chromosomes 1-22, X, Y, M and MT. The bundled chromosome 22 window, SNP
 labels and extra SNP sample are GRCh37 coordinates. The default
-reference named by <code>collectBasesPileup()</code> is
+reference named by <code><a href="../reference/collectBasesPileup.html">collectBasesPileup()</a></code> is
 <code>BSgenome.Hsapiens.UCSC.hg19</code>.</p>
 <p>The example of the analysis pipeline has two parts. First, a BAM file
 shipped with Rsamtools is counted with
-<code>collectBasesPileup()</code>, using a stand-in reference made of A
+<code><a href="../reference/collectBasesPileup.html">collectBasesPileup()</a></code>, using a stand-in reference made of A
 bases, so the call can be run without a predefined genome package.
 Second, the manual uses a 20000-site window of the public 10x Genomics
 NA12878 phased alignment, <code>NA12878_phased_possorted_bam.bam</code>
@@ -140,7 +140,7 @@ that package before conducting a full experiment:</p>
 <div class="section level2">
 <h2 id="counting-nucleotide-bases-from-a-bam-file">Counting nucleotide bases from a BAM file<a class="anchor" aria-label="anchor" href="#counting-nucleotide-bases-from-a-bam-file"></a>
 </h2>
-<p><code>collectBasesPileup()</code> is the start of the analysis
+<p><code><a href="../reference/collectBasesPileup.html">collectBasesPileup()</a></code> is the start of the analysis
 pipeline. It piles alignments over the contigs in the BAM header, over a
 <code>GRanges</code>, or over intervals from a tab-separated file with
 columns <code>seqnames</code>, <code>start</code> and <code>end</code>.
@@ -191,7 +191,7 @@ CSV path.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">reference</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu">Seqinfo</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Seqinfo/man/seqinfo.html" class="external-link">seqnames</a></span><span class="op">(</span><span class="va">info</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">counted</span> <span class="op">&lt;-</span> <span class="fu">collectBasesPileup</span><span class="op">(</span></span>
+<span><span class="va">counted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collectBasesPileup.html">collectBasesPileup</a></span><span class="op">(</span></span>
 <span>    bamFile <span class="op">=</span> <span class="fu">Rsamtools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Rsamtools/man/BamFile-class.html" class="external-link">BamFile</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"ex1.bam"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    gr <span class="op">=</span> <span class="st">"SeqInfo"</span>,</span>
 <span>    canChr <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -222,7 +222,7 @@ the BSgenome package and leaves the quality filters at their defaults. A
 region file replaces <code>"SeqInfo"</code> when only part of the genome
 is needed:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">collectBasesPileup</span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/collectBasesPileup.html">collectBasesPileup</a></span><span class="op">(</span></span>
 <span>    bamFile <span class="op">=</span> <span class="st">"sample.bam"</span>,</span>
 <span>    gr <span class="op">=</span> <span class="st">"SeqInfo"</span>,</span>
 <span>    canChr <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -236,7 +236,7 @@ is needed:</p>
 <p>The following functions take that site table. A
 <code>data.frame</code> or a count file is read only by
 <code><a href="../reference/asSiteTable.html">asSiteTable()</a></code>. A <code>GRanges</code> is used for the
-regions passed to <code>collectBasesPileup()</code> and for SNP
+regions passed to <code><a href="../reference/collectBasesPileup.html">collectBasesPileup()</a></code> and for SNP
 positions, not as another copy of the count table. Passing a BAM path to
 the later functions is an error: the count table has to be built
 first.</p>

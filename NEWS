@@ -1,93 +1,54 @@
-Changes in version 0.99.0 (2026-11-29)
-+ plotLawFit keeps the site table when it fits the laws, and functions
-  longer than 50 lines are split so source lines stay within 80 characters
-+ src/Makevars links RcppParallel with POSIX command substitution
-+ The manual abstract separates the generative model from counting,
-  simulation and calling, and magnitudes are written without a thousands
-  separator
-+ The package description names generative modelling and multi-core runs
-+ The example script stores public files in BiocFileCache and counts
-  sites with collectBasesPileup
-+ siteTable is now asSiteTable
-+ The manual fits the generators on the window together with
-  chr22SnpSample. The three SNP labels inside the window are too few
-  for that fit
-+ inst/scripts/make-chr22-example.R downloads the public BAM from the
-  FTP server. A local path reuses a copy that is already on disk
-+ The chromosome 22 example is counted from the public 10x Genomics
-  NA12878 phased BAM on GRCh37. The window holds 20000 sites from
-  chr22:20454899 to chr22:20634806, with four HG001 v4.2.1 benchmark
-  SNVs. chr22SnpSample holds 4000 further SNP sites. The six callers
-  are fitted on 3493 labelled sites with coverage of at least 10 and
-  the same number of high-confidence non-SNP sites
-+ plotSnpDensity draws a grey band where a bin has no sites, so a
-  coverage filter is not drawn as a line across that gap
-+ The default reference is BSgenome.Hsapiens.UCSC.hg19
-+ Poisson and negative binomial counts use the left inverse of the
-  distribution function, so a plotted law no longer skips integers
-+ The README shows the BiocManager install used in the manual
-+ A chromosome-length pileup is merged in memory. There is no streaming
-  path, and the help names where the optional CSV is written
-+ DESCRIPTION records the date 2026-12-06 and the VariantDetection biocView
-+ Canonical contigs are human chromosomes 1-22, X, Y, M and MT. The bundled
-  chromosome 22 window, SNP labels and extra SNP sample are GRCh37
-  coordinates
-+ The package citation names the authors in Authors@R. The manual points
-  at citation("SNPSimulatoR") for that record
-+ Channel counts are missing when the reference index is outside A, C, G
-  and T, instead of writing past the three non-reference slots
-+ A simulateSites seed follows the row index, so the same seed draws the
-  same sites at every thread count
-+ Region names gain a chr prefix when the BAM chromosomes use one. The
-  style comes from the canonical contigs, not from the first header name
-+ callsToVcf stores QUAL as a Phred quality unless phred is FALSE
-+ Simulated alternate counts are placed on a base drawn from the observed
-  substitutions for that reference
-+ Law curves use the same positive-count probabilities as the sampler
-+ The Gaussian copula is estimated on the uniforms the sampler inverts,
-  including the zero mass
-+ The SVM caller is an L2-loss linear SVC. Its probability is a logistic
-  calibration of the decision value, and the two features are centered and
-  scaled. The stored chromosome 22 SVM is fitted on the bundled site tables
-+ Site tables are RangedSummarizedExperiment objects with one assay per
-  base. A data.frame or a count file is read only by siteTable. SNP
-  positions are a GRanges. collectBasesPileup accepts a BamFile and a
-  GRanges and writes a CSV only when file or postfix is set. callsToVcf
-  returns a CollapsedVCF and writes a file only when a path is given.
-  simulateSites returns the site table and a GRanges of SNP positions.
-  The chromosome 22 window, its SNP positions and the extra SNP sample are
-  package data objects
-+ Feature extraction, channel counts, simulation and xgboost training use
-  one thread unless threads is raised. Loading the package no longer claims
-  every core for RcppParallel
-+ Initial release
-+ collectBasesPileup counts bases from a BAM file. Training uses coverage
-  and the alternative-allele fraction, and callsToVcf writes the calls to a
-  VCF file
-+ Parametric simulation defaults to a gamma law and can also fit Weibull,
+Changes in version 0.99.0 (2026-12-06)
+
++ Initial release. SNPSimulatoR counts A, C, G and T from a BAM file,
+  simulates SNP and non-SNP pileups, trains callers on coverage and the
+  alternative-allele fraction, and returns the calls as a VCF object
+
++ collectBasesPileup counts the four bases at piled positions. It accepts
+  a BamFile and a GRanges, and writes a CSV only when file or postfix is
+  set. Region names follow the chr prefix of the canonical contigs.
+  Counting uses one thread unless threads is raised
+
++ A site table is a RangedSummarizedExperiment with one assay per base.
+  asSiteTable reads a data.frame or a count file. SNP positions are a
+  GRanges
+
++ simulateSites draws SNP and non-SNP counts and returns the site table
+  with a GRanges of SNP positions. The default margin is gamma. Weibull,
   truncated normal, log-normal, exponential, Poisson and negative binomial
-  margins. A coverage filter is fitted as a left-truncated law, so simulated
-  counts stay above the same floor as the observed sites
-+ Noise can be log-normal, right-shoulder normal, Poisson, Gaussian or
-  exponential. Log-normal is the default
-+ exportModels writes every caller, including nnet and xgboost, as an RDS
-  SNPModel that loadModel can read
-+ A 20000-site chromosome 22 window and a sample of 2000 labelled SNP
-  sites are included
-+ plotChannelFit stops each panel at the 99th percentile by default, and a
-  minority bar at zero is printed as a share so it does not flatten the tail
-+ callSites returns a class label. probability = TRUE returns the SNP
-  probability
-+ callsToVcf stores the classifier score in QUAL. phred = TRUE writes that
-  score on the Phred scale, and the default copies the score unchanged
-+ compareLaws returns the AIC of every requested positive law, and plotLawFit
-  draws those probabilities on the observed channel histogram
-+ A seed passed to addNoise, simulateSites or trainCallers is restored
-  afterwards
-+ Each manual page states, in the imperative, what that function does.
-  The 2024 paper in the Journal of the Belarusian State University is
-  cited as the English article
-+ loadChr22Callers returns six callers stored in the chr22Callers dataset.
-  They were fitted on the NA12878 chromosome 22 pile-up and the HG001 expert
-  SNV labels. The sample keeps every supported SNV and the same number of
-  non-SNP sites
+  are also available. A coverage filter is fitted as a left-truncated law.
+  Noise can be log-normal, right-shoulder normal, Poisson, Gaussian or
+  exponential, and log-normal is the default. Alternate bases follow the
+  observed substitutions. The same seed draws the same sites at every
+  thread count
+
++ compareLaws returns the AIC of each requested positive law, and
+  plotLawFit draws those probabilities on the observed channel histogram.
+  plotChannelFit stops each panel at the 99th percentile by default.
+  plotSnpDensity leaves a grey band where a bin has no sites
+
++ trainCallers fits rpart, a linear SVM, logistic regression, random
+  forest, xgboost and nnet. The SVM probability is a logistic calibration
+  of an L2-loss linear SVC, after centering and scaling the two features.
+  saveModel and exportModels write each caller as an RDS SNPModel, and
+  loadModel reads it back. A seed passed to addNoise, simulateSites or
+  trainCallers is restored afterwards
+
++ callSites stores the SNP probability in ML_Probability. ML_Prediction
+  is the class label 0 or 1, or that probability when probability is TRUE
+
++ callsToVcf returns a CollapsedVCF and writes a file only when a path is
+  given. QUAL is the Phred quality of ML_Probability when that column is
+  present, and of the requested score otherwise. phred = FALSE copies the
+  score unchanged
+
++ The bundled example is a 20000-site GRCh37 window,
+  chr22:20454899-20634806, counted from the public 10x Genomics NA12878
+  phased BAM. chr22Snps holds the four HG001 benchmark SNVs in that window.
+  chr22SnpSample holds 4000 further SNP sites. loadChr22Callers returns six
+  callers fitted on 3493 labelled SNP sites with coverage of at least 10
+  and the same number of high-confidence non-SNP sites. The default
+  reference is BSgenome.Hsapiens.UCSC.hg19
+
++ citation("SNPSimulatoR") prints the package record and the 2025
+  Informatika article

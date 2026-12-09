@@ -174,11 +174,11 @@ collectBasesPileup(
 )
 ```
 
-The following functions take that site table. A `data.frame` or a count file
-is read only by `asSiteTable()`. A `GRanges` is used for the regions passed to
-`collectBasesPileup()` and for SNP positions, not as another copy of the
-count table. Passing a BAM path to the later functions is an error: the
-count table has to be built first.
+The following package functions take that site table. A `data.frame` or a
+count file is read by `asSiteTable()`. A `GRanges` is used for the regions
+passed to `collectBasesPileup()` and for SNP positions, not as another copy
+of the count table. Passing a BAM path directly to the later functions is an
+error: the count table has to be built first.
 
 # Site table
 
@@ -219,7 +219,7 @@ length(kept)
 
 # Simulation modelling
 
-Three generators are fitted separately on SNP sites and non-SNP sites. The
+Three generators are fitted separately on SNP and non-SNP sites. The
 names are in the vector `SUPPORTED_SIM_METHODS`.
 
 ```{r methods}
@@ -560,7 +560,7 @@ plotRoc(trained)
 plotScores(trained, "log_reg")
 ```
 
-On this simulated contrast the two classes separate cleanly, so the
+On this simulated contrast the two classes separate clearly, so the
 logistic-regression scores are near 0 and 1. A pile-up from a sequencing
 experiment is less clean. The same pile-up at the ends appears for the other
 five callers.

@@ -9,7 +9,7 @@
 #'
 #' @param model An \code{SNPModel} or an \code{SNPTrainResult}
 #' @param file File path of the RDS file
-#' @return The file path of the written RDS file. The value is invisible, so
+#' @return The file path to the written RDS file. The value is invisible, so
 #'     assign it or pass it to \code{print} to see the path
 #' @examples
 #' set.seed(1)

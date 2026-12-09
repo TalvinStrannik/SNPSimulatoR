@@ -12,7 +12,7 @@ saveModel(model, file)
 \item{file}{File path of the RDS file}
 }
 \value{
-The file path of the written RDS file. The value is invisible, so
+The file path to the written RDS file. The value is invisible, so
 assign it or pass it to \code{print} to see the path
 }
 \description{

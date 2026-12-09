@@ -302,7 +302,7 @@ utils::globalVariables(c(
 #' @param model An \code{SNPModel} from \code{trainCallers}
 #' @param probability If \code{TRUE}, \code{ML_Prediction} is the SNP
 #'     probability. If \code{FALSE}, \code{ML_Prediction} is the class label
-#'     0 or 1. The probability is always stored in \code{ML_Probability}.
+#'     0 or 1. The probability is stored in \code{ML_Probability}.
 #'     Default value is \code{FALSE}
 #' @param threshold Decision threshold used when \code{probability} is
 #'     \code{FALSE}. \code{NULL} uses the threshold stored in \code{model}.
@@ -407,7 +407,7 @@ callSites <- function(data, model, probability = FALSE, threshold = NULL,
 #'     is used instead when that column is present
 #' @param phred If \code{TRUE}, the default, convert the score to a Phred
 #'     quality. If \code{FALSE}, copy the score as it is
-#' @return A \code{CollapsedVCF}
+#' @return A \code{CollapsedVCF} object
 #' @examples
 #' calls <- data.frame(
 #'     position = c("chr1:100", "chr1:200"),

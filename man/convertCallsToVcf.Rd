@@ -34,7 +34,7 @@ is used instead when that column is present}
 quality. If \code{FALSE}, copy the score as it is}
 }
 \value{
-A \code{CollapsedVCF}
+A \code{CollapsedVCF} object
 }
 \description{
 Convert sites that carry an alternative allele into a

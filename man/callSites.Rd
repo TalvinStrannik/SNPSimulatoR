@@ -14,7 +14,7 @@ callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 
 \item{probability}{If \code{TRUE}, \code{ML_Prediction} is the SNP
 probability. If \code{FALSE}, \code{ML_Prediction} is the class label
-0 or 1. The probability is always stored in \code{ML_Probability}.
+0 or 1. The probability is stored in \code{ML_Probability}.
 Default value is \code{FALSE}}
 
 \item{threshold}{Decision threshold used when \code{probability} is

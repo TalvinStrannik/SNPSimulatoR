@@ -20,7 +20,7 @@ A data.frame with one row per chromosome. Columns are
 \code{depth_max} and \code{alt_site_fraction}
 }
 \description{
-Summarise site counts, depth and the share of sites with a non-reference
+Summarise the site counts, depth and share of sites with a non-reference
 read on each chromosome.
 }
 \details{

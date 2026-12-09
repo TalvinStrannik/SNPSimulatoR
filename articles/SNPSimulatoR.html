@@ -53,7 +53,7 @@
                         <h4 data-toc-skip class="author">Dzianis D.
 Sarnatski, Mikalai M. Yatskou, Vasiliy V. Grinev</h4>
             
-            <h4 data-toc-skip class="date">2026-12-08</h4>
+            <h4 data-toc-skip class="date">2026-12-09</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/TalvinStrannik/SNPSimulatoR/blob/main/vignettes/SNPSimulatoR.Rmd" class="external-link"><code>vignettes/SNPSimulatoR.Rmd</code></a></small>
       <div class="d-none name"><code>SNPSimulatoR.Rmd</code></div>
@@ -233,13 +233,13 @@ is needed:</p>
 <span>    threads <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>    workDir <span class="op">=</span> <span class="va">workDir</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The following functions take that site table. A
-<code>data.frame</code> or a count file is read only by
+<p>The following package functions take that site table. A
+<code>data.frame</code> or a count file is read by
 <code><a href="../reference/asSiteTable.html">asSiteTable()</a></code>. A <code>GRanges</code> is used for the
 regions passed to <code><a href="../reference/collectBasesPileup.html">collectBasesPileup()</a></code> and for SNP
-positions, not as another copy of the count table. Passing a BAM path to
-the later functions is an error: the count table has to be built
-first.</p>
+positions, not as another copy of the count table. Passing a BAM path
+directly to the later functions is an error: the count table has to be
+built first.</p>
 </div>
 <div class="section level2">
 <h2 id="site-table">Site table<a class="anchor" aria-label="anchor" href="#site-table"></a>
@@ -284,9 +284,8 @@ labels is removed.</p>
 <div class="section level2">
 <h2 id="simulation-modelling">Simulation modelling<a class="anchor" aria-label="anchor" href="#simulation-modelling"></a>
 </h2>
-<p>Three generators are fitted separately on SNP sites and non-SNP
-sites. The names are in the vector
-<code>SUPPORTED_SIM_METHODS</code>.</p>
+<p>Three generators are fitted separately on SNP and non-SNP sites. The
+names are in the vector <code>SUPPORTED_SIM_METHODS</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">SUPPORTED_SIM_METHODS</span></span>
 <span><span class="co">#&gt; [1] "parametric" "empirical"  "bootstrap"</span></span>
@@ -691,7 +690,7 @@ histogram is a classifier score, not a hypothesis-test p-value.</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotScores.html">plotScores</a></span><span class="op">(</span><span class="va">trained</span>, <span class="st">"log_reg"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SNPSimulatoR_files/figure-html/scores-1.png" class="r-plt" alt="" width="672"></p>
-<p>On this simulated contrast the two classes separate cleanly, so the
+<p>On this simulated contrast the two classes separate clearly, so the
 logistic-regression scores are near 0 and 1. A pile-up from a sequencing
 experiment is less clean. The same pile-up at the ends appears for the
 other five callers.</p>
@@ -797,7 +796,7 @@ depth (<code>DP</code>), the total alternative support
 <span><span class="co">#&gt; geno(vcf):</span></span>
 <span><span class="co">#&gt;   List of length 0:</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">vcfPath</span>, n <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "##fileDate=20261208"                                                                                        </span></span>
+<span><span class="co">#&gt; [1] "##fileDate=20261209"                                                                                        </span></span>
 <span><span class="co">#&gt; [2] "##INFO=&lt;ID=DP,Number=1,Type=Integer,Description=\"Read depth\"&gt;"                                            </span></span>
 <span><span class="co">#&gt; [3] "##INFO=&lt;ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative alleles\"&gt;" </span></span>
 <span><span class="co">#&gt; [4] "##INFO=&lt;ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\"&gt;"</span></span>

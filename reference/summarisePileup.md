@@ -1,6 +1,6 @@
 # Summarise a read-count table
 
-Summarise site counts, depth and the share of sites with a non-reference
+Summarise the site counts, depth and share of sites with a non-reference
 read on each chromosome.
 
 ## Usage

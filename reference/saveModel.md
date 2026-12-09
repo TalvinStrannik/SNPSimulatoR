@@ -20,7 +20,7 @@ saveModel(model, file)
 
 ## Value
 
-The file path of the written RDS file. The value is invisible, so assign
+The file path to the written RDS file. The value is invisible, so assign
 it or pass it to `print` to see the path
 
 ## Details

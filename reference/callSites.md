@@ -23,8 +23,8 @@ callSites(data, model, probability = FALSE, threshold = NULL, threads = 1L)
 - probability:
 
   If `TRUE`, `ML_Prediction` is the SNP probability. If `FALSE`,
-  `ML_Prediction` is the class label 0 or 1. The probability is always
-  stored in `ML_Probability`. Default value is `FALSE`
+  `ML_Prediction` is the class label 0 or 1. The probability is stored
+  in `ML_Probability`. Default value is `FALSE`
 
 - threshold:
 

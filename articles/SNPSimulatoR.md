@@ -185,14 +185,14 @@ collectBasesPileup(
 )
 ```
 
-The following functions take that site table. A `data.frame` or a count
-file is read only by
+The following package functions take that site table. A `data.frame` or
+a count file is read by
 [`asSiteTable()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/asSiteTable.md).
 A `GRanges` is used for the regions passed to
 [`collectBasesPileup()`](https://talvinstrannik.github.io/SNPSimulatoR/reference/collectBasesPileup.md)
 and for SNP positions, not as another copy of the count table. Passing a
-BAM path to the later functions is an error: the count table has to be
-built first.
+BAM path directly to the later functions is an error: the count table
+has to be built first.
 
 ## Site table
 
@@ -246,8 +246,8 @@ length(kept)
 
 ## Simulation modelling
 
-Three generators are fitted separately on SNP sites and non-SNP sites.
-The names are in the vector `SUPPORTED_SIM_METHODS`.
+Three generators are fitted separately on SNP and non-SNP sites. The
+names are in the vector `SUPPORTED_SIM_METHODS`.
 
 ``` r
 
@@ -721,7 +721,7 @@ plotScores(trained, "log_reg")
 
 ![](SNPSimulatoR_files/figure-html/scores-1.png)
 
-On this simulated contrast the two classes separate cleanly, so the
+On this simulated contrast the two classes separate clearly, so the
 logistic-regression scores are near 0 and 1. A pile-up from a sequencing
 experiment is less clean. The same pile-up at the ends appears for the
 other five callers.
@@ -835,7 +835,7 @@ vcf
 #> geno(vcf):
 #>   List of length 0:
 readLines(vcfPath, n = 8)
-#> [1] "##fileDate=20261208"                                                                                        
+#> [1] "##fileDate=20261209"                                                                                        
 #> [2] "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Read depth\">"                                            
 #> [3] "##INFO=<ID=MMsum,Number=1,Type=Integer,Description=\"Number of supporting reads for alternative alleles\">" 
 #> [4] "##INFO=<ID=MM,Number=A,Type=Integer,Description=\"Number of supporting reads for each alternative allele\">"

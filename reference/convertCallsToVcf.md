@@ -48,7 +48,7 @@ convertCallsToVcf(
 
 ## Value
 
-A `CollapsedVCF`
+A `CollapsedVCF` object
 
 ## Details
 
